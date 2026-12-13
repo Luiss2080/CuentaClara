@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "CuentaClara",
+    "slug": "cuentaclara",
+    "scheme": "cuentaclara",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.luiss2080.cuentaclara"
+    },
+    "android": {
+      "package": "com.luiss2080.cuentaclara"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
