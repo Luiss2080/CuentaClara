@@ -1,288 +1,181 @@
-# Pantallas y flujos — CuentaClara
+# Pantallas — CuentaClara
 
-> Guía de interfaz para construir cada pantalla: ruta, contenido, estados y bosquejo. Complementa la sección 5 de [SPEC.md](SPEC.md).
+## Mapa de navegación
+```
+app/index.tsx  (Lista principal)
+├── app/nuevo.tsx  (Alta)
+├── app/detalle/[id].tsx  (Detalle)
+├── app/cuenta-cliente.tsx  (HU-01, propuesta)
+├── app/limite-credito.tsx  (HU-02, propuesta)
+├── app/confirmacion-deuda-cliente.tsx  (HU-03, propuesta)
+├── app/recordatorio-whatsapp.tsx  (HU-04, propuesta)
+└── app/reporte-antiguedad.tsx  (HU-05, propuesta)
+```
+Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como sección del detalle.
 
-## 1. Mapa de rutas
+## Elementos comunes
+- Encabezado con título y botón volver.
+- Botón principal abajo, visible con el teclado cerrado.
+- Estado **cargando**, estado **vacío** con la acción para empezar y estado **error** con «Reintentar».
+- Confirmación antes de borrar o anular.
 
-| Pantalla | Archivo (Expo Router) | Tipo |
-|---|---|---|
-| Inicio | `app/index.tsx` | Inicio |
-| Clientes | `app/clientes.tsx` | Lista / vista |
-| Ficha de cliente | `app/ficha-de-cliente.tsx` | Detalle |
-| Formulario de movimiento | `app/formulario-de-movimiento.tsx` | Formulario |
-| Ajustes | `app/ajustes.tsx` | Lista / vista |
-| Respaldo | `app/respaldo.tsx` | Lista / vista |
+## Pantallas ya programadas
 
-**Convenciones de interfaz**
+### Lista principal — `app/index.tsx`
+- **Objetivo:** Ver registros y abrir uno.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-- Una acción principal por pantalla, en un botón grande abajo o en un botón flotante.
-- Los formularios se abren como pantalla completa, validan al enviar y muestran el error junto al campo.
-- Toda lista tiene estado vacío con una frase y un botón que lleva a la acción.
-- Las acciones que borran piden confirmación explícita con el nombre del registro.
-- El botón atrás nunca pierde datos sin avisar: si el formulario tiene cambios, se pregunta antes de salir.
-- Textos en español de Bolivia (voseo opcional, siempre claros); montos como `Bs 1.250,00`.
+### Alta — `app/nuevo.tsx`
+- **Objetivo:** Cargar un registro nuevo con validación.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-## 2. Detalle por pantalla
+### Detalle — `app/detalle/[id].tsx`
+- **Objetivo:** Ver el registro, sus movimientos y el total.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-### 2.1 Inicio
+## Pantallas de la propuesta
 
-- **Archivo:** `app/index.tsx`
-- **Qué muestra:** Total por cobrar y mayores deudores
-- **Acciones:** Registrar fiado o abono
+### HU-01 Cuenta por cliente — `app/cuenta-cliente.tsx`
 
-**Bosquejo**
+**Qué muestra:** Ficha del cliente con historial y saldo.
+
+**Objetivo:** saber cuánto debe cada uno.
 
 ```
 ┌──────────────────────────────┐
-│ CuentaClara                  │
+│ ← Cuenta por cliente         │
 ├──────────────────────────────┤
-│ [ Resumen y alertas ]        │
-│                              │
-│  ▸ Clientes                 │
-│  ▸ Ficha de cliente         │
-│  ▸ Ajustes                  │
-│  ▸ Respaldo                 │
-│                              │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** registro un fiado o un abono → el saldo se actualiza y queda en el historial con fecha.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Total por cobrar y mayores deudores |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Un abono mayor a la deuda se rechaza.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-02 Límite de crédito — `app/limite-credito.tsx`
 
-### 2.2 Clientes
+**Qué muestra:** Campo de límite y barra de uso.
 
-- **Archivo:** `app/clientes.tsx`
-- **Qué muestra:** Lista con saldo y antigüedad, búsqueda
-- **Acciones:** Crear, abrir ficha
-- **Historias relacionadas:** HU-01, HU-04, HU-05 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** no fiar más de lo prudente.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Clientes                    │
+│ ← Límite de crédito          │
 ├──────────────────────────────┤
-│ nombre · limite              │
-│ nombre · limite              │
-│ nombre · limite              │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** cargo un fiado que supera el límite → la app avisa y pide confirmación.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay clientes. Tocá «Crear» para empezar. |
-| Con datos | Lista con saldo y antigüedad, búsqueda |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Sin límite definido no se avisa.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-03 Confirmación de la deuda por el cliente — `app/confirmacion-deuda-cliente.tsx`
 
-### 2.3 Ficha de cliente
+**Qué muestra:** Enlace por WhatsApp y marca Confirmado.
 
-- **Archivo:** `app/ficha-de-cliente.tsx`
-- **Qué muestra:** Saldo, historial de movimientos y datos
-- **Acciones:** Fiado, abono, estado de cuenta, cobrar por WhatsApp
-- **Historias relacionadas:** HU-01, HU-02, HU-03, HU-04, HU-05, HU-06, HU-07 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** evitar discusiones sobre lo fiado.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Ficha de cliente            │
+│ ← Confirmación de la deuda p │
 ├──────────────────────────────┤
-│ nombre                       │
-│ Resumen / totales            │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
 ├──────────────────────────────┤
-│ • registro 1                 │
-│ • registro 2                 │
-│ • registro 3                 │
-│                         (+)  │
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** el cliente abre el enlace y confirma → el fiado queda confirmado con fecha.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay clientes. Tocá «Fiado» para empezar. |
-| Con datos | Saldo, historial de movimientos y datos |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Sin confirmar el fiado sigue contando, marcado como pendiente.» |
+| Sin conexión | «Sin conexión. Se enviará cuando vuelva internet.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-04 Recordatorio por WhatsApp — `app/recordatorio-whatsapp.tsx`
 
-### 2.4 Formulario de movimiento
+**Qué muestra:** Botón Recordar y editor de plantilla.
 
-- **Archivo:** `app/formulario-de-movimiento.tsx`
-- **Qué muestra:** Tipo, monto, nota, fecha
-- **Acciones:** Guardar
-- **Historias relacionadas:** HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Campos del formulario**
-
-| Campo | Control | Obligatorio | Validación |
-|---|---|---|---|
-| cliente id | Selector de clientes | Sí | Debe existir en `clientes` |
-| tipo | Selector / fichas | Sí | Uno de: `fiado`, `abono` |
-| monto | Numérico decimal | Sí | Mayor a 0; Hasta 2 decimales |
-| nota | Texto largo | No | Hasta 280 caracteres |
-| fecha | Fecha | Sí | Fecha real en formato AAAA-MM-DD |
-| anulado | Interruptor | Sí | 0 o 1 |
-
-**Bosquejo**
+**Objetivo:** cobrar sin escribir cada mensaje.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Formulario de movimiento    │
+│ ← Recordatorio por WhatsApp  │
 ├──────────────────────────────┤
-│ cliente id                   │
-│ [____________________]       │
-│ tipo                         │
-│ [____________________]       │
-│ monto                        │
-│ [____________________]       │
-│ nota                         │
-│ [____________________]       │
-│ fecha                        │
-│ [____________________]       │
-│                              │
-│ [        Guardar        ]    │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** toco Recordar en un cliente con deuda → se abre WhatsApp con nombre y monto.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay movimientos. Tocá «Guardar» para empezar. |
-| Con datos | Tipo, monto, nota, fecha |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Sin teléfono el botón explica qué falta.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-05 Reporte de antigüedad — `app/reporte-antiguedad.tsx`
 
-### 2.5 Ajustes
+**Qué muestra:** Reporte con totales por tramo.
 
-- **Archivo:** `app/ajustes.tsx`
-- **Qué muestra:** Nombre de la tienda, plantilla de cobro
-- **Acciones:** Guardar
-- **Historias relacionadas:** HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** priorizar las deudas viejas.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Ajustes                     │
+│ ← Reporte de antigüedad      │
 ├──────────────────────────────┤
-│ valor · fecha                │
-│ valor · fecha                │
-│ valor · fecha                │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** abro el reporte → las deudas se agrupan en 0-30, 31-60 y más de 60 días.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay ajustes. Tocá «Guardar» para empezar. |
-| Con datos | Nombre de la tienda, plantilla de cobro |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Los abonos cancelan primero el fiado más antiguo.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-### 2.6 Respaldo
-
-- **Archivo:** `app/respaldo.tsx`
-- **Qué muestra:** Exportar y restaurar el archivo de datos
-- **Acciones:** Exportar, restaurar
-- **Historias relacionadas:** HU-07 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
-
-```
-┌──────────────────────────────┐
-│ ←  Respaldo                    │
-├──────────────────────────────┤
-│ nombre · fecha               │
-│ nombre · fecha               │
-│ nombre · fecha               │
-│                              │
-│                         (+)  │
-└──────────────────────────────┘
-```
-
-**Estados**
-
-| Estado | Qué ve el usuario |
-|---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Exportar y restaurar el archivo de datos |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
-
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-## 3. Flujos principales
-
-**HU-01 — Registrar clientes**
-
-```
-abro la app  →  veo el estado vacío con «Agregar cliente»
-```
-
-**HU-02 — Registrar fiados y abonos**
-
-```
-registro un fiado de 45 Bs  →  su saldo es 45 Bs y aparece el movimiento con fecha
-```
-
-**HU-03 — Anular un movimiento**
-
-```
-lo anulo  →  queda marcado como anulado, se excluye del saldo y sigue visible en el historial
-```
-
-**HU-04 — Ver saldos y antigüedad**
-
-```
-abro Clientes  →  veo la lista ordenada por saldo con los días de antigüedad
-```
-
-**HU-05 — Estado de cuenta en PDF**
-
-```
-toco «Estado de cuenta»  →  se genera un PDF con movimientos y saldo final y se abre el menú de compartir
-```
-
-**HU-06 — Cobrar por WhatsApp**
-
-```
-toco «Cobrar»  →  se abre WhatsApp con su nombre y el saldo
-```
-
-**HU-07 — Resumen y respaldo**
-
-```
-abro Inicio  →  veo total por cobrar y los 5 mayores deudores
-```

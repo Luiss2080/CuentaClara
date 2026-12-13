@@ -1,175 +1,107 @@
 # Modelo de datos — CuentaClara
 
-> Diseño detallado de la base SQLite: campos, validaciones, consultas y migraciones. Complementa la sección 6 de [SPEC.md](SPEC.md).
+Base SQLite local (expo-sqlite). La parte 1 describe **las tablas que ya existen en el código**; la parte 2, los **cambios propuestos** para la propuesta.
 
-## 1. Convenciones
+## Convenciones
+- Claves `id INTEGER PRIMARY KEY AUTOINCREMENT`; referencias `<entidad>_id`.
+- Fechas como texto ISO 8601. Importes como `REAL`, redondeados a 2 decimales al calcular.
+- Las migraciones van en `src/db/schema.ts`: se agrega una al final y **nunca se edita una publicada**.
+- Activar `PRAGMA foreign_keys = ON` y usar transacciones cuando se escriben varias tablas.
+- Consultas siempre con parámetros, sin concatenar texto del usuario.
 
-- Base local `SQLite` con `expo-sqlite`; versión del esquema en `PRAGMA user_version`.
-- Claves primarias `INTEGER AUTOINCREMENT` llamadas `id`.
-- Fechas como texto ISO `AAAA-MM-DD` (y `AAAA-MM-DDTHH:MM` cuando hay hora). Nunca se guardan textos como «hoy».
-- Montos como `REAL` en bolivianos; se redondean a 2 decimales al guardar y se formatean al mostrar.
-- Booleanos como `INTEGER` 0/1.
-- Los textos se guardan sin espacios sobrantes (`trim()`).
-- Todas las consultas usan parámetros (`?`), nunca concatenan texto del usuario.
-- Las claves foráneas se activan con `PRAGMA foreign_keys = ON` al abrir la base.
+## 1. Tablas actuales
 
-## 2. Relaciones
+### `clientes`
 
-| Campo | Apunta a | Comportamiento |
+| Campo | Tipo | Descripción |
 |---|---|---|
-| `movimientos.cliente_id` | `clientes` | Sin borrado en cascada |
+| id | INTEGER | Clave primaria |
+| nombre | TEXT | Texto |
+| telefono | TEXT | Teléfono con código de país para WhatsApp |
+| limite | REAL | Número |
+| activo | INTEGER | Número |
 
-```
-clientes  ──<  movimientos
-movimientos
-ajustes
-```
+### `movimientos`
 
-## 3. Detalle por tabla
+| Campo | Tipo | Descripción |
+|---|---|---|
+| id | INTEGER | Clave primaria |
+| cliente_id | INTEGER | Referencia a la tabla relacionada |
+| tipo | TEXT | Texto |
+| monto | REAL | Importe en Bs, mayor o igual a 0 |
+| nota | TEXT | Texto |
+| fecha | TEXT | Fecha en formato ISO 8601 |
+| anulado | INTEGER | Número |
 
-### 3.1 `clientes`
+### `ajustes`
 
-Clientes con teléfono y límite de crédito opcional.
+| Campo | Tipo | Descripción |
+|---|---|---|
+| id | INTEGER | Clave primaria |
+| clave | TEXT | Texto |
+| valor | TEXT | Texto |
 
-| Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
-|---|---|---|---|---|
-| `id` | INTEGER | Automático | Clave primaria | — |
-| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí nombre» |
-| `telefono` | TEXT → `string \| null` | Teléfono | Opcional; Solo dígitos, 7 a 15 caracteres (se ignoran espacios y guiones) | «Teléfono no válido» |
-| `limite` | REAL → `number \| null` | Numérico decimal | Opcional; Mayor o igual a 0; Hasta 2 decimales | «Ingresá un número válido» |
-| `activo` | INTEGER → `number` | Interruptor | Obligatorio; 0 o 1; Valor inicial `1` | — |
+## 2. Cambios propuestos
 
-**Consultas base** (en `src/db/clientes.ts`):
+El SQL es una guía. Antes de aplicarlo, comparalo con las tablas actuales: si un concepto ya existe con otro nombre, reutilizalo en lugar de duplicarlo, y definí las referencias y valores por defecto.
 
-```ts
-listar(): Promise<Cliente[]>            // SELECT * FROM clientes ORDER BY id DESC
-obtener(id: number): Promise<Cliente | null>   // SELECT * FROM clientes WHERE id = ?
-crear(datos: NuevoCliente): Promise<number>   // INSERT INTO clientes (nombre, telefono, limite, activo) VALUES (?, ?, ?, ?)
-actualizar(id: number, datos: NuevoCliente): Promise<void>   // UPDATE clientes SET nombre = ?, telefono = ?, limite = ?, activo = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM clientes WHERE id = ?
-```
+### HU-01 Cuenta por cliente
 
-### 3.2 `movimientos`
+La tabla `movimientos` ya tiene los campos necesarios (cliente_id, tipo, monto, fecha, nota).
 
-Cada fiado o abono con su monto, nota y fecha; los errores se anulan sin borrarse.
+Regla a respetar: Un abono mayor a la deuda se rechaza.
 
-| Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
-|---|---|---|---|---|
-| `id` | INTEGER | Automático | Clave primaria | — |
-| `cliente_id` | INTEGER → `number` | Selector de clientes | Obligatorio; Debe existir en `clientes` | «Elegí un registro» |
-| `tipo` | TEXT → `string` | Selector / fichas | Obligatorio; Uno de: `fiado`, `abono` | «Elegí una opción» |
-| `monto` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresá un monto mayor a 0» |
-| `nota` | TEXT → `string \| null` | Texto largo | Opcional; Hasta 280 caracteres | «Máximo 280 caracteres» |
-| `fecha` | TEXT → `string` | Fecha | Obligatorio; Fecha real en formato AAAA-MM-DD | «Fecha no válida» |
-| `anulado` | INTEGER → `number` | Interruptor | Obligatorio; 0 o 1; Valor inicial `0` | — |
+### HU-02 Límite de crédito
 
-**Índices recomendados** (agregarlos en la migración si aún no existen):
+La tabla `clientes` ya tiene los campos necesarios (limite).
+
+Regla a respetar: Sin límite definido no se avisa.
+
+### HU-03 Confirmación de la deuda por el cliente
+
+Columnas nuevas en `movimientos`:
 
 ```sql
-CREATE INDEX IF NOT EXISTS idx_movimientos_cliente_id ON movimientos(cliente_id);
-CREATE INDEX IF NOT EXISTS idx_movimientos_fecha ON movimientos(fecha);
+ALTER TABLE movimientos ADD COLUMN token TEXT;
+ALTER TABLE movimientos ADD COLUMN confirmado_en TEXT;
 ```
 
-**Consultas base** (en `src/db/movimientos.ts`):
+- `token`: identificador aleatorio largo para enlaces.
+- `confirmado_en`: fecha en formato iso 8601.
 
-```ts
-listar(): Promise<Movimiento[]>            // SELECT * FROM movimientos ORDER BY id DESC
-obtener(id: number): Promise<Movimiento | null>   // SELECT * FROM movimientos WHERE id = ?
-crear(datos: NuevoMovimiento): Promise<number>   // INSERT INTO movimientos (cliente_id, tipo, monto, nota, fecha, anulado) VALUES (?, ?, ?, ?, ?, ?)
-actualizar(id: number, datos: NuevoMovimiento): Promise<void>   // UPDATE movimientos SET cliente_id = ?, tipo = ?, monto = ?, nota = ?, fecha = ?, anulado = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM movimientos WHERE id = ?
-listarPorCliente(cliente_id: number): Promise<Movimiento[]>   // WHERE cliente_id = ?
-```
+Regla a respetar: Sin confirmar el fiado sigue contando, marcado como pendiente.
 
-### 3.3 `ajustes`
+### HU-04 Recordatorio por WhatsApp
 
-Configuración clave-valor (nombre de la tienda, plantilla de mensaje).
-
-| Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
-|---|---|---|---|---|
-| `clave` | TEXT | Automático | Clave primaria | — |
-| `valor` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí valor» |
-
-**Consultas base** (en `src/db/ajustes.ts`):
-
-```ts
-listar(): Promise<Ajuste[]>            // SELECT * FROM ajustes ORDER BY id DESC
-obtener(id: number): Promise<Ajuste | null>   // SELECT * FROM ajustes WHERE id = ?
-crear(datos: NuevoAjuste): Promise<number>   // INSERT INTO ajustes (valor) VALUES (?)
-actualizar(id: number, datos: NuevoAjuste): Promise<void>   // UPDATE ajustes SET valor = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM ajustes WHERE id = ?
-```
-
-## 4. Tipos TypeScript
-
-Copiar a `src/db/tipos.ts`:
-
-```ts
-export interface Cliente {
-  id: number;
-  nombre: string;
-  telefono: string | null;
-  limite: number | null;
-  activo: number;
-}
-export type NuevoCliente = Omit<Cliente, 'id'>;
-
-export interface Movimiento {
-  id: number;
-  cliente_id: number;
-  tipo: string;
-  monto: number;
-  nota: string | null;
-  fecha: string;
-  anulado: number;
-}
-export type NuevoMovimiento = Omit<Movimiento, 'id'>;
-
-export interface Ajuste {
-  clave: string;
-  valor: string;
-}
-export type NuevoAjuste = Omit<Ajuste, 'id'>;
-
-```
-
-## 5. Valores permitidos (enumeraciones)
-
-SQLite no tiene tipo enumerado: se valida en la capa de datos y se muestra con la etiqueta de la tabla.
-
-**`movimientos.tipo`**
-
-| Valor guardado | Etiqueta en pantalla |
-|---|---|
-| `fiado` | Fiado |
-| `abono` | Abono |
-
-```ts
-export const MOVIMIENTOS_TIPO = ['fiado', 'abono'] as const;
-```
-
-## 6. Migraciones
-
-Migración 1 = esquema inicial (ya en `src/db/schema.ts` tras la fase 1). Cada cambio posterior es una migración nueva al final de la lista; nunca se edita una ya publicada.
-
-No se prevén migraciones adicionales dentro del MVP.
-
-## 7. Esquema inicial completo
+Tabla nueva `plantillas`:
 
 ```sql
-CREATE TABLE clientes (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, telefono TEXT, limite REAL, activo INTEGER NOT NULL DEFAULT 1);
-CREATE TABLE movimientos (id INTEGER PRIMARY KEY AUTOINCREMENT, cliente_id INTEGER NOT NULL REFERENCES clientes(id), tipo TEXT NOT NULL, monto REAL NOT NULL, nota TEXT, fecha TEXT NOT NULL, anulado INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
+CREATE TABLE plantillas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  texto TEXT
+);
 ```
 
-## 8. Reglas de integridad que NO delega a la base
+- `texto`: texto.
 
-- **RN-01** Un movimiento es un fiado (aumenta la deuda) o un abono (la reduce).
-- **RN-02** Saldo del cliente = suma de fiados − suma de abonos, sin contar los movimientos anulados.
-- **RN-03** Un abono mayor al saldo se rechaza o se registra como saldo a favor tras confirmación.
-- **RN-04** Si el cliente tiene límite, un fiado que lo supere pide confirmación explícita.
-- **RN-05** Los movimientos no se borran: se anulan con una marca y se excluyen del saldo.
-- **RN-06** La antigüedad de la deuda cuenta desde el fiado pendiente más antiguo (método primero en entrar, primero en pagar).
-- **RN-07** El estado de cuenta lista los movimientos no anulados y el saldo final a la fecha.
+Regla a respetar: Sin teléfono el botón explica qué falta.
 
-Estas reglas se implementan en `src/lib/` como funciones puras y se prueban de forma automática (ver [PRUEBAS.md](PRUEBAS.md)).
+### HU-05 Reporte de antigüedad
+
+No agrega tablas: se resuelve con una consulta sobre movimientos.
+
+## 3. Integridad y validaciones
+- RP-01: Un abono mayor a la deuda se rechaza. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-02: Sin límite definido no se avisa. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-03: Sin confirmar el fiado sigue contando, marcado como pendiente. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-04: Sin teléfono el botón explica qué falta. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-05: Los abonos cancelan primero el fiado más antiguo. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+
+## 4. Índices recomendados
+- Un índice por cada columna `_id` usada en listados.
+- Un índice por las fechas que se filtran.
+
+## 5. Respaldo y privacidad
+- Exportar todas las tablas a un archivo con fecha y permitir restaurarlo en una instalación limpia.
+- No guardar datos que ninguna pantalla use.
+- Borrar un registro borra también sus fotos y archivos.
