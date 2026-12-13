@@ -20,6 +20,16 @@
 
 ---
 
+## 💡 Propuesta
+
+Fiado con límite por cliente, confirmación de cada deuda y recordatorio por WhatsApp.
+
+**Para:** Tiendas y distribuidoras pequeñas · **Estado:** propuesta, aún sin construir
+
+📋 [Especificación](docs/SPEC.md) · 🗺️ [Plan de trabajo](docs/PLAN.md)
+
+> La especificación y el plan amplían las características y el roadmap de abajo. Las funciones compartidas entre varios dispositivos necesitarán un servidor.
+
 ## 🚀 Características
 
 - **Clientes y saldos**: deuda total y antigüedad por cliente.
