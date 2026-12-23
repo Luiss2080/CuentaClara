@@ -5,6 +5,9 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 ## [Sin publicar]
 
 ### Agregado
+- Avisos, estadísticas con gráficos, historial con filtros y calendario, clientes favoritos, ayuda con buscador, reclamos, preferencias, perfil con avatar, bienvenida en 3 pasos y «Acerca de».
+- Estilos con NativeWind (Tailwind) y tokens propios; diseño adaptable a celular y tablet.
+- Animaciones: contador del saldo, toasts con «Deshacer», hojas con resorte, filas deslizables y brillo de carga, respetando «Reducir animaciones».
 - App completa de fiados: clientes con límite, anotar fiado con catálogo, abonos que pagan primero lo más viejo, confirmación con firma o mensaje, recordatorios por WhatsApp con plantillas, reporte de antigüedad con PDF y CSV, comprobantes, anulación con motivo, ayudantes, respaldo y ajustes.
 - Cuentas locales con roles (dueño y ayudante), una base por tienda y datos de demostración.
 - Interfaz celeste con Nunito, degradados, imágenes generadas con Codex e íconos de redes en el login.
