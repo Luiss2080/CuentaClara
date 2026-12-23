@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { InsigniaDias } from '../src/components/InsigniaDias';
@@ -15,7 +15,7 @@ import { diasEntre, hace } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios, neutros } from '../src/ui/tokens';
 
 type Filtro = 'todos' | 'atrasados' | 'sin_recordar' | 'sin_telefono';
 
@@ -59,12 +59,12 @@ export default function Cobrar() {
   return (
     <Pantalla encabezado={encabezado} barra="cobrar">
       <Aparece>
-        <Hoja relleno={espacios.l} curva style={{ gap: espacios.m }}>
-          <View style={estilos.intro}>
-            <Image source={imagenes.ilustraciones.recordatorio} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={estilos.introTitulo}>Cobra sin escribir cada mensaje</Text>
-              <Text style={estilos.gris}>Toca Recordar: se abre WhatsApp con el nombre y el monto listos.</Text>
+        <Hoja relleno={espacios.l} curva className="gap-m">
+          <View className="flex-row items-center gap-m">
+            <Image source={imagenes.ilustraciones.recordatorio} style={{ width: 104, height: 70 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+            <View className="flex-1 gap-[4px]">
+              <Text className="text-[16px] font-extra text-tinta">Cobra sin escribir cada mensaje</Text>
+              <Text className="text-[12.5px] text-gris shrink">Toca Recordar: se abre WhatsApp con el nombre y el monto listos.</Text>
             </View>
           </View>
           {lista && lista.length === 0 ? null : (
@@ -102,7 +102,7 @@ export default function Cobrar() {
       ) : visibles.length === 0 ? (
         <Aviso titulo="Nadie en este filtro" imagen={imagenes.vacios.busqueda} />
       ) : (
-        <Aparece indice={1} style={{ gap: espacios.m }}>
+        <Aparece indice={1} className="gap-m">
           <TituloSeccion titulo="Primero la deuda más vieja" subtitulo={MENSAJES.masAntiguo} />
           <Hoja relleno={espacios.m}>
             {visibles.map((c, i) => {
@@ -110,25 +110,29 @@ export default function Cobrar() {
               return (
                 <View key={c.id}>
                   {i > 0 ? <Separador /> : null}
-                  <View style={estilos.fila}>
-                    <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, debe ${formatearMonto(c.saldo)}`} style={estilos.datos}>
+                  <View className="flex-row items-center gap-s py-s">
+                    <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, debe ${formatearMonto(c.saldo)}`} className="flex-1 flex-row items-center gap-m">
                       <Avatar nombre={c.nombre} />
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={estilos.nombre} numberOfLines={1}>
+                      <View className="flex-1 gap-[2px]">
+                        <Text className="text-[15.5px] font-extra text-tinta" numberOfLines={1}>
                           {c.nombre}
                         </Text>
-                        <Text style={estilos.deuda}>{formatearMonto(c.saldo)}</Text>
-                        <View style={estilos.meta}>
+                        <Text className="text-[15px] font-extra text-deuda">{formatearMonto(c.saldo)}</Text>
+                        <View className="flex-row items-center gap-[6px]">
                           <InsigniaDias dias={c.antig.dias} />
-                          <Text style={estilos.gris} numberOfLines={1}>
+                          <Text className="text-[12.5px] text-gris shrink" numberOfLines={1}>
                             {!c.telefono ? 'Sin teléfono' : d == null ? 'Nunca recordado' : `Recordado ${hace(d)}`}
                           </Text>
                         </View>
                       </View>
                     </Pulsa>
-                    <Pulsa onPress={() => void recordar(c)} accessibilityLabel={`Recordar a ${c.nombre}`} style={[estilos.boton, !c.telefono && estilos.botonApagado]}>
+                    <Pulsa
+                      onPress={() => void recordar(c)}
+                      accessibilityLabel={`Recordar a ${c.nombre}`}
+                      className={`rounded-pildora px-[14px] min-h-[40px] flex-row items-center gap-[6px] ${!c.telefono ? 'bg-fondo' : 'bg-marca-secundario'}`}
+                    >
                       <Ionicons name="logo-whatsapp" size={17} color={c.telefono ? colores.blanco : neutros.gris} />
-                      <Text style={[estilos.botonTexto, !c.telefono && { color: neutros.gris }]}>Recordar</Text>
+                      <Text className={`text-white font-extra text-[13.5px] ${!c.telefono ? 'text-gris' : ''}`}>Recordar</Text>
                     </Pulsa>
                   </View>
                 </View>
@@ -140,44 +144,3 @@ export default function Cobrar() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  intro: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  imagen: { width: 104, height: 70 },
-  introTitulo: {
-    fontSize: 16,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  gris: { fontSize: 12.5, color: neutros.gris, flexShrink: 1 },
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.s,
-    paddingVertical: espacios.s,
-  },
-  datos: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-  },
-  nombre: { fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  deuda: { fontSize: 15, fontFamily: fuentes.extra, color: colores.deuda },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  boton: {
-    backgroundColor: colores.secundario,
-    borderRadius: radios.pildora,
-    paddingHorizontal: 14,
-    minHeight: 40,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  botonApagado: { backgroundColor: neutros.fondoClaro },
-  botonTexto: {
-    color: colores.blanco,
-    fontFamily: fuentes.extra,
-    fontSize: 13.5,
-  },
-});
