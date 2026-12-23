@@ -78,21 +78,30 @@ export default function Estadisticas() {
       }
     >
       <Aparece>
-        <Chips<3 | 6 | 12>
-          etiqueta="Período"
-          valor={rango}
-          onCambiar={setRango}
-          opciones={[
-            { valor: 3, texto: '3 meses' },
-            { valor: 6, texto: '6 meses' },
-            { valor: 12, texto: '12 meses' },
-          ]}
-        />
+        <Hoja relleno={12}>
+          <Chips<3 | 6 | 12>
+            etiqueta="Período"
+            valor={rango}
+            onCambiar={setRango}
+            opciones={[
+              { valor: 3, texto: '3 meses' },
+              { valor: 6, texto: '6 meses' },
+              { valor: 12, texto: '12 meses' },
+            ]}
+          />
+        </Hoja>
       </Aparece>
       {!datos ? (
         <Cargando filas={4} />
       ) : fiado === 0 && cobrado === 0 && datos.clientes === 0 ? (
-        <Aviso titulo="Todavía no hay datos" mensaje="Cuando anotes fiados y abonos, aquí vas a ver cómo crece y se cobra tu libreta." imagen={imagenes.vacios.reporte} accion="Anotar fiado" iconoAccion="cart" onAccion={() => router.push('/fiado')} />
+        <Aviso
+          titulo="Todavía no hay datos"
+          mensaje="Cuando anotes fiados y abonos, aquí vas a ver cómo crece y se cobra tu libreta."
+          imagen={imagenes.vacios.reporte}
+          accion="Anotar fiado"
+          iconoAccion="cart"
+          onAccion={() => router.push('/fiado')}
+        />
       ) : (
         <>
           <View className="flex-row flex-wrap gap-m">
@@ -167,7 +176,21 @@ export default function Estadisticas() {
   );
 }
 
-function Resumen({ indice, icono, etiqueta, valor, texto, oscuro }: { indice: number; icono: 'cart' | 'cash' | 'trending-up' | 'people'; etiqueta: string; valor?: number; texto?: string; oscuro?: boolean }) {
+function Resumen({
+  indice,
+  icono,
+  etiqueta,
+  valor,
+  texto,
+  oscuro,
+}: {
+  indice: number;
+  icono: 'cart' | 'cash' | 'trending-up' | 'people';
+  etiqueta: string;
+  valor?: number;
+  texto?: string;
+  oscuro?: boolean;
+}) {
   const { esTablet, anchoUtil } = useDiseno();
   // Dos por fila en celular y cuatro en tablet.
   const ancho = anchoCelda(anchoUtil, esTablet ? 4 : 2, 12);
