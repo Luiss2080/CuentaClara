@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, StyleSheet, View, type ImageProps, type ImageSourcePropType } from 'react-native';
+import { Image, View, type ImageProps, type ImageSourcePropType } from 'react-native';
 
 type Props = Omit<ImageProps, 'source' | 'style'> & { source: ImageSourcePropType };
 
@@ -12,7 +12,7 @@ export function ImagenFondo({ source, resizeMode = 'cover', ...resto }: Props) {
   const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      className="absolute inset-0"
       pointerEvents="none"
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;
