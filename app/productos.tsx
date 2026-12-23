@@ -1,17 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, Aviso, BotonDegradado, BotonRedondo, Buscador, Campo, Cargando, Chips, EncabezadoApp, Hoja, HojaApp, OpcionHoja, Pantalla, Separador, useDialogos } from '../src/components/ui';
 import { borrarProducto, cargarCatalogoSugerido, guardarProducto, listarProductos, type Producto } from '../src/db/consultas';
 import { formatearMonto, montoParaCampo } from '../src/lib/format';
 import { validarMonto, validarNombre } from '../src/lib/validacion';
-import { colores } from '../src/theme';
 import { CATEGORIAS, nombreCategoria } from '../src/ui/categorias';
 import { imagenCategoria, imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Formulario = {
   id?: number;
@@ -150,7 +149,7 @@ export default function Productos() {
       ) : (
         <>
           <Aparece>
-            <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+            <Hoja relleno={espacios.l} className="gap-m">
               <Buscador valor={buscar} onCambiar={setBuscar} placeholder="Buscar producto" />
               <Chips
                 opciones={[
@@ -181,7 +180,7 @@ export default function Productos() {
                       imagen={imagenCategoria(p.categoria)}
                       texto={p.nombre}
                       detalle={`${nombreCategoria(p.categoria)}${p.usos ? ` · fiado ${p.usos} ${p.usos === 1 ? 'vez' : 'veces'}` : ''}`}
-                      derecha={<Text style={estilos.precio}>{formatearMonto(p.precio)}</Text>}
+                      derecha={<Text className="text-[15px] font-extra text-marca-secundario">{formatearMonto(p.precio)}</Text>}
                       onPress={() => abrir(p)}
                     />
                   </View>
@@ -194,9 +193,9 @@ export default function Productos() {
 
       <HojaApp visible={!!form} titulo={form?.id ? 'Editar producto' : 'Nuevo producto'} subtitulo="Aparece al anotar un fiado" onCerrar={() => setForm(null)}>
         {form ? (
-          <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
-            <View style={estilos.vista}>
-              <Image source={imagenCategoria(form.categoria)} style={estilos.vistaImagen} accessibilityIgnoresInvertColors />
+          <View className="gap-l pt-m">
+            <View className="self-center w-[96px] h-[96px] rounded-tarjeta bg-marca-suave items-center justify-center">
+              <Image source={imagenCategoria(form.categoria)} style={{ width: 84, height: 84 }} accessibilityIgnoresInvertColors />
             </View>
             <Campo etiqueta="Nombre" icono="pricetag" placeholder="Ej.: Arroz 1 kg" value={form.nombre} onChangeText={(t) => setForm({ ...form, nombre: t })} error={errores.nombre} maxLength={50} />
             <Campo
@@ -209,7 +208,7 @@ export default function Productos() {
               keyboardType="decimal-pad"
               sufijo="Bs"
             />
-            <Text style={estilos.etiqueta}>Categoría</Text>
+            <Text className="text-[13px] font-negrita text-tinta ml-[4px]">Categoría</Text>
             <Chips
               opciones={CATEGORIAS.map((c) => ({
                 valor: c.valor as string,
@@ -228,27 +227,3 @@ export default function Productos() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  precio: {
-    fontSize: 15,
-    fontFamily: fuentes.extra,
-    color: colores.secundario,
-  },
-  etiqueta: {
-    fontSize: 13,
-    fontFamily: fuentes.negrita,
-    color: neutros.tinta,
-    marginLeft: 4,
-  },
-  vista: {
-    alignSelf: 'center',
-    width: 96,
-    height: 96,
-    borderRadius: radios.tarjeta,
-    backgroundColor: colores.suave,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  vistaImagen: { width: 84, height: 84 },
-});
