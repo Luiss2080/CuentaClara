@@ -69,3 +69,39 @@ export function saludo(hora: number = new Date().getHours()): string {
   if (hora < 19) return 'Buenas tardes';
   return 'Buenas noches';
 }
+
+/** Suma meses a una fecha y devuelve el primer día de ese mes. */
+export function sumarMeses(iso: string, meses: number): string {
+  const f = aUTC(inicioMes(iso));
+  f.setUTCMonth(f.getUTCMonth() + meses);
+  return aISO(f);
+}
+
+/** «dic» */
+export function mesCorto(iso: string): string {
+  return MESES_CORTOS[aUTC(iso).getUTCMonth()];
+}
+
+/** Semanas del mes para un calendario que empieza en lunes: null en los huecos. */
+export function semanasDelMes(iso: string): (string | null)[][] {
+  const primero = aUTC(inicioMes(iso));
+  const hueco = (primero.getUTCDay() + 6) % 7;
+  const diasMes = new Date(Date.UTC(primero.getUTCFullYear(), primero.getUTCMonth() + 1, 0)).getUTCDate();
+  const celdas: (string | null)[] = Array.from({ length: hueco }, () => null);
+  for (let d = 1; d <= diasMes; d++) celdas.push(sumarDias(aISO(primero), d - 1));
+  while (celdas.length % 7) celdas.push(null);
+  const semanas: (string | null)[][] = [];
+  for (let i = 0; i < celdas.length; i += 7) semanas.push(celdas.slice(i, i + 7));
+  return semanas;
+}
+
+/** «Hoy», «Ayer» o «sábado 5 de diciembre» para encabezar grupos del historial. */
+export function tituloDia(iso: string, hoy: string): string {
+  const dif = diasEntre(iso, hoy);
+  if (dif === 0) return 'Hoy';
+  if (dif === 1) return 'Ayer';
+  const f = aUTC(iso);
+  const dia = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][f.getUTCDay()];
+  const anio = f.getUTCFullYear() !== aUTC(hoy).getUTCFullYear() ? ` de ${f.getUTCFullYear()}` : '';
+  return `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]}${anio}`;
+}
