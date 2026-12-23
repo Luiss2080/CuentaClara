@@ -1,8 +1,6 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
-import { colores } from '../theme';
-import { espacios, fuentes, neutros, sombra } from '../ui/tokens';
 import { Text } from './Texto';
 import { Pulsa, useDialogos } from './ui';
 
@@ -25,11 +23,16 @@ export function Redes() {
     else void avisar({ titulo: 'Muy pronto', mensaje: `Estamos preparando la página de CuentaClara en ${r.nombre}.`, icono: 'megaphone-outline', textoAceptar: 'Entendido' });
   };
   return (
-    <View style={estilos.caja}>
-      <Text style={estilos.titulo}>Síguenos en redes</Text>
-      <View style={estilos.fila}>
+    <View className="items-center gap-s mt-l">
+      <Text className="text-[13px] font-extra text-gris">Síguenos en redes</Text>
+      <View className="flex-row gap-m">
         {REDES.map((r) => (
-          <Pulsa key={r.nombre} accessibilityLabel={`CuentaClara en ${r.nombre}`} onPress={() => abrir(r)} style={estilos.boton}>
+          <Pulsa
+            key={r.nombre}
+            accessibilityLabel={`CuentaClara en ${r.nombre}`}
+            onPress={() => abrir(r)}
+            className="w-[46px] h-[46px] rounded-[23px] bg-white items-center justify-center shadow-tarjeta"
+          >
             <FontAwesome6 name={r.icono} size={20} color={r.color} brand />
           </Pulsa>
         ))}
@@ -37,10 +40,3 @@ export function Redes() {
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { alignItems: 'center', gap: espacios.s, marginTop: espacios.l },
-  titulo: { fontSize: 13, fontFamily: fuentes.extra, color: neutros.gris },
-  fila: { flexDirection: 'row', gap: espacios.m },
-  boton: { width: 46, height: 46, borderRadius: 23, backgroundColor: colores.blanco, alignItems: 'center', justifyContent: 'center', ...sombra },
-});
