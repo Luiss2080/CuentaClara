@@ -1,17 +1,24 @@
 # Pantallas — CuentaClara
 
-## Mapa de navegación
+## Mapa de navegación (rutas reales)
 ```
-app/index.tsx  (Lista principal)
-├── app/nuevo.tsx  (Alta)
-├── app/detalle/[id].tsx  (Detalle)
-├── app/cuenta-cliente.tsx  (HU-01, propuesta)
-├── app/limite-credito.tsx  (HU-02, propuesta)
-├── app/confirmacion-deuda-cliente.tsx  (HU-03, propuesta)
-├── app/recordatorio-whatsapp.tsx  (HU-04, propuesta)
-└── app/reporte-antiguedad.tsx  (HU-05, propuesta)
+app/bienvenida.tsx → app/login.tsx → app/registro.tsx
+Barra inferior: Inicio (app/index.tsx) · Clientes (app/clientes.tsx) · Fiar (app/fiado.tsx) · Cobrar (app/cobrar.tsx) · Cuenta (app/ajustes.tsx)
+app/index.tsx
+├── app/avisos.tsx          (campana)
+├── app/historial.tsx       (filtros y calendario)
+├── app/estadisticas.tsx    (dueño)
+└── app/cliente/[id].tsx    (ficha: HU-01..HU-05)
+    ├── app/cliente.tsx     (alta y edición, límite HU-02)
+    ├── app/abono.tsx
+    └── app/movimiento/[id].tsx → app/confirmar/[id].tsx (HU-03)
+app/ajustes.tsx (Cuenta)
+├── app/preferencias.tsx · app/ayuda.tsx · app/reclamos.tsx · app/acerca.tsx
+└── dueño: app/reportes.tsx (HU-05) · app/productos.tsx · app/plantillas.tsx (HU-04) · app/usuarios.tsx · app/respaldo.tsx
 ```
-Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como sección del detalle.
+Las rutas de la propuesta (`nuevo`, `detalle/[id]`, `cuenta-cliente`, etc.) quedaron dentro de estas pantallas; las
+secciones de abajo se conservan como diseño original. En tablet (≥ 768 px) todo se centra con ancho máximo, las listas
+van en 2 o 3 columnas y los formularios en 2 columnas.
 
 ## Elementos comunes
 - Encabezado con título y botón volver.
