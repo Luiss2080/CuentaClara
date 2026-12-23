@@ -17,11 +17,7 @@ function Brillo({ ancho }: { ancho: number }) {
   }, [x, reducir, ancho]);
   if (reducir || !ancho) return null;
   return (
-    <Animated.View
-      pointerEvents="none"
-      className="absolute bottom-0 top-0 w-[45%]"
-      style={{ transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-ancho * 0.5, ancho] }) }] }}
-    >
+    <Animated.View pointerEvents="none" className="absolute bottom-0 top-0 w-[45%]" style={{ transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-ancho * 0.5, ancho] }) }] }}>
       {/* LinearGradient es de terceros: va con style. */}
       <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
     </Animated.View>

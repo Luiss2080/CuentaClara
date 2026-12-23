@@ -79,11 +79,23 @@ export function Calendario({ valor, onElegir, maximo, minimo }: { valor: string 
   return (
     <View className="mt-m gap-s">
       <View className="flex-row items-center justify-between">
-        <Pressable accessibilityRole="button" accessibilityLabel="Mes anterior" disabled={!puedeAnterior} onPress={() => setMes(sumarMeses(mes, -1))} className={`h-10 w-10 items-center justify-center rounded-pildora bg-marca-suave ${puedeAnterior ? '' : 'opacity-30'}`}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mes anterior"
+          disabled={!puedeAnterior}
+          onPress={() => setMes(sumarMeses(mes, -1))}
+          className={`h-10 w-10 items-center justify-center rounded-pildora bg-marca-suave ${puedeAnterior ? '' : 'opacity-30'}`}
+        >
           <Ionicons name="chevron-back" size={20} color={colores.secundario} />
         </Pressable>
         <Text className="font-extra text-[16px] text-tinta">{titulo.charAt(0).toUpperCase() + titulo.slice(1)}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Mes siguiente" disabled={!puedeSiguiente} onPress={() => setMes(sumarMeses(mes, 1))} className={`h-10 w-10 items-center justify-center rounded-pildora bg-marca-suave ${puedeSiguiente ? '' : 'opacity-30'}`}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mes siguiente"
+          disabled={!puedeSiguiente}
+          onPress={() => setMes(sumarMeses(mes, 1))}
+          className={`h-10 w-10 items-center justify-center rounded-pildora bg-marca-suave ${puedeSiguiente ? '' : 'opacity-30'}`}
+        >
           <Ionicons name="chevron-forward" size={20} color={colores.secundario} />
         </Pressable>
       </View>
