@@ -89,7 +89,15 @@ Total: **41 tareas**, ~179 horas.
 | `F4-T7` | Íconos, nombre, textos y capturas para el README | — | ui | Media | 5 |
 | `F4-T8` | Publicar el release v1.0.0 y anotar precio acordado | — | tarea | Alta | 3 |
 
-## 4. Trazabilidad
+## 4. Estado (23/12/2026)
+
+- **Hechas:** F1-T3 a F1-T7, F2-T1 a F2-T4, F2-T6 a F2-T9, F2-T11 a F2-T13, F2-T15, F3-T1 a F3-T4, F3-T6 a F3-T9, F4-T1, F4-T2 y F4-T7.
+- **Pendientes en un teléfono:** F1-T1, F1-T2, F2-T5, F2-T10, F2-T16, F3-T5, F3-T10 (todo verificado en la vista web).
+- **Pendientes por decisión:** F2-T14 (servidor del enlace de confirmación), F4-T3 (APK), F4-T4 a F4-T6 y F4-T8 (piloto y release).
+- **Agregadas (mejora):** avisos con aviso diario local, estadísticas, historial con filtros, favoritos, ayuda, reclamos,
+  preferencias, perfil con avatar, bienvenida, vaciar la libreta, listas de a 60 y diseño para tablet.
+
+## 5. Trazabilidad
 
 | Historia | Función | Tareas |
 |---|---|---|
