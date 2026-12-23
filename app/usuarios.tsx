@@ -100,7 +100,7 @@ export default function Usuarios() {
     await cambiarClaveUsuario(cuentas, elegido.id, claveNueva);
     setElegido(null);
     setClaveNueva('');
-    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'Pasale la contraseña nueva en persona.', tipo: 'exito' });
+    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'Pásale la contraseña nueva en persona.', tipo: 'exito' });
   }
 
   const abrirNuevo = () => {

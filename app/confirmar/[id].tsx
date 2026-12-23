@@ -67,7 +67,7 @@ export default function ConfirmarFiado() {
           <Aparece>
             <Hoja relleno={espacios.xl} className="gap-m">
               <Image source={imagenes.ilustraciones.firma} style={{ width: '100%', height: 140 }} resizeMode="contain" accessibilityIgnoresInvertColors />
-              <Text className="text-gris text-[14px] leading-[20px] text-center">Mostrale el detalle al cliente. Si está de acuerdo, que firme abajo con el dedo.</Text>
+              <Text className="text-gris text-[14px] leading-[20px] text-center">Muéstrale el detalle al cliente. Si está de acuerdo, que firme abajo con el dedo.</Text>
               <FilaDato etiqueta="Cliente" valor={d.cliente!.nombre} />
               <FilaDato etiqueta="Fecha" valor={fechaCorta(d.mov.fecha)} />
               <FilaDato etiqueta="Lo que llevó" valor={d.mov.detalle || d.mov.nota || '—'} />

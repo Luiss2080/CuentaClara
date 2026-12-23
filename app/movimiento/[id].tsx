@@ -115,7 +115,7 @@ export default function DetalleMovimiento() {
   async function marcarRespondio() {
     const ok = await confirmar({
       titulo: '¿El cliente confirmó?',
-      mensaje: `Marcalo solo si ${cliente!.nombre} respondió el mensaje con «OK ${mov.token ?? ''}».`,
+      mensaje: `Márcalo solo si ${cliente!.nombre} respondió el mensaje con «OK ${mov.token ?? ''}».`,
       icono: 'chatbubble-ellipses-outline',
       textoAceptar: 'Sí, confirmó',
     });

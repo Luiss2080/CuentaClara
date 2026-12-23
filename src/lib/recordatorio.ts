@@ -104,8 +104,8 @@ export function enlaceWhatsApp(telefono: string, mensaje: string): string {
  * Sin teléfono el botón explica qué falta.
  */
 export function motivoSinRecordatorio(cliente: { nombre: string; telefono: string | null }, deuda: number): string | null {
-  if (!cliente.telefono?.trim()) return `Falta el teléfono de ${cliente.nombre}. Agregalo en «Editar cliente» para mandarle el recordatorio.`;
-  if (!normalizarTelefono(cliente.telefono)) return `El teléfono de ${cliente.nombre} no es válido. Corregilo en «Editar cliente».`;
+  if (!cliente.telefono?.trim()) return `Falta el teléfono de ${cliente.nombre}. Agrégalo en «Editar cliente» para mandarle el recordatorio.`;
+  if (!normalizarTelefono(cliente.telefono)) return `El teléfono de ${cliente.nombre} no es válido. Corrígelo en «Editar cliente».`;
   if (deuda <= 0) return `${cliente.nombre} está al día: no hay nada que recordar.`;
   return null;
 }
