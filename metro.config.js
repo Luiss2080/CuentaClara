@@ -1,5 +1,6 @@
-// Solo para previsualizar en el navegador (expo-sqlite web necesita wasm y cabeceras COOP/COEP).
+// expo-sqlite web necesita wasm y cabeceras COOP/COEP; NativeWind compila global.css con Tailwind.
 const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 config.resolver.assetExts.push('wasm');
@@ -9,4 +10,4 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   return middleware(req, res, next);
 };
 
-module.exports = config;
+module.exports = withNativeWind(config, { input: './global.css' });
