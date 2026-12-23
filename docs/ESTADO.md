@@ -20,10 +20,25 @@
 | Catálogo | `app/productos.tsx` | Productos por categoría, catálogo sugerido |
 | Ayudantes | `app/usuarios.tsx` | Cuentas del mostrador |
 | Respaldo | `app/respaldo.tsx` | Guardar y restaurar un archivo |
-| Ajustes | `app/ajustes.tsx` | Perfil, contraseña, datos de la tienda, cerrar sesión |
+| Cuenta | `app/ajustes.tsx` | Perfil con avatar, contraseña, preferencias, ayuda, datos de la tienda, administración, cerrar sesión |
+| Bienvenida | `app/bienvenida.tsx` | Tres pasos la primera vez, con «Saltar» |
+| Avisos | `app/avisos.tsx` | Deudas viejas, clientes sobre o cerca del límite y fiados sin confirmar; leído/no leído y «Deshacer» |
+| Estadísticas | `app/estadisticas.tsx` | Fiado y cobrado por mes, antigüedad en dona, clientes que más deben (solo el dueño) |
+| Historial | `app/historial.tsx` | Todos los movimientos con filtros por tipo, búsqueda y rango de fechas con calendario |
+| Ayuda | `app/ayuda.tsx` | Preguntas frecuentes con buscador |
+| Reclamos | `app/reclamos.tsx` | Anotar reclamos y sugerencias y seguir su estado |
+| Preferencias | `app/preferencias.tsx` | Reducir animaciones, ocultar montos, días de deuda vieja y qué avisos ver |
+| Acerca de | `app/acerca.tsx` | Versión, términos y privacidad |
+
+Además: clientes favoritos (estrella en la ficha, fila en Inicio y menú al mantener presionado), contador animado del saldo,
+toasts con «Deshacer», selector de fecha con calendario, gráficos SVG y diseño adaptable: en tablet (≥ 768 px) el contenido
+se centra, las listas de clientes van en 2 o 3 columnas y los formularios en 2 columnas. Estilos con NativeWind
+(Tailwind) usando los tokens de `tailwind.config.js`.
 
 Reglas con pruebas en `src/lib/__tests__` y `src/db/__tests__`.
 
 ## Pendiente
+- Tamaño de letra ajustable y tema oscuro (las preferencias existen, falta la paleta oscura).
+- Revisar en un teléfono real las sombras de NativeWind y las animaciones (se probó en la vista web).
 - Piloto en teléfonos Android reales (la vista web es solo para probar).
 - Confirmación con enlace web (necesita servidor; hoy se confirma con firma o con la respuesta «OK código»).
