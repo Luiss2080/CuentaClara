@@ -36,7 +36,16 @@ export default function Registro() {
             <Image source={imagenes.ilustraciones.bienvenida} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
             <TituloSeccion titulo="Tus datos" subtitulo="Después podés crear cuentas para tus ayudantes" />
             <Campo etiqueta="Tu nombre" icono="person" placeholder="Ej.: Rosa Mamani" value={nombre} onChangeText={setNombre} error={errores.nombre} autoCapitalize="words" />
-            <Campo etiqueta="Nombre de la tienda" icono="storefront" placeholder="Ej.: Tienda Doña Rosa" value={tienda} onChangeText={setTienda} error={errores.tienda} autoCapitalize="words" ayuda="Aparece en los recordatorios y comprobantes." />
+            <Campo
+              etiqueta="Nombre de la tienda"
+              icono="storefront"
+              placeholder="Ej.: Tienda Doña Rosa"
+              value={tienda}
+              onChangeText={setTienda}
+              error={errores.tienda}
+              autoCapitalize="words"
+              ayuda="Aparece en los recordatorios y comprobantes."
+            />
             <Campo
               etiqueta="Usuario"
               icono="at"
@@ -48,7 +57,16 @@ export default function Registro() {
               ayuda="Sin espacios ni tildes. Lo usás para entrar."
             />
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
-            <Campo etiqueta="Repetir contraseña" icono="shield-checkmark" placeholder="Escribila de nuevo" secreto value={repetir} onChangeText={setRepetir} error={errores.repetir} onSubmitEditing={enviar} />
+            <Campo
+              etiqueta="Repetir contraseña"
+              icono="shield-checkmark"
+              placeholder="Escribila de nuevo"
+              secreto
+              value={repetir}
+              onChangeText={setRepetir}
+              error={errores.repetir}
+              onSubmitEditing={enviar}
+            />
             {errores.general ? <Text style={estilos.error}>{errores.general}</Text> : null}
             <BotonDegradado texto="Crear tienda y entrar" icono="storefront-outline" onPress={enviar} cargando={enviando} />
             <View style={estilos.nota}>

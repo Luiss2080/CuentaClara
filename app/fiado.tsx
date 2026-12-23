@@ -35,7 +35,11 @@ import { espacios, fuentes, neutros, radios, sombra } from '../src/ui/tokens';
 
 type Linea = ItemFiado & { producto_id: number; categoria: string };
 
-const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const normalizar = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** Anotar un fiado (HU-01): cliente, productos del catálogo o monto libre, y aviso de límite (HU-02). */
 export default function Fiado() {
@@ -178,7 +182,11 @@ export default function Fiado() {
             {/* Cliente */}
             <Aparece>
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-                <TituloSeccion titulo="¿A quién le fiás?" accion={cliente ? 'Cambiar' : puede('alta_cliente') ? 'Nuevo' : undefined} onAccion={() => (cliente ? setClienteId(null) : router.push('/cliente'))} />
+                <TituloSeccion
+                  titulo="¿A quién le fiás?"
+                  accion={cliente ? 'Cambiar' : puede('alta_cliente') ? 'Nuevo' : undefined}
+                  onAccion={() => (cliente ? setClienteId(null) : router.push('/cliente'))}
+                />
                 {cliente ? (
                   <View style={{ gap: espacios.s }}>
                     <View style={estilos.elegido}>
@@ -236,7 +244,12 @@ export default function Fiado() {
                       {productosFiltrados.map((p) => {
                         const enCarrito = carrito.find((l) => l.producto_id === p.id)?.cantidad;
                         return (
-                          <Pulsa key={p.id} onPress={() => agregar(p)} accessibilityLabel={`Agregar ${p.nombre}, ${formatearMonto(p.precio)}`} style={[estilos.producto, enCarrito ? estilos.productoActivo : null]}>
+                          <Pulsa
+                            key={p.id}
+                            onPress={() => agregar(p)}
+                            accessibilityLabel={`Agregar ${p.nombre}, ${formatearMonto(p.precio)}`}
+                            style={[estilos.producto, enCarrito ? estilos.productoActivo : null]}
+                          >
                             <Image source={imagenCategoria(p.categoria)} style={estilos.productoImagen} accessibilityIgnoresInvertColors />
                             <Text style={estilos.productoNombre} numberOfLines={2}>
                               {p.nombre}
@@ -275,7 +288,11 @@ export default function Fiado() {
                         </Text>
                       </View>
                       <View style={estilos.contador}>
-                        <BotonCantidad icono={l.cantidad === 1 ? 'trash-outline' : 'remove'} etiqueta={l.cantidad === 1 ? `Quitar ${l.descripcion}` : `Uno menos de ${l.descripcion}`} onPress={() => cambiarCantidad(l.producto_id, -1)} />
+                        <BotonCantidad
+                          icono={l.cantidad === 1 ? 'trash-outline' : 'remove'}
+                          etiqueta={l.cantidad === 1 ? `Quitar ${l.descripcion}` : `Uno menos de ${l.descripcion}`}
+                          onPress={() => cambiarCantidad(l.producto_id, -1)}
+                        />
                         <Text style={estilos.cantidad}>{l.cantidad}</Text>
                         <BotonCantidad icono="add" etiqueta={`Uno más de ${l.descripcion}`} onPress={() => cambiarCantidad(l.producto_id, 1)} />
                       </View>
@@ -333,12 +350,33 @@ const estilos = StyleSheet.create({
   elegidoNombre: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
   opcionCliente: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s, minHeight: 56 },
   grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  producto: { width: '31.5%', minHeight: 132, backgroundColor: neutros.fondoClaro, borderRadius: radios.boton, alignItems: 'center', padding: espacios.s, gap: 2, borderWidth: 1.5, borderColor: 'transparent' },
+  producto: {
+    width: '31.5%',
+    minHeight: 132,
+    backgroundColor: neutros.fondoClaro,
+    borderRadius: radios.boton,
+    alignItems: 'center',
+    padding: espacios.s,
+    gap: 2,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
   productoActivo: { borderColor: colores.primario, backgroundColor: colores.suave },
   productoImagen: { width: 52, height: 52 },
   productoNombre: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.tinta, textAlign: 'center', minHeight: 32 },
   productoPrecio: { fontSize: 13, fontFamily: fuentes.extra, color: colores.secundario },
-  globo: { position: 'absolute', top: 6, right: 6, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colores.secundario, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  globo: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colores.secundario,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
   globoTexto: { color: colores.blanco, fontSize: 12, fontFamily: fuentes.extra },
   linea: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s },
   lineaImagen: { width: 40, height: 40 },
@@ -346,7 +384,17 @@ const estilos = StyleSheet.create({
   contador: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
   botonCantidad: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.suave, alignItems: 'center', justifyContent: 'center' },
   cantidad: { minWidth: 22, textAlign: 'center', fontSize: 15, fontFamily: fuentes.extra, color: neutros.tinta },
-  total: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colores.suave, borderRadius: radios.pildora, paddingHorizontal: espacios.l, paddingVertical: espacios.m, ...sombra, shadowOpacity: 0 },
+  total: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: colores.suave,
+    borderRadius: radios.pildora,
+    paddingHorizontal: espacios.l,
+    paddingVertical: espacios.m,
+    ...sombra,
+    shadowOpacity: 0,
+  },
   totalEtiqueta: { fontSize: 14, fontFamily: fuentes.negrita, color: colores.secundario },
   totalValor: { fontSize: 20, fontFamily: fuentes.extra, color: colores.oscuro },
   pieTexto: { textAlign: 'center', fontSize: 13, fontFamily: fuentes.negrita, color: neutros.gris },

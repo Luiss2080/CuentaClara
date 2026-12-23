@@ -19,9 +19,7 @@ export function ImagenFondo({ source, resizeMode = 'cover', ...resto }: Props) {
         setMedida({ ancho: Math.round(width), alto: Math.round(height) });
       }}
     >
-      {medida.ancho > 0 ? (
-        <Image source={source} resizeMode={resizeMode} style={{ width: medida.ancho, height: medida.alto }} accessibilityIgnoresInvertColors {...resto} />
-      ) : null}
+      {medida.ancho > 0 ? <Image source={source} resizeMode={resizeMode} style={{ width: medida.ancho, height: medida.alto }} accessibilityIgnoresInvertColors {...resto} /> : null}
     </View>
   );
 }

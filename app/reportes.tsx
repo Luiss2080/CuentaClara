@@ -34,7 +34,12 @@ export default function Reportes() {
         const dia = hoyISO();
         const desdeMes = inicioMes(dia);
         const finAnterior = sumarDias(desdeMes, -1);
-        const [tienda, todos, mes, anterior] = await Promise.all([nombreTienda(db), resumenClientes(db, dia), resumenPeriodo(db, desdeMes, dia), resumenPeriodo(db, inicioMes(finAnterior), finAnterior)]);
+        const [tienda, todos, mes, anterior] = await Promise.all([
+          nombreTienda(db),
+          resumenClientes(db, dia),
+          resumenPeriodo(db, desdeMes, dia),
+          resumenPeriodo(db, inicioMes(finAnterior), finAnterior),
+        ]);
         const clientes = ordenarParaCobrar(todos);
         setDatos({ tienda, clientes, tramos: totalesPorTramo(clientes), mes, anterior });
       })();
@@ -64,7 +69,14 @@ export default function Reportes() {
       {!datos ? (
         <Cargando />
       ) : datos.clientes.length === 0 ? (
-        <Aviso titulo="No hay deudas para reportar" mensaje="Cuando anotes fiados, acá vas a ver cuánto tiempo llevan sin pagarse." imagen={imagenes.vacios.reporte} accion="Anotar fiado" iconoAccion="cart" onAccion={() => router.push('/fiado')} />
+        <Aviso
+          titulo="No hay deudas para reportar"
+          mensaje="Cuando anotes fiados, acá vas a ver cuánto tiempo llevan sin pagarse."
+          imagen={imagenes.vacios.reporte}
+          accion="Anotar fiado"
+          iconoAccion="cart"
+          onAccion={() => router.push('/fiado')}
+        />
       ) : (
         <>
           <Aparece>

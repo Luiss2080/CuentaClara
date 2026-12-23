@@ -10,9 +10,27 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
 
 /** Claves de ubicación que van en el Pressable para que el botón ocupe su lugar en la fila. */
 const UBICACION = [
-  'flex', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf', 'width', 'minWidth', 'maxWidth',
-  'margin', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'marginHorizontal', 'marginVertical',
-  'position', 'top', 'bottom', 'left', 'right', 'zIndex',
+  'flex',
+  'flexGrow',
+  'flexShrink',
+  'flexBasis',
+  'alignSelf',
+  'width',
+  'minWidth',
+  'maxWidth',
+  'margin',
+  'marginTop',
+  'marginBottom',
+  'marginLeft',
+  'marginRight',
+  'marginHorizontal',
+  'marginVertical',
+  'position',
+  'top',
+  'bottom',
+  'left',
+  'right',
+  'zIndex',
 ] as const;
 
 function separar(style: StyleProp<ViewStyle>) {
@@ -34,8 +52,7 @@ function separar(style: StyleProp<ViewStyle>) {
 export function Pulsa({ children, style, onPressIn, onPressOut, ...resto }: Props) {
   const reducir = useReducirMovimiento();
   const [escala] = useState(() => new Animated.Value(1));
-  const animar = (valor: number) =>
-    Animated.spring(escala, { toValue: valor, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 6 }).start();
+  const animar = (valor: number) => Animated.spring(escala, { toValue: valor, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 6 }).start();
 
   const { fuera, dentro } = separar(style);
   return (

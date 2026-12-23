@@ -103,13 +103,7 @@ export default function Login() {
             />
 
             <View style={estilos.opciones}>
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityLabel="Recordarme"
-                accessibilityState={{ checked: recordar }}
-                onPress={() => setRecordar((v) => !v)}
-                style={estilos.recordar}
-              >
+              <Pressable accessibilityRole="checkbox" accessibilityLabel="Recordarme" accessibilityState={{ checked: recordar }} onPress={() => setRecordar((v) => !v)} style={estilos.recordar}>
                 <View style={[estilos.casilla, recordar && estilos.casillaActiva]}>{recordar ? <Ionicons name="checkmark" size={14} color={colores.blanco} /> : null}</View>
                 <Text style={estilos.recordarTexto}>Recordarme</Text>
               </Pressable>

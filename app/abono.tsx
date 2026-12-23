@@ -6,23 +6,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import {
-  Aparece,
-  Avatar,
-  Aviso,
-  BotonDegradado,
-  Buscador,
-  Campo,
-  Cargando,
-  Chips,
-  EncabezadoApp,
-  Hoja,
-  Pantalla,
-  Pulsa,
-  Separador,
-  TituloSeccion,
-  useDialogos,
-} from '../src/components/ui';
+import { Aparece, Avatar, Aviso, BotonDegradado, Buscador, Campo, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
 import { crearAbono, historialCliente, resumenClientes, type ClienteResumen, type MovimientoFila } from '../src/db/consultas';
 import { MENSAJES, validarAbono, vistaPreviaAbono } from '../src/lib/cuenta';
 import { fechaCorta } from '../src/lib/fechas';
@@ -33,7 +17,11 @@ import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
 type Metodo = 'Efectivo' | 'Pago por QR' | 'Transferencia';
 
-const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const normalizar = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** Registrar un abono (HU-01): rechaza el abono mayor a la deuda (RP-01) y muestra qué fiados cancela (RP-05). */
 export default function Abono() {
@@ -125,12 +113,23 @@ export default function Abono() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla
         encabezado={<EncabezadoApp titulo="Registrar abono" subtitulo={cliente ? `De ${cliente.nombre}` : 'Un pago a cuenta'} onAtras={volver} />}
-        pie={clientes?.length ? <BotonDegradado texto={Number.isFinite(valor) && valor > 0 ? `Registrar abono · ${formatearMonto(valor)}` : 'Registrar abono'} icono="cash" onPress={guardar} cargando={guardando} /> : undefined}
+        pie={
+          clientes?.length ? (
+            <BotonDegradado texto={Number.isFinite(valor) && valor > 0 ? `Registrar abono · ${formatearMonto(valor)}` : 'Registrar abono'} icono="cash" onPress={guardar} cargando={guardando} />
+          ) : undefined
+        }
       >
         {!clientes ? (
           <Cargando filas={3} />
         ) : clientes.length === 0 ? (
-          <Aviso titulo="¡Todos al día!" mensaje="Ningún cliente tiene deuda, así que no hay abonos para registrar." imagen={imagenes.vacios.cobros} accion="Ir al inicio" iconoAccion="home" onAccion={() => router.replace('/')} />
+          <Aviso
+            titulo="¡Todos al día!"
+            mensaje="Ningún cliente tiene deuda, así que no hay abonos para registrar."
+            imagen={imagenes.vacios.cobros}
+            accion="Ir al inicio"
+            iconoAccion="home"
+            onAccion={() => router.replace('/')}
+          />
         ) : (
           <>
             <Aparece>
@@ -253,7 +252,16 @@ const estilos = StyleSheet.create({
   error: { color: colores.peligro, fontSize: 12.5, fontFamily: fuentes.negrita, marginLeft: 4 },
   vista: { flexDirection: 'row', alignItems: 'center', gap: espacios.s, paddingVertical: 4 },
   vistaTexto: { fontSize: 13.5, fontFamily: fuentes.negrita, color: neutros.tinta },
-  queda: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colores.suave, borderRadius: radios.pildora, paddingHorizontal: espacios.l, paddingVertical: espacios.m, marginTop: espacios.s },
+  queda: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: colores.suave,
+    borderRadius: radios.pildora,
+    paddingHorizontal: espacios.l,
+    paddingVertical: espacios.m,
+    marginTop: espacios.s,
+  },
   quedaEtiqueta: { fontSize: 14, fontFamily: fuentes.negrita, color: colores.secundario },
   quedaValor: { fontSize: 19, fontFamily: fuentes.extra, color: colores.oscuro },
 });

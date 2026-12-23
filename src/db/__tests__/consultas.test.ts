@@ -109,4 +109,3 @@ describe('respaldo (F4-T2)', () => {
     expect(() => leerRespaldo('{"formato":"cuentaclara-respaldo","version":9,"tablas":{}}')).toThrow(/versión más nueva/);
   });
 });
-

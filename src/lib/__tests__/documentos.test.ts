@@ -9,7 +9,22 @@ describe('documentos', () => {
 
   it('arma el comprobante de un fiado con su detalle y estado', () => {
     const html = htmlComprobante(
-      { tienda: 'Tienda Doña Rosa', cliente: 'Ana <Rojas>', tipo: 'fiado', fecha: '2026-12-20', hora: '10:30', monto: 25, items: [{ descripcion: 'Arroz 1 kg', cantidad: 2, precio: 9 }, { descripcion: 'Pan', cantidad: 14, precio: 0.5 }], nota: null, estado: 'pendiente', codigo: 'ABC234', saldo: 80 },
+      {
+        tienda: 'Tienda Doña Rosa',
+        cliente: 'Ana <Rojas>',
+        tipo: 'fiado',
+        fecha: '2026-12-20',
+        hora: '10:30',
+        monto: 25,
+        items: [
+          { descripcion: 'Arroz 1 kg', cantidad: 2, precio: 9 },
+          { descripcion: 'Pan', cantidad: 14, precio: 0.5 },
+        ],
+        nota: null,
+        estado: 'pendiente',
+        codigo: 'ABC234',
+        saldo: 80,
+      },
       '2026-12-21',
     );
     expect(html).toContain('Ana &lt;Rojas&gt;');

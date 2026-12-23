@@ -71,12 +71,24 @@ export default function Plantillas() {
     setError(null);
   }
 
-  const vista = llenarPlantilla(texto, { cliente: 'María', saldo: 'Bs 125,50', tienda, dias: '45', fecha: '20/12/2026', detalle: '2 × Arroz 1 kg, Aceite 900 ml', monto: 'Bs 36,00', codigo: 'K7P3QA' });
+  const vista = llenarPlantilla(texto, {
+    cliente: 'María',
+    saldo: 'Bs 125,50',
+    tienda,
+    dias: '45',
+    fecha: '20/12/2026',
+    detalle: '2 × Arroz 1 kg, Aceite 900 ml',
+    monto: 'Bs 36,00',
+    codigo: 'K7P3QA',
+  });
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/ajustes'));
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Pantalla encabezado={<EncabezadoApp titulo="Mensajes" subtitulo="Plantillas de recordatorio y confirmación" onAtras={volver} />} pie={<BotonDegradado texto="Guardar plantilla" icono="checkmark" onPress={guardar} cargando={guardando} deshabilitado={!lista} />}>
+      <Pantalla
+        encabezado={<EncabezadoApp titulo="Mensajes" subtitulo="Plantillas de recordatorio y confirmación" onAtras={volver} />}
+        pie={<BotonDegradado texto="Guardar plantilla" icono="checkmark" onPress={guardar} cargando={guardando} deshabilitado={!lista} />}
+      >
         {!lista ? (
           <Cargando filas={2} />
         ) : (

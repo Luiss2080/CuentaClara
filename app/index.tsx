@@ -60,7 +60,13 @@ export default function Inicio() {
     setError(false);
     try {
       const dia = hoyISO();
-      const [tienda, clientes, periodo, semana, ultimos] = await Promise.all([nombreTienda(db), resumenClientes(db, dia), resumenPeriodo(db, dia, dia), serieDias(db, dia, 7), ultimosMovimientos(db, 5)]);
+      const [tienda, clientes, periodo, semana, ultimos] = await Promise.all([
+        nombreTienda(db),
+        resumenClientes(db, dia),
+        resumenPeriodo(db, dia, dia),
+        serieDias(db, dia, 7),
+        ultimosMovimientos(db, 5),
+      ]);
       setDatos({ tienda, totales: totales(clientes), hoy: periodo, semana, cobrar: ordenarParaCobrar(clientes).slice(0, 3), ultimos });
     } catch (e) {
       console.error(e);
@@ -119,7 +125,14 @@ export default function Inicio() {
       }
     >
       {error ? (
-        <Aviso titulo="No se pudo cargar" mensaje="No se pudo leer la libreta. Intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
+        <Aviso
+          titulo="No se pudo cargar"
+          mensaje="No se pudo leer la libreta. Intentá de nuevo."
+          icono="alert-circle-outline"
+          accion="Reintentar"
+          iconoAccion="refresh"
+          onAccion={() => void cargar()}
+        />
       ) : !datos ? (
         <Cargando filas={3} />
       ) : (
@@ -228,7 +241,14 @@ export default function Inicio() {
               <Aparece indice={5} style={{ gap: espacios.m }}>
                 <TituloSeccion titulo="Últimos movimientos" accion="Clientes" onAccion={() => router.push('/clientes')} />
                 {datos.ultimos.length === 0 ? (
-                  <Aviso titulo="Todavía no hay movimientos" mensaje="Anotá el primer fiado con el botón Fiar." imagen={imagenes.vacios.movimientos} accion="Anotar fiado" iconoAccion="cart" onAccion={() => router.push('/fiado')} />
+                  <Aviso
+                    titulo="Todavía no hay movimientos"
+                    mensaje="Anotá el primer fiado con el botón Fiar."
+                    imagen={imagenes.vacios.movimientos}
+                    accion="Anotar fiado"
+                    iconoAccion="cart"
+                    onAccion={() => router.push('/fiado')}
+                  />
                 ) : (
                   <Hoja relleno={espacios.m}>
                     {datos.ultimos.map((m, i) => (

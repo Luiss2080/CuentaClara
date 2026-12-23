@@ -39,8 +39,19 @@ export type DatosComprobante = {
 
 export function htmlComprobante(d: DatosComprobante, generado: string): string {
   const estado =
-    d.estado === 'confirmado' ? '<span class="chip ok">Confirmado por el cliente</span>' : d.estado === 'pendiente' ? '<span class="chip pend">Sin confirmar</span>' : d.estado === 'anulado' ? '<span class="chip anul">Anulado</span>' : '';
-  const filas = d.items.map((i) => `<tr><td>${escapar(i.descripcion)}</td><td class="n">${String(i.cantidad).replace('.', ',')}</td><td class="n">${formatearMonto(i.precio)}</td><td class="n">${formatearMonto(i.precio * i.cantidad)}</td></tr>`).join('');
+    d.estado === 'confirmado'
+      ? '<span class="chip ok">Confirmado por el cliente</span>'
+      : d.estado === 'pendiente'
+        ? '<span class="chip pend">Sin confirmar</span>'
+        : d.estado === 'anulado'
+          ? '<span class="chip anul">Anulado</span>'
+          : '';
+  const filas = d.items
+    .map(
+      (i) =>
+        `<tr><td>${escapar(i.descripcion)}</td><td class="n">${String(i.cantidad).replace('.', ',')}</td><td class="n">${formatearMonto(i.precio)}</td><td class="n">${formatearMonto(i.precio * i.cantidad)}</td></tr>`,
+    )
+    .join('');
   const cuerpo = `
     <div class="banda"><h1>${escapar(d.tienda)}</h1><p>Comprobante de ${d.tipo === 'fiado' ? 'fiado' : 'abono'} · ${fechaCorta(d.fecha)}${d.hora ? ` ${d.hora}` : ''}</p></div>
     <h2>Cliente</h2><p><strong>${escapar(d.cliente)}</strong> ${estado}</p>
@@ -54,9 +65,14 @@ export function htmlComprobante(d: DatosComprobante, generado: string): string {
 export type FilaReporte = { nombre: string; telefono: string | null; saldo: number; antig: Antiguedad };
 
 export function htmlReporte(tienda: string, totales: Antiguedad, filas: FilaReporte[], generado: string): string {
-  const tramos = TRAMOS.map((t) => `<tr><td>${t.texto}</td><td class="n">${formatearMonto(totales[t.clave])}</td><td class="n">${totales.total ? Math.round((totales[t.clave] / totales.total) * 100) : 0} %</td></tr>`).join('');
+  const tramos = TRAMOS.map(
+    (t) => `<tr><td>${t.texto}</td><td class="n">${formatearMonto(totales[t.clave])}</td><td class="n">${totales.total ? Math.round((totales[t.clave] / totales.total) * 100) : 0} %</td></tr>`,
+  ).join('');
   const clientes = filas
-    .map((f) => `<tr><td>${escapar(f.nombre)}</td><td class="n">${formatearMonto(f.antig.reciente)}</td><td class="n">${formatearMonto(f.antig.medio)}</td><td class="n">${formatearMonto(f.antig.viejo)}</td><td class="n"><strong>${formatearMonto(f.saldo)}</strong></td><td class="n">${f.antig.dias}</td></tr>`)
+    .map(
+      (f) =>
+        `<tr><td>${escapar(f.nombre)}</td><td class="n">${formatearMonto(f.antig.reciente)}</td><td class="n">${formatearMonto(f.antig.medio)}</td><td class="n">${formatearMonto(f.antig.viejo)}</td><td class="n"><strong>${formatearMonto(f.saldo)}</strong></td><td class="n">${f.antig.dias}</td></tr>`,
+    )
     .join('');
   const cuerpo = `
     <div class="banda"><h1>${escapar(tienda)}</h1><p>Reporte de antigüedad de la deuda · ${fechaCorta(generado)}</p></div>

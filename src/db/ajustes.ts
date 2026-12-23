@@ -6,11 +6,7 @@ export async function leerAjuste(db: SQLiteDatabase, clave: string): Promise<str
 }
 
 export async function guardarAjuste(db: SQLiteDatabase, clave: string, valor: string): Promise<void> {
-  await db.runAsync(
-    'INSERT INTO ajustes (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor',
-    clave,
-    valor,
-  );
+  await db.runAsync('INSERT INTO ajustes (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor', clave, valor);
 }
 
 export async function borrarAjuste(db: SQLiteDatabase, clave: string): Promise<void> {

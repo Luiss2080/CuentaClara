@@ -28,7 +28,11 @@ const CUMPLE: Record<Filtro, (c: ClienteResumen) => boolean> = {
 };
 
 /** Normaliza para buscar sin importar tildes ni mayúsculas. */
-const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const normalizar = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** Lista de clientes (HU-01): buscador, filtros, orden, saldo y uso del límite (HU-02). */
 export default function Clientes() {

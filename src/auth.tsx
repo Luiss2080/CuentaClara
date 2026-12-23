@@ -1,16 +1,7 @@
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import {
-  cambiarClaveUsuario,
-  crearUsuario,
-  guardarSesion,
-  leerSesion,
-  MENSAJE_USUARIO_EXISTE,
-  obtenerUsuario,
-  verificarCredenciales,
-  type Usuario,
-} from './db/cuentas';
+import { cambiarClaveUsuario, crearUsuario, guardarSesion, leerSesion, MENSAJE_USUARIO_EXISTE, obtenerUsuario, verificarCredenciales, type Usuario } from './db/cuentas';
 import { NOMBRE_ROL, puede, validarClave, validarUsuario, type Accion } from './lib/roles';
 import { validarNombre } from './lib/validacion';
 

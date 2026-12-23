@@ -20,7 +20,12 @@ describe('firma de la confirmación (HU-03)', () => {
   });
 
   it('dibuja el path SVG', () => {
-    expect(trazoAPath([{ x: 1, y: 2 }, { x: 3, y: 4 }])).toBe('M 1 2 L 3 4');
+    expect(
+      trazoAPath([
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+      ]),
+    ).toBe('M 1 2 L 3 4');
     expect(trazoAPath([{ x: 1, y: 2 }])).toBe('M 1 2 L 1.5 2.5');
     expect(MENSAJE_SIN_FIRMA).toBe('Sin firma no se puede confirmar el fiado');
   });

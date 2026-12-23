@@ -31,11 +31,19 @@ const vigentes = (movs: Movimiento[]) => movs.filter((m) => !m.anulado);
 const cronologico = (a: Movimiento, b: Movimiento) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id);
 
 export function totalFiado(movs: Movimiento[]): number {
-  return redondear(vigentes(movs).filter((m) => m.tipo === 'fiado').reduce((s, m) => s + m.monto, 0));
+  return redondear(
+    vigentes(movs)
+      .filter((m) => m.tipo === 'fiado')
+      .reduce((s, m) => s + m.monto, 0),
+  );
 }
 
 export function totalAbonado(movs: Movimiento[]): number {
-  return redondear(vigentes(movs).filter((m) => m.tipo === 'abono').reduce((s, m) => s + m.monto, 0));
+  return redondear(
+    vigentes(movs)
+      .filter((m) => m.tipo === 'abono')
+      .reduce((s, m) => s + m.monto, 0),
+  );
 }
 
 /** Saldo = fiados − abonos, sin los anulados (RB-05: se calcula, no se escribe a mano). */
@@ -66,9 +74,7 @@ export function aplicarAbonos(movs: Movimiento[], abonoExtra = 0): FiadoPendient
 export function vistaPreviaAbono(movs: Movimiento[], monto: number): { id: number; fecha: string; cubre: number; completo: boolean }[] {
   const antes = aplicarAbonos(movs);
   const despues = aplicarAbonos(movs, monto);
-  return antes
-    .map((f, i) => ({ id: f.id, fecha: f.fecha, cubre: redondear(f.pendiente - despues[i].pendiente), completo: f.pendiente > 0 && despues[i].pagado }))
-    .filter((f) => f.cubre > 0);
+  return antes.map((f, i) => ({ id: f.id, fecha: f.fecha, cubre: redondear(f.pendiente - despues[i].pendiente), completo: f.pendiente > 0 && despues[i].pagado })).filter((f) => f.cubre > 0);
 }
 
 /** RP-01: el abono tiene que ser mayor a cero y no puede superar la deuda. Devuelve el error o null. */

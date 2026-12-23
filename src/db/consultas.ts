@@ -1,19 +1,7 @@
 /** Consultas de la tienda: clientes, fiados, abonos, confirmaciones, reportes, catálogo y plantillas. */
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import {
-  antiguedad,
-  aplicarAbonos,
-  motivoNoAnular,
-  nivelLimite,
-  saldo,
-  totalItems,
-  usoLimite,
-  validarAbono,
-  type Antiguedad,
-  type ItemFiado,
-  type Movimiento,
-} from '../lib/cuenta';
+import { antiguedad, aplicarAbonos, motivoNoAnular, nivelLimite, saldo, totalItems, usoLimite, validarAbono, type Antiguedad, type ItemFiado, type Movimiento } from '../lib/cuenta';
 import { CATALOGO_SUGERIDO } from '../lib/demo';
 import { diasEntre, sumarDias } from '../lib/fechas';
 import { horaActual, hoyISO, redondear } from '../lib/format';
@@ -78,10 +66,7 @@ function resumir(c: Cliente, movs: Movimiento[], hoy: string): ClienteResumen {
 
 /** Todos los clientes con su saldo, uso del límite y antigüedad (para listas e inicio). */
 export async function resumenClientes(db: SQLiteDatabase, hoy: string = hoyISO()): Promise<ClienteResumen[]> {
-  const [clientes, movs] = await Promise.all([
-    db.getAllAsync<Cliente>(`SELECT ${COLUMNAS_CLIENTE} FROM clientes ORDER BY nombre COLLATE NOCASE`),
-    movimientosPorCliente(db),
-  ]);
+  const [clientes, movs] = await Promise.all([db.getAllAsync<Cliente>(`SELECT ${COLUMNAS_CLIENTE} FROM clientes ORDER BY nombre COLLATE NOCASE`), movimientosPorCliente(db)]);
   return clientes.map((c) => resumir(c, movs.get(c.id) ?? [], hoy));
 }
 
@@ -161,10 +146,7 @@ export function historialCliente(db: SQLiteDatabase, clienteId: number): Promise
 export type MovimientoConCliente = MovimientoFila & { cliente: string };
 
 export function ultimosMovimientos(db: SQLiteDatabase, limite = 5): Promise<MovimientoConCliente[]> {
-  return db.getAllAsync<MovimientoConCliente>(
-    `SELECT ${COLUMNAS_MOV}, c.nombre AS cliente FROM movimientos m JOIN clientes c ON c.id = m.cliente_id ORDER BY m.fecha DESC, m.id DESC LIMIT ?`,
-    limite,
-  );
+  return db.getAllAsync<MovimientoConCliente>(`SELECT ${COLUMNAS_MOV}, c.nombre AS cliente FROM movimientos m JOIN clientes c ON c.id = m.cliente_id ORDER BY m.fecha DESC, m.id DESC LIMIT ?`, limite);
 }
 
 export type ItemGuardado = ItemFiado & { id: number; producto_id: number | null };
@@ -182,9 +164,11 @@ export async function detalleMovimiento(db: SQLiteDatabase, id: number) {
   return { mov, items, cliente, saldoCliente: saldo(lista), pendiente, motivoNoAnular: motivoNoAnular(lista, id) };
 }
 
-
 /** Anota un fiado con sus productos en una sola transacción. El monto sale de los productos o del monto libre. */
-export async function crearFiado(db: SQLiteDatabase, f: { clienteId: number; items: (ItemFiado & { producto_id?: number | null })[]; montoLibre?: number | null; nota?: string | null; usuario: string }): Promise<number> {
+export async function crearFiado(
+  db: SQLiteDatabase,
+  f: { clienteId: number; items: (ItemFiado & { producto_id?: number | null })[]; montoLibre?: number | null; nota?: string | null; usuario: string },
+): Promise<number> {
   const monto = redondear(totalItems(f.items) + (f.montoLibre ?? 0));
   if (monto <= 0) throw new Error('El fiado tiene que ser mayor a cero');
   let id = 0;
@@ -201,7 +185,14 @@ export async function crearFiado(db: SQLiteDatabase, f: { clienteId: number; ite
     );
     id = r.lastInsertRowId;
     for (const it of f.items) {
-      await db.runAsync('INSERT INTO movimiento_items (movimiento_id, producto_id, descripcion, cantidad, precio) VALUES (?, ?, ?, ?, ?)', id, it.producto_id ?? null, it.descripcion, it.cantidad, it.precio);
+      await db.runAsync(
+        'INSERT INTO movimiento_items (movimiento_id, producto_id, descripcion, cantidad, precio) VALUES (?, ?, ?, ?, ?)',
+        id,
+        it.producto_id ?? null,
+        it.descripcion,
+        it.cantidad,
+        it.precio,
+      );
     }
     if (f.montoLibre && f.montoLibre > 0 && f.items.length) {
       await db.runAsync('INSERT INTO movimiento_items (movimiento_id, producto_id, descripcion, cantidad, precio) VALUES (?, NULL, ?, 1, ?)', id, f.nota?.trim() || 'Otros', f.montoLibre);

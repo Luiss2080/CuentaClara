@@ -15,7 +15,11 @@ import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
 type Formulario = { id?: number; nombre: string; categoria: string; precio: string };
 
-const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const normalizar = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** Catálogo simple de productos para anotar fiados rápido (alta, edición y borrado). */
 export default function Productos() {
@@ -90,7 +94,12 @@ export default function Productos() {
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/ajustes'));
   const encabezado = (
-    <EncabezadoApp titulo="Catálogo" subtitulo={lista ? `${lista.length} productos para anotar rápido` : 'Productos de la tienda'} onAtras={volver} acciones={<BotonRedondo icono="add" etiqueta="Nuevo producto" onPress={() => abrir()} />} />
+    <EncabezadoApp
+      titulo="Catálogo"
+      subtitulo={lista ? `${lista.length} productos para anotar rápido` : 'Productos de la tienda'}
+      onAtras={volver}
+      acciones={<BotonRedondo icono="add" etiqueta="Nuevo producto" onPress={() => abrir()} />}
+    />
   );
 
   return (
@@ -99,7 +108,14 @@ export default function Productos() {
         <Cargando />
       ) : lista.length === 0 ? (
         <>
-          <Aviso titulo="Tu catálogo está vacío" mensaje="Cargá los productos que más fiás para anotarlos con un toque. Podés empezar con un catálogo sugerido." imagen={imagenes.vacios.productos} accion="Cargar catálogo sugerido" iconoAccion="sparkles" onAccion={() => void sugerido()} />
+          <Aviso
+            titulo="Tu catálogo está vacío"
+            mensaje="Cargá los productos que más fiás para anotarlos con un toque. Podés empezar con un catálogo sugerido."
+            imagen={imagenes.vacios.productos}
+            accion="Cargar catálogo sugerido"
+            iconoAccion="sparkles"
+            onAccion={() => void sugerido()}
+          />
           <BotonDegradado texto="Agregar un producto" icono="add" variante="contorno" onPress={() => abrir()} />
         </>
       ) : (
@@ -108,7 +124,10 @@ export default function Productos() {
             <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
               <Buscador valor={buscar} onCambiar={setBuscar} placeholder="Buscar producto" />
               <Chips
-                opciones={[{ valor: 'todas', texto: 'Todas', contador: lista.length }, ...CATEGORIAS.map((c) => ({ valor: c.valor as string, texto: c.texto, contador: lista.filter((p) => p.categoria === c.valor).length }))]}
+                opciones={[
+                  { valor: 'todas', texto: 'Todas', contador: lista.length },
+                  ...CATEGORIAS.map((c) => ({ valor: c.valor as string, texto: c.texto, contador: lista.filter((p) => p.categoria === c.valor).length })),
+                ]}
                 valor={categoria}
                 onCambiar={setCategoria}
                 etiqueta="Filtrar por categoría"
@@ -146,7 +165,16 @@ export default function Productos() {
               <Image source={imagenCategoria(form.categoria)} style={estilos.vistaImagen} accessibilityIgnoresInvertColors />
             </View>
             <Campo etiqueta="Nombre" icono="pricetag" placeholder="Ej.: Arroz 1 kg" value={form.nombre} onChangeText={(t) => setForm({ ...form, nombre: t })} error={errores.nombre} maxLength={50} />
-            <Campo etiqueta="Precio" icono="cash" placeholder="0,00" value={form.precio} onChangeText={(t) => setForm({ ...form, precio: t })} error={errores.precio} keyboardType="decimal-pad" sufijo="Bs" />
+            <Campo
+              etiqueta="Precio"
+              icono="cash"
+              placeholder="0,00"
+              value={form.precio}
+              onChangeText={(t) => setForm({ ...form, precio: t })}
+              error={errores.precio}
+              keyboardType="decimal-pad"
+              sufijo="Bs"
+            />
             <Text style={estilos.etiqueta}>Categoría</Text>
             <Chips opciones={CATEGORIAS.map((c) => ({ valor: c.valor as string, texto: c.texto }))} valor={form.categoria} onCambiar={(v) => setForm({ ...form, categoria: v })} etiqueta="Categoría" />
             <BotonDegradado texto="Guardar producto" icono="checkmark" onPress={guardar} cargando={guardando} />

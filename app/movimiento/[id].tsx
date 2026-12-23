@@ -62,7 +62,17 @@ export default function DetalleMovimiento() {
   if (d === undefined || d === null || !d.cliente) {
     return (
       <Pantalla encabezado={<EncabezadoApp titulo="Movimiento" onAtras={volver} />}>
-        {d === undefined ? <Cargando /> : <Aviso titulo="No se encontró el movimiento" mensaje="Puede que se haya borrado junto con el cliente." imagen={imagenes.vacios.busqueda} accion="Ir al inicio" onAccion={() => router.replace('/')} />}
+        {d === undefined ? (
+          <Cargando />
+        ) : (
+          <Aviso
+            titulo="No se encontró el movimiento"
+            mensaje="Puede que se haya borrado junto con el cliente."
+            imagen={imagenes.vacios.busqueda}
+            accion="Ir al inicio"
+            onAccion={() => router.replace('/')}
+          />
+        )}
       </Pantalla>
     );
   }
@@ -74,7 +84,12 @@ export default function DetalleMovimiento() {
   async function pedirConfirmacion() {
     const motivoNo = motivoSinRecordatorio(cliente!, 1);
     if (motivoNo) {
-      void avisar({ titulo: 'Falta el teléfono', mensaje: `${motivoNo.replace('el recordatorio', 'el pedido de confirmación')} También podés hacerlo firmar en este teléfono.`, icono: 'call-outline', textoAceptar: 'Entendido' });
+      void avisar({
+        titulo: 'Falta el teléfono',
+        mensaje: `${motivoNo.replace('el recordatorio', 'el pedido de confirmación')} También podés hacerlo firmar en este teléfono.`,
+        icono: 'call-outline',
+        textoAceptar: 'Entendido',
+      });
       return;
     }
     const texto = llenarPlantilla(await textoPlantilla(db, 'confirmacion'), {
@@ -117,7 +132,19 @@ export default function DetalleMovimiento() {
     setTrabajando('pdf');
     try {
       const html = htmlComprobante(
-        { tienda: await nombreTienda(db), cliente: cliente!.nombre, tipo: mov.tipo, fecha: mov.fecha, hora: mov.hora, monto: mov.monto, items, nota: mov.nota, estado, codigo: mov.token, saldo: d!.saldoCliente },
+        {
+          tienda: await nombreTienda(db),
+          cliente: cliente!.nombre,
+          tipo: mov.tipo,
+          fecha: mov.fecha,
+          hora: mov.hora,
+          monto: mov.monto,
+          items,
+          nota: mov.nota,
+          estado,
+          codigo: mov.token,
+          saldo: d!.saldoCliente,
+        },
         hoyISO(),
       );
       await compartirPdf(html, `Comprobante de ${cliente!.nombre}`);

@@ -31,7 +31,12 @@ describe('saldo por cliente (HU-01, RB-05)', () => {
   });
 
   it('redondea a centavos', () => {
-    expect(saldo([{ id: 1, tipo: 'fiado', monto: 0.1, fecha: '2026-01-01' }, { id: 2, tipo: 'fiado', monto: 0.2, fecha: '2026-01-01' }])).toBe(0.3);
+    expect(
+      saldo([
+        { id: 1, tipo: 'fiado', monto: 0.1, fecha: '2026-01-01' },
+        { id: 2, tipo: 'fiado', monto: 0.2, fecha: '2026-01-01' },
+      ]),
+    ).toBe(0.3);
   });
 });
 
@@ -114,7 +119,15 @@ describe('antigüedad de la deuda (HU-05)', () => {
   });
 
   it('sin deuda no hay antigüedad', () => {
-    expect(antiguedad([{ id: 1, tipo: 'fiado', monto: 10, fecha: '2026-01-01' }, { id: 2, tipo: 'abono', monto: 10, fecha: '2026-01-02' }], '2026-12-01').total).toBe(0);
+    expect(
+      antiguedad(
+        [
+          { id: 1, tipo: 'fiado', monto: 10, fecha: '2026-01-01' },
+          { id: 2, tipo: 'abono', monto: 10, fecha: '2026-01-02' },
+        ],
+        '2026-12-01',
+      ).total,
+    ).toBe(0);
   });
 });
 

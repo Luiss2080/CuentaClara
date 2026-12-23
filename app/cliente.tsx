@@ -66,7 +66,15 @@ export default function ClienteFormulario() {
     if (Object.keys(e).length || 'error' in rLimite) return;
 
     const repetido = await clienteConNombre(db, nombre, id);
-    if (repetido && !(await confirmar({ titulo: 'Nombre repetido', mensaje: `Ya tenés un cliente llamado «${repetido.nombre}». ¿Guardar igual? Podés agregar un apodo o la dirección para distinguirlos.`, icono: 'people-outline', textoAceptar: 'Guardar igual' }))) {
+    if (
+      repetido &&
+      !(await confirmar({
+        titulo: 'Nombre repetido',
+        mensaje: `Ya tenés un cliente llamado «${repetido.nombre}». ¿Guardar igual? Podés agregar un apodo o la dirección para distinguirlos.`,
+        icono: 'people-outline',
+        textoAceptar: 'Guardar igual',
+      }))
+    ) {
       return;
     }
 
@@ -127,7 +135,10 @@ export default function ClienteFormulario() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Pantalla encabezado={encabezado} pie={<BotonDegradado texto={editando ? 'Guardar cambios' : 'Guardar cliente'} icono="checkmark" onPress={guardar} cargando={guardando} deshabilitado={cargando} />}>
+      <Pantalla
+        encabezado={encabezado}
+        pie={<BotonDegradado texto={editando ? 'Guardar cambios' : 'Guardar cliente'} icono="checkmark" onPress={guardar} cargando={guardando} deshabilitado={cargando} />}
+      >
         {cargando ? (
           <Cargando filas={3} />
         ) : (
@@ -172,7 +183,12 @@ export default function ClienteFormulario() {
                 <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
                   <TituloSeccion titulo="Más opciones" />
                   <View style={{ gap: espacios.m }}>
-                    <BotonDegradado texto={original.activo ? 'Archivar cliente' : 'Reactivar cliente'} icono={original.activo ? 'archive-outline' : 'arrow-undo-outline'} variante="contorno" onPress={archivar} />
+                    <BotonDegradado
+                      texto={original.activo ? 'Archivar cliente' : 'Reactivar cliente'}
+                      icono={original.activo ? 'archive-outline' : 'arrow-undo-outline'}
+                      variante="contorno"
+                      onPress={archivar}
+                    />
                     {puede('borrar_cliente') ? <BotonDegradado texto="Borrar cliente" icono="trash-outline" variante="peligro" onPress={borrar} /> : null}
                   </View>
                 </Hoja>

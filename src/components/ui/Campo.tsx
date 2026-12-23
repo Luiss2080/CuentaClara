@@ -51,13 +51,7 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, sufijo, ...resto
         />
         {sufijo ? <Text style={estilos.sufijo}>{sufijo}</Text> : null}
         {secreto ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            onPress={() => setVisible((v) => !v)}
-            hitSlop={10}
-            style={estilos.ojo}
-          >
+          <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} onPress={() => setVisible((v) => !v)} hitSlop={10} style={estilos.ojo}>
             <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={neutros.gris} />
           </Pressable>
         ) : null}

@@ -54,7 +54,10 @@ export default function ConfirmarFiado() {
   const valido = d && d.cliente && d.mov.tipo === 'fiado' && !d.mov.anulado && !d.mov.confirmado_en;
 
   return (
-    <Pantalla encabezado={<EncabezadoApp titulo="Confirmar fiado" subtitulo="Firma del cliente" onAtras={volver} />} pie={valido ? <BotonDegradado texto="Confirmar con firma" icono="checkmark-done" onPress={guardar} cargando={guardando} /> : undefined}>
+    <Pantalla
+      encabezado={<EncabezadoApp titulo="Confirmar fiado" subtitulo="Firma del cliente" onAtras={volver} />}
+      pie={valido ? <BotonDegradado texto="Confirmar con firma" icono="checkmark-done" onPress={guardar} cargando={guardando} /> : undefined}
+    >
       {d === undefined ? (
         <Cargando filas={2} />
       ) : !valido ? (
