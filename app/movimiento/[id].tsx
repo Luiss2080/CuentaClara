@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { useSesion } from '../../src/auth';
 import { VerFirma } from '../../src/components/Firma';
@@ -34,7 +34,7 @@ import { formatearMonto, hoyISO } from '../../src/lib/format';
 import { enlaceWhatsApp, llenarPlantilla, motivoSinRecordatorio, normalizarTelefono } from '../../src/lib/recordatorio';
 import { colores } from '../../src/theme';
 import { imagenes } from '../../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../../src/ui/tokens';
+import { espacios, neutros } from '../../src/ui/tokens';
 
 type Detalle = NonNullable<Awaited<ReturnType<typeof detalleMovimiento>>>;
 
@@ -208,34 +208,27 @@ export default function DetalleMovimiento() {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
-        <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-          <View style={estilos.cabeza}>
-            <View
-              style={[
-                estilos.icono,
-                {
-                  backgroundColor: estado === 'anulado' ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7',
-                },
-              ]}
-            >
+        <Hoja relleno={espacios.xl} curva className="gap-m">
+          <View className="flex-row items-center gap-m">
+            <View className="w-[52px] h-[52px] rounded-[16px] items-center justify-center" style={{ backgroundColor: estado === 'anulado' ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7' }}>
               <Ionicons name={fiado ? 'cart' : 'cash'} size={26} color={estado === 'anulado' ? neutros.gris : fiado ? colores.deuda : colores.exito} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.gris}>{fiado ? 'Fiado a' : 'Abono de'}</Text>
-              <Text style={estilos.cliente} onPress={() => router.push(`/cliente/${cliente.id}`)} accessibilityRole="link">
+            <View className="flex-1">
+              <Text className="text-[13.5px] text-gris">{fiado ? 'Fiado a' : 'Abono de'}</Text>
+              <Text className="text-[18px] font-extra text-marca-secundario" onPress={() => router.push(`/cliente/${cliente.id}`)} accessibilityRole="link">
                 {cliente.nombre}
               </Text>
             </View>
           </View>
-          <Text style={[estilos.grande, estado === 'anulado' && estilos.tachado]}>{formatearMonto(mov.monto)}</Text>
-          <View style={estilos.insignias}>
+          <Text className={`text-[40px] font-extra tracking-[-1px] ${estado === 'anulado' ? 'line-through text-gris' : 'text-tinta'}`}>{formatearMonto(mov.monto)}</Text>
+          <View className="flex-row flex-wrap gap-[6px]">
             {estado === 'anulado' ? <Insignia texto="Anulado" tono="neutro" icono="close-circle" /> : null}
             {estado === 'confirmado' ? <Insignia texto={`Confirmado ${mov.confirmado_por === 'firma' ? 'con firma' : 'por mensaje'}`} tono="exito" icono="checkmark-circle" /> : null}
             {estado === 'pendiente' ? <Insignia texto="Sin confirmar" tono="aviso" icono="time" /> : null}
             {fiado && estado !== 'anulado' ? <Insignia texto={d.pendiente > 0 ? `Falta pagar ${formatearMonto(d.pendiente)}` : 'Pagado'} tono={d.pendiente > 0 ? 'deuda' : 'exito'} /> : null}
           </View>
-          {estado === 'pendiente' ? <Text style={estilos.nota}>{MENSAJES.pendiente}</Text> : null}
-          {estado === 'anulado' && mov.anulado_motivo ? <Text style={estilos.nota}>Motivo: {mov.anulado_motivo}</Text> : null}
+          {estado === 'pendiente' ? <Text className="text-[13px] text-gris leading-[18px]">{MENSAJES.pendiente}</Text> : null}
+          {estado === 'anulado' && mov.anulado_motivo ? <Text className="text-[13px] text-gris leading-[18px]">Motivo: {mov.anulado_motivo}</Text> : null}
         </Hoja>
       </Aparece>
 
@@ -246,14 +239,14 @@ export default function DetalleMovimiento() {
             {items.map((i, n) => (
               <View key={i.id}>
                 {n > 0 ? <Separador /> : null}
-                <View style={estilos.item}>
-                  <View style={estilos.cantidad}>
-                    <Text style={estilos.cantidadTexto}>{String(i.cantidad).replace('.', ',')}</Text>
+                <View className="flex-row items-center gap-m py-s">
+                  <View className="min-w-[34px] h-[34px] rounded-[10px] bg-marca-suave items-center justify-center px-[4px]">
+                    <Text className="text-[13.5px] font-extra text-marca-secundario">{String(i.cantidad).replace('.', ',')}</Text>
                   </View>
-                  <Text style={estilos.itemNombre} numberOfLines={2}>
+                  <Text className="flex-1 text-[14.5px] font-negrita text-tinta" numberOfLines={2}>
                     {i.descripcion}
                   </Text>
-                  <Text style={estilos.itemMonto}>{formatearMonto(i.cantidad * i.precio)}</Text>
+                  <Text className="text-[14.5px] font-extra text-tinta">{formatearMonto(i.cantidad * i.precio)}</Text>
                 </View>
               </View>
             ))}
@@ -263,7 +256,7 @@ export default function DetalleMovimiento() {
 
       {fiado && estado !== 'anulado' ? (
         <Aparece indice={2}>
-          <Hoja relleno={espacios.l} style={{ gap: espacios.s }}>
+          <Hoja relleno={espacios.l} className="gap-s">
             <TituloSeccion titulo="Confirmación del cliente" subtitulo="Para evitar discusiones sobre lo fiado" />
             {estado === 'confirmado' ? (
               <>
@@ -296,13 +289,13 @@ export default function DetalleMovimiento() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={4} style={{ gap: espacios.m }}>
+      <Aparece indice={4} className="gap-m">
         <BotonDegradado texto="Compartir comprobante (PDF)" icono="document-text-outline" variante="contorno" onPress={comprobante} cargando={trabajando === 'pdf'} />
         {puede('anular') && estado !== 'anulado' ? (
           d.motivoNoAnular ? (
-            <View style={estilos.aviso}>
+            <View className="flex-row items-center gap-m bg-white rounded-boton p-m">
               <IconoMarca icono="information" tamano={32} variante="suave" />
-              <Text style={[estilos.nota, { flex: 1 }]}>{d.motivoNoAnular}</Text>
+              <Text className="text-[13px] text-gris leading-[18px] flex-1">{d.motivoNoAnular}</Text>
             </View>
           ) : (
             <BotonDegradado
@@ -320,7 +313,7 @@ export default function DetalleMovimiento() {
       </Aparece>
 
       <HojaApp visible={hojaAnular} titulo={`Anular ${fiado ? 'fiado' : 'abono'}`} subtitulo="Queda en el historial, pero no suma en el saldo" onCerrar={() => setHojaAnular(false)}>
-        <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
+        <View className="gap-l pt-m">
           <Campo
             etiqueta="Motivo"
             icono="document-text"
@@ -339,68 +332,3 @@ export default function DetalleMovimiento() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  icono: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gris: { fontSize: 13.5, color: neutros.gris },
-  cliente: {
-    fontSize: 18,
-    fontFamily: fuentes.extra,
-    color: colores.secundario,
-  },
-  grande: {
-    fontSize: 40,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-    letterSpacing: -1,
-  },
-  tachado: { textDecorationLine: 'line-through', color: neutros.gris },
-  insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  nota: { fontSize: 13, color: neutros.gris, lineHeight: 18 },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    paddingVertical: espacios.s,
-  },
-  cantidad: {
-    minWidth: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: colores.suave,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  cantidadTexto: {
-    fontSize: 13.5,
-    fontFamily: fuentes.extra,
-    color: colores.secundario,
-  },
-  itemNombre: {
-    flex: 1,
-    fontSize: 14.5,
-    fontFamily: fuentes.negrita,
-    color: neutros.tinta,
-  },
-  itemMonto: {
-    fontSize: 14.5,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  aviso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    backgroundColor: neutros.blanco,
-    borderRadius: radios.boton,
-    padding: espacios.m,
-  },
-});
