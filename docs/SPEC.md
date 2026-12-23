@@ -68,10 +68,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando registro un fiado o un abono, entonces el saldo se actualiza y queda en el historial con fecha.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-01, entonces la app lo impide o lo avisa: «Un abono mayor a la deuda se rechaza».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando registro un fiado o un abono, entonces el saldo se actualiza y queda en el historial con fecha.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-01, entonces la app lo impide o lo avisa: «Un abono mayor a la deuda se rechaza».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-02 — Límite de crédito
 
@@ -79,10 +79,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando cargo un fiado que supera el límite, entonces la app avisa y pide confirmación.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-02, entonces la app lo impide o lo avisa: «Sin límite definido no se avisa».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando cargo un fiado que supera el límite, entonces la app avisa y pide confirmación.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-02, entonces la app lo impide o lo avisa: «Sin límite definido no se avisa».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-03 — Confirmación de la deuda por el cliente
 
@@ -90,10 +90,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Requiere servidor.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando el cliente abre el enlace y confirma, entonces el fiado queda confirmado con fecha.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-03, entonces la app lo impide o lo avisa: «Sin confirmar el fiado sigue contando, marcado como pendiente».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando el cliente abre el enlace y confirma, entonces el fiado queda confirmado con fecha. (Hoy: firma en el teléfono o «OK código» por WhatsApp; el enlace necesita servidor.)
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-03, entonces la app lo impide o lo avisa: «Sin confirmar el fiado sigue contando, marcado como pendiente».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-04 — Recordatorio por WhatsApp
 
@@ -101,10 +101,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando toco Recordar en un cliente con deuda, entonces se abre WhatsApp con nombre y monto.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-04, entonces la app lo impide o lo avisa: «Sin teléfono el botón explica qué falta».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando toco Recordar en un cliente con deuda, entonces se abre WhatsApp con nombre y monto.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-04, entonces la app lo impide o lo avisa: «Sin teléfono el botón explica qué falta».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ### HU-05 — Reporte de antigüedad
 
@@ -112,12 +112,15 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 **Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando abro el reporte, entonces las deudas se agrupan en 0-30, 31-60 y más de 60 días.
-- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-05, entonces la app lo impide o lo avisa: «Los abonos cancelan primero el fiado más antiguo».
-- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
-- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
+- [x] **Flujo principal:** Dado que la app tiene datos cargados, cuando abro el reporte, entonces las deudas se agrupan en 0-30, 31-60 y más de 60 días.
+- [x] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-05, entonces la app lo impide o lo avisa: «Los abonos cancelan primero el fiado más antiguo».
+- [x] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [x] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ## 5. Pantallas y navegación
+
+Las rutas reales están en [ESTADO.md](ESTADO.md) y [PLAN-CRUCEPASS.md](PLAN-CRUCEPASS.md); esta lista es la de la propuesta original.
+
 - `app/index.tsx` — Lista principal.
 - `app/nuevo.tsx` — Alta.
 - `app/detalle/[id].tsx` — Detalle.
@@ -147,15 +150,15 @@ Tablas actuales: `clientes`, `movimientos`, `ajustes`. Cambios previstos y SQL e
 ## 8. Requisitos no funcionales
 - Uso sin conexión en todo lo que no dependa de un servidor.
 - Textos en español.
-- Listas fluidas con 1.000 registros.
+- Listas fluidas con 1.000 registros (prueba de volumen; Clientes se dibuja de a 60).
 - Botones táctiles de al menos 44 puntos y buen contraste.
-- Datos personales mínimos y borrables.
+- Datos personales mínimos y borrables (borrar cliente y «Vaciar la libreta» en Respaldo).
 
 ### Capacidades que usa
 | Módulo | Para qué |
 |---|---|
 | expo-sqlite | Datos locales |
-| expo-notifications | Avisos locales |
+| expo-notifications | Aviso diario local con lo pendiente (Preferencias) |
 | Linking | Abrir WhatsApp con mensaje |
 | react-native-svg | Captura de firma |
 
@@ -170,9 +173,9 @@ Tablas actuales: `clientes`, `movimientos`, `ajustes`. Cambios previstos y SQL e
 
 ## 10. Criterios para lanzar la 1.0.0
 - [ ] Todas las historias aceptadas.
-- [ ] `npx tsc --noEmit` y `npm test` sin errores.
+- [x] `npx tsc --noEmit` y `npm test` sin errores.
 - [ ] APK probado en un teléfono limpio y en modo avión.
-- [ ] Respaldo y restauración probados.
+- [x] Respaldo y restauración probados.
 - [ ] Piloto de dos semanas sin errores que impidan trabajar.
 
 ## 11. Glosario
