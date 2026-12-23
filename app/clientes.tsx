@@ -81,7 +81,11 @@ export default function Clientes() {
     { valor: 'atrasados', texto: '+30 días', contador: contar('atrasados') },
     { valor: 'limite', texto: 'Sobre el límite', contador: contar('limite') },
     { valor: 'aldia', texto: 'Al día', contador: contar('aldia') },
-    { valor: 'archivados', texto: 'Archivados', contador: contar('archivados') },
+    {
+      valor: 'archivados',
+      texto: 'Archivados',
+      contador: contar('archivados'),
+    },
   ];
 
   const encabezado = (
@@ -94,25 +98,27 @@ export default function Clientes() {
 
   return (
     <Pantalla encabezado={encabezado} barra="clientes">
-      <Aparece>
-        <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-          <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre, teléfono o dirección" />
-          <Chips opciones={opciones} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar clientes" />
-          <View style={estilos.orden}>
-            <Text style={estilos.ordenTexto}>Ordenar:</Text>
-            <Chips
-              opciones={[
-                { valor: 'nombre', texto: 'A-Z', icono: 'text' },
-                { valor: 'saldo', texto: 'Deuda', icono: 'cash' },
-                { valor: 'antiguedad', texto: 'Antigüedad', icono: 'time' },
-              ]}
-              valor={orden}
-              onCambiar={setOrden}
-              etiqueta="Ordenar clientes"
-            />
-          </View>
-        </Hoja>
-      </Aparece>
+      {lista && lista.length === 0 ? null : (
+        <Aparece>
+          <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+            <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre, teléfono o dirección" />
+            <Chips opciones={opciones} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar clientes" />
+            <View style={estilos.orden}>
+              <Text style={estilos.ordenTexto}>Ordenar:</Text>
+              <Chips
+                opciones={[
+                  { valor: 'nombre', texto: 'A-Z', icono: 'text' },
+                  { valor: 'saldo', texto: 'Deuda', icono: 'cash' },
+                  { valor: 'antiguedad', texto: 'Antigüedad', icono: 'time' },
+                ]}
+                valor={orden}
+                onCambiar={setOrden}
+                etiqueta="Ordenar clientes"
+              />
+            </View>
+          </Hoja>
+        </Aparece>
+      )}
 
       {error ? (
         <Aviso titulo="No se pudo cargar" mensaje="Intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
@@ -179,12 +185,36 @@ function FilaCliente({ cliente: c, hoy }: { cliente: ClienteResumen; hoy: string
 }
 
 const estilos = StyleSheet.create({
-  orden: { flexDirection: 'row', alignItems: 'center', gap: espacios.s, flexWrap: 'wrap' },
-  ordenTexto: { fontSize: 13, fontFamily: fuentes.negrita, color: neutros.gris },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.m },
+  orden: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.s,
+    flexWrap: 'wrap',
+  },
+  ordenTexto: {
+    fontSize: 13,
+    fontFamily: fuentes.negrita,
+    color: neutros.gris,
+  },
+  fila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+    paddingVertical: espacios.m,
+  },
   textos: { flex: 1, gap: 4 },
-  linea1: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacios.s },
-  nombre: { flex: 1, fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
+  linea1: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: espacios.s,
+  },
+  nombre: {
+    flex: 1,
+    fontSize: 15.5,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   saldo: { fontSize: 15, fontFamily: fuentes.extra },
   detalle: { flex: 1, fontSize: 12.5, color: neutros.gris },
 });

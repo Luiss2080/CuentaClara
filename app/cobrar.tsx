@@ -67,17 +67,31 @@ export default function Cobrar() {
               <Text style={estilos.gris}>Tocá Recordar: se abre WhatsApp con el nombre y el monto listos.</Text>
             </View>
           </View>
-          <Chips
-            opciones={[
-              { valor: 'todos', texto: 'Todos', contador: lista?.length },
-              { valor: 'atrasados', texto: '+30 días', contador: lista?.filter(cumple.atrasados).length },
-              { valor: 'sin_recordar', texto: 'Sin recordar esta semana', contador: lista?.filter(cumple.sin_recordar).length },
-              { valor: 'sin_telefono', texto: 'Sin teléfono', contador: lista?.filter(cumple.sin_telefono).length },
-            ]}
-            valor={filtro}
-            onCambiar={setFiltro}
-            etiqueta="Filtrar para cobrar"
-          />
+          {lista && lista.length === 0 ? null : (
+            <Chips
+              opciones={[
+                { valor: 'todos', texto: 'Todos', contador: lista?.length },
+                {
+                  valor: 'atrasados',
+                  texto: '+30 días',
+                  contador: lista?.filter(cumple.atrasados).length,
+                },
+                {
+                  valor: 'sin_recordar',
+                  texto: 'Sin recordar esta semana',
+                  contador: lista?.filter(cumple.sin_recordar).length,
+                },
+                {
+                  valor: 'sin_telefono',
+                  texto: 'Sin teléfono',
+                  contador: lista?.filter(cumple.sin_telefono).length,
+                },
+              ]}
+              valor={filtro}
+              onCambiar={setFiltro}
+              etiqueta="Filtrar para cobrar"
+            />
+          )}
         </Hoja>
       </Aparece>
 
@@ -130,14 +144,40 @@ export default function Cobrar() {
 const estilos = StyleSheet.create({
   intro: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
   imagen: { width: 104, height: 70 },
-  introTitulo: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
+  introTitulo: {
+    fontSize: 16,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   gris: { fontSize: 12.5, color: neutros.gris, flexShrink: 1 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.s, paddingVertical: espacios.s },
-  datos: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.m },
+  fila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.s,
+    paddingVertical: espacios.s,
+  },
+  datos: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+  },
   nombre: { fontSize: 15.5, fontFamily: fuentes.extra, color: neutros.tinta },
   deuda: { fontSize: 15, fontFamily: fuentes.extra, color: colores.deuda },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  boton: { backgroundColor: colores.secundario, borderRadius: radios.pildora, paddingHorizontal: 14, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  boton: {
+    backgroundColor: colores.secundario,
+    borderRadius: radios.pildora,
+    paddingHorizontal: 14,
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   botonApagado: { backgroundColor: neutros.fondoClaro },
-  botonTexto: { color: colores.blanco, fontFamily: fuentes.extra, fontSize: 13.5 },
+  botonTexto: {
+    color: colores.blanco,
+    fontFamily: fuentes.extra,
+    fontSize: 13.5,
+  },
 });
