@@ -3,6 +3,8 @@
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
+  // El tema claro/oscuro lo elige la app (Preferencias), no el sistema.
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
