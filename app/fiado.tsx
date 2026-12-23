@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
@@ -31,7 +31,7 @@ import { formatearMonto, hoyISO, leerMonto, redondear } from '../src/lib/format'
 import { colores } from '../src/theme';
 import { CATEGORIAS } from '../src/ui/categorias';
 import { imagenCategoria, imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios, sombra } from '../src/ui/tokens';
+import { espacios, neutros } from '../src/ui/tokens';
 
 type Linea = ItemFiado & { producto_id: number; categoria: string };
 
@@ -174,9 +174,9 @@ export default function Fiado() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const encabezado = <EncabezadoApp titulo="Anotar fiado" subtitulo={cliente ? `Para ${cliente.nombre}` : 'Lo que lleva sin pagar'} onAtras={volver} />;
   const pie = (
-    <View style={{ gap: espacios.s }}>
+    <View className="gap-s">
       {cliente && total > 0 ? (
-        <Text style={[estilos.pieTexto, limite?.avisar && { color: colores.peligro }]}>
+        <Text className={`text-center text-[13px] font-negrita text-gris ${limite?.avisar ? 'text-peligro' : ''}`}>
           {limite?.avisar ? `Supera su límite por ${formatearMonto(limite.exceso)}` : `Su saldo quedará en ${formatearMonto(limite?.nuevoSaldo ?? 0)}`}
         </Text>
       ) : null}
@@ -185,7 +185,7 @@ export default function Fiado() {
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla encabezado={encabezado} pie={pie}>
         {!clientes ? (
           <Cargando filas={3} />
@@ -202,19 +202,19 @@ export default function Fiado() {
           <>
             {/* Cliente */}
             <Aparece>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion
                   titulo="¿A quién le fías?"
                   accion={cliente ? 'Cambiar' : puede('alta_cliente') ? 'Nuevo' : undefined}
                   onAccion={() => (cliente ? setClienteId(null) : router.push('/cliente'))}
                 />
                 {cliente ? (
-                  <View style={{ gap: espacios.s }}>
-                    <View style={estilos.elegido}>
+                  <View className="gap-s">
+                    <View className="flex-row items-center gap-m">
                       <Avatar nombre={cliente.nombre} tamano={48} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={estilos.elegidoNombre}>{cliente.nombre}</Text>
-                        <Text style={estilos.gris}>{cliente.saldo > 0 ? `Debe ${formatearMonto(cliente.saldo)}` : 'Al día'}</Text>
+                      <View className="flex-1">
+                        <Text className="text-[16px] font-extra text-tinta">{cliente.nombre}</Text>
+                        <Text className="text-gris text-[13px]">{cliente.saldo > 0 ? `Debe ${formatearMonto(cliente.saldo)}` : 'Al día'}</Text>
                       </View>
                     </View>
                     <BarraUso saldo={limite && total > 0 ? limite.nuevoSaldo : cliente.saldo} limite={cliente.limite} conTexto />
@@ -222,7 +222,7 @@ export default function Fiado() {
                 ) : (
                   <>
                     <Buscador valor={buscarCliente} onCambiar={setBuscarCliente} placeholder="Buscar cliente" />
-                    {clientesFiltrados.length === 0 ? <Text style={estilos.gris}>No hay clientes con ese nombre.</Text> : null}
+                    {clientesFiltrados.length === 0 ? <Text className="text-gris text-[13px]">No hay clientes con ese nombre.</Text> : null}
                     {clientesFiltrados.map((c, i) => (
                       <View key={c.id}>
                         {i > 0 ? <Separador /> : null}
@@ -232,14 +232,14 @@ export default function Fiado() {
                             setErrores((e) => ({ ...e, cliente: undefined }));
                           }}
                           accessibilityLabel={`Elegir a ${c.nombre}`}
-                          style={estilos.opcionCliente}
+                          className="flex-row items-center gap-m py-s min-h-[56px]"
                         >
                           <Avatar nombre={c.nombre} />
-                          <View style={{ flex: 1 }}>
-                            <Text style={estilos.elegidoNombre} numberOfLines={1}>
+                          <View className="flex-1">
+                            <Text className="text-[16px] font-extra text-tinta" numberOfLines={1}>
                               {c.nombre}
                             </Text>
-                            <Text style={estilos.gris}>{c.saldo > 0 ? `Debe ${formatearMonto(c.saldo)}` : 'Al día'}</Text>
+                            <Text className="text-gris text-[13px]">{c.saldo > 0 ? `Debe ${formatearMonto(c.saldo)}` : 'Al día'}</Text>
                           </View>
                           <Ionicons name="chevron-forward" size={20} color={neutros.gris} />
                         </Pulsa>
@@ -253,10 +253,10 @@ export default function Fiado() {
 
             {/* Catálogo */}
             <Aparece indice={1}>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="¿Qué lleva?" subtitulo="Toca un producto para sumarlo" accion={puede('catalogo') ? 'Catálogo' : undefined} onAccion={() => router.push('/productos')} />
                 {productos.length === 0 ? (
-                  <Text style={estilos.gris}>
+                  <Text className="text-gris text-[13px]">
                     Tu catálogo está vacío. Escribe el monto abajo
                     {puede('catalogo') ? ' o carga productos desde «Catálogo»' : ''}.
                   </Text>
@@ -264,7 +264,7 @@ export default function Fiado() {
                   <>
                     <Buscador valor={buscarProducto} onCambiar={setBuscarProducto} placeholder="Buscar producto" />
                     <Chips opciones={categoriasConProductos} valor={categoria} onCambiar={setCategoria} etiqueta="Filtrar por categoría" deslizable />
-                    <View style={estilos.grilla}>
+                    <View className="flex-row flex-wrap gap-s">
                       {productosFiltrados.map((p) => {
                         const enCarrito = carrito.find((l) => l.producto_id === p.id)?.cantidad;
                         return (
@@ -272,23 +272,23 @@ export default function Fiado() {
                             key={p.id}
                             onPress={() => agregar(p)}
                             accessibilityLabel={`Agregar ${p.nombre}, ${formatearMonto(p.precio)}`}
-                            style={[estilos.producto, enCarrito ? estilos.productoActivo : null]}
+                            className={`min-h-[132px] w-[31.5%] items-center gap-[2px] rounded-boton border-[1.5px] p-s md:w-[18.5%] ${enCarrito ? 'border-marca bg-marca-suave' : 'border-transparent bg-fondo'}`}
                           >
-                            <Image source={imagenCategoria(p.categoria)} style={estilos.productoImagen} accessibilityIgnoresInvertColors />
-                            <Text style={estilos.productoNombre} numberOfLines={2}>
+                            <Image source={imagenCategoria(p.categoria)} style={{ width: 52, height: 52 }} accessibilityIgnoresInvertColors />
+                            <Text className="text-[12.5px] font-negrita text-tinta text-center min-h-[32px]" numberOfLines={2}>
                               {p.nombre}
                             </Text>
-                            <Text style={estilos.productoPrecio}>{formatearMonto(p.precio)}</Text>
+                            <Text className="text-[13px] font-extra text-marca-secundario">{formatearMonto(p.precio)}</Text>
                             {enCarrito ? (
-                              <View style={estilos.globo}>
-                                <Text style={estilos.globoTexto}>{enCarrito}</Text>
+                              <View className="absolute top-[6px] right-[6px] min-w-[22px] h-[22px] rounded-[11px] bg-marca-secundario items-center justify-center px-[5px]">
+                                <Text className="text-white text-[12px] font-extra">{enCarrito}</Text>
                               </View>
                             ) : null}
                           </Pulsa>
                         );
                       })}
                     </View>
-                    {productosFiltrados.length === 0 ? <Text style={estilos.gris}>No hay productos con ese nombre.</Text> : null}
+                    {productosFiltrados.length === 0 ? <Text className="text-gris text-[13px]">No hay productos con ese nombre.</Text> : null}
                   </>
                 )}
               </Hoja>
@@ -296,28 +296,28 @@ export default function Fiado() {
 
             {/* Lo que lleva */}
             <Aparece indice={2}>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="Lo que lleva" subtitulo={carrito.length ? `${carrito.length} productos · ${formatearMonto(totalItems(carrito))}` : 'Todavía no agregaste productos'} />
                 {carrito.map((l, i) => (
                   <View key={l.producto_id}>
                     {i > 0 ? <Separador /> : null}
-                    <View style={estilos.linea}>
-                      <Image source={imagenCategoria(l.categoria)} style={estilos.lineaImagen} accessibilityIgnoresInvertColors />
-                      <View style={{ flex: 1 }}>
-                        <Text style={estilos.lineaNombre} numberOfLines={1}>
+                    <View className="flex-row items-center gap-m py-s">
+                      <Image source={imagenCategoria(l.categoria)} style={{ width: 40, height: 40 }} accessibilityIgnoresInvertColors />
+                      <View className="flex-1">
+                        <Text className="text-[14.5px] font-extra text-tinta" numberOfLines={1}>
                           {l.descripcion}
                         </Text>
-                        <Text style={estilos.gris}>
+                        <Text className="text-gris text-[13px]">
                           {formatearMonto(l.precio)} c/u · {formatearMonto(l.precio * l.cantidad)}
                         </Text>
                       </View>
-                      <View style={estilos.contador}>
+                      <View className="flex-row items-center gap-s">
                         <BotonCantidad
                           icono={l.cantidad === 1 ? 'trash-outline' : 'remove'}
                           etiqueta={l.cantidad === 1 ? `Quitar ${l.descripcion}` : `Uno menos de ${l.descripcion}`}
                           onPress={() => cambiarCantidad(l.producto_id, -1)}
                         />
-                        <Text style={estilos.cantidad}>{l.cantidad}</Text>
+                        <Text className="min-w-[22px] text-center text-[15px] font-extra text-tinta">{l.cantidad}</Text>
                         <BotonCantidad icono="add" etiqueta={`Uno más de ${l.descripcion}`} onPress={() => cambiarCantidad(l.producto_id, 1)} />
                       </View>
                     </View>
@@ -338,9 +338,9 @@ export default function Fiado() {
                   ayuda="Para lo que no está en el catálogo."
                 />
                 <Campo etiqueta="Detalle o nota" icono="document-text" placeholder="Ej.: Carne para el almuerzo" value={nota} onChangeText={setNota} error={errores.nota} maxLength={200} />
-                <View style={estilos.total}>
-                  <Text style={estilos.totalEtiqueta}>Total del fiado</Text>
-                  <Text style={estilos.totalValor}>{formatearMonto(total)}</Text>
+                <View className="flex-row justify-between items-center bg-marca-suave rounded-pildora px-l py-m shadow-tarjeta">
+                  <Text className="text-[14px] font-negrita text-marca-secundario">Total del fiado</Text>
+                  <Text className="text-[20px] font-extra text-marca-oscuro">{formatearMonto(total)}</Text>
                 </View>
               </Hoja>
             </Aparece>
@@ -353,7 +353,7 @@ export default function Fiado() {
 
 function BotonCantidad({ icono, etiqueta, onPress }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={6} style={({ pressed }) => [estilos.botonCantidad, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={6} className="h-9 w-9 items-center justify-center rounded-pildora bg-marca-suave active:opacity-70">
       <Ionicons name={icono} size={18} color={colores.secundario} />
     </Pressable>
   );
@@ -361,133 +361,9 @@ function BotonCantidad({ icono, etiqueta, onPress }: { icono: keyof typeof Ionic
 
 function TextoError({ texto }: { texto: string }) {
   return (
-    <View style={estilos.error} accessibilityLiveRegion="polite">
+    <View className="flex-row items-center gap-[4px] ml-[4px]" accessibilityLiveRegion="polite">
       <Ionicons name="alert-circle" size={14} color={colores.peligro} />
-      <Text style={estilos.errorTexto}>{texto}</Text>
+      <Text className="text-peligro text-[12.5px] font-negrita">{texto}</Text>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  gris: { color: neutros.gris, fontSize: 13 },
-  elegido: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  elegidoNombre: {
-    fontSize: 16,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  opcionCliente: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    paddingVertical: espacios.s,
-    minHeight: 56,
-  },
-  grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  producto: {
-    width: '31.5%',
-    minHeight: 132,
-    backgroundColor: neutros.fondoClaro,
-    borderRadius: radios.boton,
-    alignItems: 'center',
-    padding: espacios.s,
-    gap: 2,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  productoActivo: {
-    borderColor: colores.primario,
-    backgroundColor: colores.suave,
-  },
-  productoImagen: { width: 52, height: 52 },
-  productoNombre: {
-    fontSize: 12.5,
-    fontFamily: fuentes.negrita,
-    color: neutros.tinta,
-    textAlign: 'center',
-    minHeight: 32,
-  },
-  productoPrecio: {
-    fontSize: 13,
-    fontFamily: fuentes.extra,
-    color: colores.secundario,
-  },
-  globo: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colores.secundario,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 5,
-  },
-  globoTexto: {
-    color: colores.blanco,
-    fontSize: 12,
-    fontFamily: fuentes.extra,
-  },
-  linea: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    paddingVertical: espacios.s,
-  },
-  lineaImagen: { width: 40, height: 40 },
-  lineaNombre: {
-    fontSize: 14.5,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  contador: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
-  botonCantidad: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colores.suave,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cantidad: {
-    minWidth: 22,
-    textAlign: 'center',
-    fontSize: 15,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  total: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colores.suave,
-    borderRadius: radios.pildora,
-    paddingHorizontal: espacios.l,
-    paddingVertical: espacios.m,
-    ...sombra,
-    shadowOpacity: 0,
-  },
-  totalEtiqueta: {
-    fontSize: 14,
-    fontFamily: fuentes.negrita,
-    color: colores.secundario,
-  },
-  totalValor: {
-    fontSize: 20,
-    fontFamily: fuentes.extra,
-    color: colores.oscuro,
-  },
-  pieTexto: {
-    textAlign: 'center',
-    fontSize: 13,
-    fontFamily: fuentes.negrita,
-    color: neutros.gris,
-  },
-  error: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 4 },
-  errorTexto: {
-    color: colores.peligro,
-    fontSize: 12.5,
-    fontFamily: fuentes.negrita,
-  },
-});
