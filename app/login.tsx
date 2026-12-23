@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { Aparece, BotonDegradado, Campo, CuentasDemo, Hoja, ImagenAncha, TituloS
 import { CUENTAS_DEMO } from '../src/lib/demo';
 import { ESLOGAN, colores } from '../src/theme';
 import { imagenes, proporciones } from '../src/ui/imagenes';
+import { usePreferencias } from '../src/ui/preferencias';
 import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
 const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({
@@ -26,6 +27,7 @@ export default function Login() {
   const { top } = useSafeAreaInsets();
   const { entrar } = useSesion();
   const { avisar } = useDialogos();
+  const prefs = usePreferencias();
   const [usuario, setUsuario] = useState('');
   const [clave, setClave] = useState('');
   const [recordar, setRecordar] = useState(true);
@@ -61,10 +63,13 @@ export default function Login() {
       titulo: '¿Olvidaste tu contraseña?',
       icono: 'key-outline',
       mensaje:
-        'CuentaClara guarda las cuentas solo en este teléfono, sin servidor.\n\n• Si eres ayudante: pídele al dueño de la tienda que te ponga una contraseña nueva desde Ajustes → Ayudantes.\n• Si eres el dueño: crea una cuenta nueva y, si tienes un respaldo, restauralo desde Ajustes → Respaldo.',
+        'CuentaClara guarda las cuentas solo en este teléfono, sin servidor.\n\n• Si eres ayudante: pídele al dueño de la tienda que te ponga una contraseña nueva desde Cuenta → Ayudantes.\n• Si eres el dueño: crea una cuenta nueva y, si tienes un respaldo, restáuralo desde Cuenta → Respaldo de datos.',
       textoAceptar: 'Entendido',
     });
   }
+
+  // La primera vez se muestra la bienvenida de 3 pasos.
+  if (prefs.listas && !prefs.bienvenida) return <Redirect href="/bienvenida" />;
 
   return (
     <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

@@ -70,7 +70,7 @@ export default function Registro() {
             {errores.general ? <Text style={estilos.error}>{errores.general}</Text> : null}
             <BotonDegradado texto="Crear tienda y entrar" icono="storefront-outline" onPress={enviar} cargando={enviando} />
             <View style={estilos.nota}>
-              <Text style={estilos.notaTexto}>La cuenta y la libreta quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
+              <Text style={estilos.notaTexto}>La cuenta y la libreta quedan solo en este teléfono. Haz respaldos desde Cuenta.</Text>
             </View>
           </Hoja>
         </Aparece>

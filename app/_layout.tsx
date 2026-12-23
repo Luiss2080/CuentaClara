@@ -32,7 +32,7 @@ function Raiz() {
   if (cargando) return <Cargando />;
 
   const pila = (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: neutros.fondoClaro } }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: neutros.fondoClaro } }}>
       <Stack.Protected guard={!!usuario}>
         <Stack.Screen name="index" />
         <Stack.Screen name="clientes" />
@@ -44,8 +44,15 @@ function Raiz() {
         <Stack.Screen name="confirmar/[id]" />
         <Stack.Screen name="cobrar" />
         <Stack.Screen name="ajustes" />
+        <Stack.Screen name="avisos" />
+        <Stack.Screen name="historial" />
+        <Stack.Screen name="preferencias" />
+        <Stack.Screen name="ayuda" />
+        <Stack.Screen name="reclamos" />
+        <Stack.Screen name="acerca" />
         <Stack.Protected guard={puede('configurar')}>
           <Stack.Screen name="reportes" />
+          <Stack.Screen name="estadisticas" />
           <Stack.Screen name="productos" />
           <Stack.Screen name="plantillas" />
           <Stack.Screen name="usuarios" />
@@ -55,6 +62,7 @@ function Raiz() {
       <Stack.Protected guard={!usuario}>
         <Stack.Screen name="login" />
         <Stack.Screen name="registro" />
+        <Stack.Screen name="bienvenida" options={{ animation: 'fade' }} />
       </Stack.Protected>
     </Stack>
   );
