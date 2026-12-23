@@ -2,7 +2,9 @@
 
 > Fiado con límite por cliente, confirmación de cada deuda y recordatorio por WhatsApp.
 
-La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formularios (ver [ESTADO.md](ESTADO.md)). Falta probarla en un teléfono.
+Estado al 23/12/2026: las fases 1 a 3 están programadas y probadas en la vista web y con `npm test`, salvo el enlace de
+confirmación (necesita servidor). De la fase 4 están hechos los datos de ejemplo, la guía de uso, el respaldo y las capturas.
+Falta el piloto en teléfonos y el APK. Detalle en [ESTADO.md](ESTADO.md).
 
 ## Resumen
 - **Objetivo:** Fiado con límite por cliente, confirmación de cada deuda y recordatorio por WhatsApp.
@@ -41,13 +43,13 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 - **Depende de:** la base programada.
 - **Duración:** 4 días, 24 horas.
 - **Entregables:**
-  - Instalar dependencias (npm install) y abrir la app en Expo Go
-  - Probar alta, lista y detalle en modo avión y anotar fallas
-  - Revisar que la base se cree y migre sola en una instalación limpia
-  - Editar registros reutilizando el formulario, con validación
-  - Borrar registros con confirmación y borrado de sus datos relacionados
-  - Pruebas de las funciones de edición y borrado
-  - Actualizar ESTADO.md y CHANGELOG
+  - [ ] Instalar dependencias (npm install) y abrir la app en Expo Go (hecho en la vista web)
+  - [ ] Probar alta, lista y detalle en modo avión y anotar fallas
+  - [x] Revisar que la base se cree y migre sola en una instalación limpia
+  - [x] Editar registros reutilizando el formulario, con validación
+  - [x] Borrar registros con confirmación y borrado de sus datos relacionados
+  - [x] Pruebas de las funciones de edición y borrado
+  - [x] Actualizar ESTADO.md y CHANGELOG
 - **Criterio de salida:**
   - Creo, edito, borro y consulto en modo avión sin errores.
   - Los datos siguen ahí al reiniciar la app.
@@ -58,9 +60,9 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 - **Depende de:** fase 1.
 - **Duración:** 9 días, 53 horas.
 - **Entregables:**
-  - Cuenta por cliente: Ficha del cliente con historial y saldo
-  - Límite de crédito: Campo de límite y barra de uso
-  - Confirmación de la deuda por el cliente: Enlace por WhatsApp y marca Confirmado
+  - [x] Cuenta por cliente: Ficha del cliente con historial y saldo
+  - [x] Límite de crédito: Campo de límite y barra de uso
+  - [x] Confirmación de la deuda por el cliente: mensaje por WhatsApp con código, firma y marca Confirmado (el enlace web espera servidor)
 - **Criterio de salida:**
   - HU-01: el saldo se actualiza y queda en el historial con fecha.
   - HU-02: la app avisa y pide confirmación.
@@ -72,8 +74,8 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 - **Depende de:** fase 2.
 - **Duración:** 5 días, 30 horas.
 - **Entregables:**
-  - Recordatorio por WhatsApp: Botón Recordar y editor de plantilla
-  - Reporte de antigüedad: Reporte con totales por tramo
+  - [x] Recordatorio por WhatsApp: Botón Recordar y editor de plantilla
+  - [x] Reporte de antigüedad: Reporte con totales por tramo
 - **Criterio de salida:**
   - HU-04: se abre WhatsApp con nombre y monto.
   - HU-05: las deudas se agrupan en 0-30, 31-60 y más de 60 días.
@@ -84,14 +86,14 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 - **Depende de:** fase 3.
 - **Duración:** 12 días, 72 horas.
 - **Entregables:**
-  - Preparar datos de ejemplo y guía de uso de una página
-  - Respaldo y restauración de la base antes de entregar la app a un cliente
-  - Generar el APK (configurar EAS o compilación local)
-  - Instalar en 1 a 3 clientes piloto y explicar el uso
-  - Seguimiento semanal durante dos semanas y registro de problemas
-  - Corregir los errores del piloto
-  - Íconos, nombre, textos y capturas para el README
-  - Publicar el release v1.0.0 y anotar precio acordado
+  - [x] Preparar datos de ejemplo y guía de uso de una página ([GUIA-DE-USO.md](GUIA-DE-USO.md))
+  - [x] Respaldo y restauración de la base antes de entregar la app a un cliente
+  - [ ] Generar el APK (configurar EAS o compilación local)
+  - [ ] Instalar en 1 a 3 clientes piloto y explicar el uso
+  - [ ] Seguimiento semanal durante dos semanas y registro de problemas
+  - [ ] Corregir los errores del piloto
+  - [x] Íconos, nombre, textos y capturas para el README
+  - [ ] Publicar el release v1.0.0 y anotar precio acordado
 - **Criterio de salida:**
   - El APK instala y funciona en un teléfono limpio.
   - Al menos un cliente usó la app dos semanas y dijo cuánto pagaría.
@@ -108,5 +110,5 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 ## Después de la 1.0
 - Versión iOS y publicación en tiendas.
 - Sincronización y respaldo en la nube.
-- Varios usuarios con permisos.
+- ~~Varios usuarios con permisos.~~ Ya está: dueño y ayudantes.
 - Lo que pidan los clientes del piloto y no haya entrado.
