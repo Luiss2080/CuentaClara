@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { degradados, fuentes } from '../../ui/tokens';
+import { degradados } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { FondoDegradado } from './FondoDegradado';
 import { Pulsa } from './Pulsa';
@@ -16,7 +16,7 @@ const IZQUIERDA: Item[] = [
 ];
 const DERECHA: Item[] = [
   { clave: 'cobrar', titulo: 'Cobrar', icono: 'notifications-outline', iconoActivo: 'notifications', ruta: '/cobrar' },
-  { clave: 'ajustes', titulo: 'Ajustes', icono: 'settings-outline', iconoActivo: 'settings', ruta: '/ajustes' },
+  { clave: 'ajustes', titulo: 'Cuenta', icono: 'person-circle-outline', iconoActivo: 'person-circle', ruta: '/ajustes' },
 ];
 
 /** Alto de la barra y cuánto sobresale el botón central. */
@@ -37,10 +37,10 @@ export function BarraInferior({ activa }: { activa: string }) {
         onPress={() => {
           if (!esActiva) router.navigate(i.ruta);
         }}
-        style={estilos.item}
+        className="h-[66px] flex-1 items-center justify-center gap-[3px]"
       >
         <Ionicons name={esActiva ? i.iconoActivo : i.icono} size={24} color={esActiva ? colores.claro : '#CBD5E1'} />
-        <Text style={[estilos.titulo, esActiva && estilos.tituloActivo]} numberOfLines={1}>
+        <Text className={`text-[12px] ${esActiva ? 'font-extra text-marca-claro' : 'font-media text-slate-300'}`} numberOfLines={1}>
           {i.titulo}
         </Text>
       </Pressable>
@@ -48,59 +48,21 @@ export function BarraInferior({ activa }: { activa: string }) {
   };
 
   return (
-    <View style={estilos.contenedor} accessibilityRole="tablist">
-      <View style={estilos.fondo}>
+    <View className="mx-m h-[92px]" accessibilityRole="tablist">
+      <View className="absolute inset-x-0 bottom-0 h-[66px] rounded-[28px] bg-marca-oscuro shadow-barra">
         <FondoDegradado colores={degradados.oscuro} radio={28} direccion="vertical" />
       </View>
-      <View style={estilos.fila}>
+      <View className="flex-1 flex-row items-end px-[6px]">
         {IZQUIERDA.map(item)}
-        <Pulsa accessibilityLabel="Anotar fiado" onPress={() => router.push('/fiado')} style={estilos.centro}>
-          <View style={estilos.boton}>
+        <Pulsa accessibilityLabel="Anotar fiado" onPress={() => router.push('/fiado')} className="h-[92px] flex-[1.15] items-center justify-end gap-[3px] pb-[9px]">
+          <View className="h-[62px] w-[62px] items-center justify-center rounded-pildora border-4 border-fondo bg-marca shadow-flotante">
             <FondoDegradado colores={degradados.icono} radio={31} />
             <Ionicons name="add" size={32} color={colores.blanco} />
           </View>
-          <Text style={[estilos.titulo, estilos.tituloActivo]}>Fiar</Text>
+          <Text className="font-extra text-[12px] text-marca-claro">Fiar</Text>
         </Pulsa>
         {DERECHA.map(item)}
       </View>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  contenedor: { marginHorizontal: 12, height: ALTO_TOTAL_BARRA },
-  fondo: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: ALTO_BARRA,
-    borderRadius: 28,
-    backgroundColor: colores.oscuro,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 10,
-  },
-  fila: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 6 },
-  item: { flex: 1, height: ALTO_BARRA, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  centro: { flex: 1.15, height: ALTO_TOTAL_BARRA, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 9, gap: 3 },
-  boton: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: '#F1F5F9',
-    backgroundColor: colores.primario,
-    shadowColor: colores.secundario,
-    shadowOpacity: 0.45,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 12,
-  },
-  titulo: { fontSize: 12, fontFamily: fuentes.media, color: '#CBD5E1' },
-  tituloActivo: { color: colores.claro, fontFamily: fuentes.extra },
-});
