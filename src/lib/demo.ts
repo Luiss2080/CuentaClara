@@ -88,11 +88,11 @@ export const CLIENTES_DEMO: ClienteDemo[] = [
   { nombre: 'Pedro Gutiérrez', telefono: null, limite: 150, direccion: 'Frente a la cancha', nota: 'Pedirle su celular', fiados: [27, 19, 6], abonos: [[14, 0.5]], pendientesDesde: 6 },
   { nombre: 'Lucía Flores', telefono: '71234505', limite: 250, direccion: 'Calle 5 de Mayo 41', fiados: [45, 31, 22, 10], abonos: [[35, 1], [8, 1]] },
   { nombre: 'Roberto Choque', telefono: '71234506', limite: 400, direccion: 'Barrio Lindo, manzana 3', fiados: [58, 47, 36, 24, 13, 4], abonos: [[42, 0.5], [20, 0.35]], pendientesDesde: 4 },
-  { nombre: 'Ana Paola Suárez', telefono: '71234507', limite: 100, direccion: null, fiados: [11, 2], abonos: [], pendientesDesde: 2 },
+  { nombre: 'Ana Paola Suárez', telefono: '71234507', limite: 60, direccion: null, fiados: [11, 2], abonos: [], pendientesDesde: 2 },
   { nombre: 'Wilfredo Mamani', telefono: '71234508', limite: null, direccion: 'Calle Sucre 230', fiados: [55, 49, 41], abonos: [[45, 0.2]], pendientesDesde: 0 },
   { nombre: 'Carmen Aguilera', telefono: '71234509', limite: 300, direccion: 'Condominio El Sol, bloque B', fiados: [29, 16, 7], abonos: [[25, 1], [5, 1]] },
   { nombre: 'Felipe Torrez', telefono: '71234510', limite: 500, direccion: 'Av. Grigotá 1550', fiados: [17, 8, 0], abonos: [[6, 0.3]], pendientesDesde: 0 },
-  { nombre: 'Silvia Rocha', telefono: '71234511', limite: 150, direccion: 'Calle Junín 77', fiados: [3, 0], abonos: [], pendientesDesde: 3 },
+  { nombre: 'Silvia Rocha', telefono: '71234511', limite: 100, direccion: 'Calle Junín 77', fiados: [3, 0], abonos: [], pendientesDesde: 3 },
   { nombre: 'Nelson Arteaga', telefono: '71234512', limite: 200, direccion: null, activo: false, nota: 'Se mudó de barrio', fiados: [80, 70], abonos: [[60, 1]] },
 ];
 
