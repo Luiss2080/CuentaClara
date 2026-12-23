@@ -153,7 +153,7 @@ export default function Inicio() {
             {dueno ? (
               <AccesoRapido icono="bar-chart" titulo="Reporte" detalle="antigüedad" onPress={() => router.push('/reportes')} />
             ) : (
-              <AccesoRapido icono="chatbubbles" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} />
+              <AccesoRapido icono="logo-whatsapp" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} />
             )}
           </Aparece>
 

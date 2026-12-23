@@ -135,7 +135,7 @@ export default function FichaCliente() {
       <Aparece indice={1} style={estilos.acciones}>
         <Accion icono="cart" texto="Fiar" onPress={() => router.push({ pathname: '/fiado', params: { cliente: String(c.id) } })} deshabilitado={!c.activo} />
         <Accion icono="cash" texto="Abonar" onPress={() => router.push({ pathname: '/abono', params: { cliente: String(c.id) } })} deshabilitado={!debe} />
-        <Accion icono="chatbubbles" texto="Recordar" onPress={() => void recordar(c)} aviso={!c.telefono} />
+        <Accion icono="logo-whatsapp" texto="Recordar" onPress={() => void recordar(c)} aviso={!c.telefono} />
         <Accion icono="call" texto="Llamar" onPress={llamar} aviso={!c.telefono} />
       </Aparece>
 
