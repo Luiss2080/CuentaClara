@@ -14,19 +14,19 @@
 <img src="https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge" alt="Licencia-MIT"/>
 </p>
 
-[💡 Propuesta](#-propuesta) · [🚀 Características](#-características) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
+[Propuesta](#propuesta) · [Características](#características) · [Stack](#stack) · [Estructura](#estructura) · [Configuración](#configuración) · [Pruebas](#pruebas) · [Contribuir](#contribuir) · [Licencia](#licencia)
 
 </div>
 
 ---
 
-## 💡 Propuesta
+## Propuesta
 
 Fiado con límite por cliente, confirmación de cada deuda y recordatorio por WhatsApp.
 
 **Para:** Tiendas de barrio y distribuidoras pequeñas · **Estado:** app completa, funciona sin internet (probada en Expo web; falta el piloto en teléfonos)
 
-## 🚀 Características
+## Características
 
 - **Clientes** con teléfono, dirección, nota y **límite de crédito**; buscador, filtros (con deuda, +30 días, sobre el límite, al día, archivados) y orden por deuda o antigüedad.
 - **Anotar fiado** con el catálogo (productos con imagen por categoría), monto libre y nota; avisa antes de pasar el límite.
@@ -37,7 +37,7 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 - **Anulación** con motivo (queda en el historial), **ayudantes** con permisos limitados y **respaldo** en un archivo.
 - Cuentas locales con contraseña cifrada, **una base por tienda** y datos de demostración (ver [credenciales](docs/CREDENCIALES.md)).
 
-## 🧰 Stack
+## Stack
 
 | Capa | Tecnología |
 |---|---|
@@ -48,16 +48,16 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 | Documentos | expo-print (PDF), expo-sharing, expo-document-picker |
 | Pruebas | Jest (reglas de la cuenta y consultas sobre SQLite en memoria) |
 
-## 🗺️ Roadmap
+## Roadmap
 
 1. Completar la base (4 días)
 2. Núcleo de la propuesta (9 días)
 3. Diferenciador (5 días)
 4. Piloto y lanzamiento (12 días)
 
-📋 [Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md)
+[Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md)
 
-## 📂 Estructura
+## Estructura
 
 ```
 CuentaClara/
@@ -67,7 +67,7 @@ CuentaClara/
 └── .github/    # CI y plantillas
 ```
 
-## 🔧 Configuración
+## Configuración
 
 Requisitos: Node.js 20+ y Expo Go o un emulador.
 
@@ -81,7 +81,7 @@ npm run web        # vista de prueba en http://localhost:8089
 
 Usuarios de prueba: `rosa`, `jhonny` y `carla` (contraseña `tienda123`). Detalle en [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
 
-## 🧪 Pruebas
+## Pruebas
 
 ```bash
 npm test
@@ -89,11 +89,11 @@ npx tsc --noEmit
 npx expo lint
 ```
 
-## 🤝 Contribuir
+## Contribuir
 
 Leé la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
 
-## 📄 Licencia
+## Licencia
 
 Licencia MIT. Ver [LICENSE](LICENSE).
 
