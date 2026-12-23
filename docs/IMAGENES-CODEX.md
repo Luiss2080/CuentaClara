@@ -274,6 +274,20 @@ Categoría: {CATEGORIA}
 | `categorias/higiene.png` | Higiene personal: jabón, pasta dental, papel higiénico y champú. |
 | `categorias/otros.png` | Otros: una bolsa de compras celeste con varios artículos y una vela. |
 
+## 10. Bienvenida y vacíos nuevos (segunda vuelta)
+
+Bienvenida de 3 pasos: 800×800, fondo transparente, con la plantilla de la sección 7 (ilustración). Vacíos nuevos:
+600×600, fondo transparente, con la plantilla de la sección 8.
+
+| Archivo | Escena |
+|---|---|
+| `bienvenida/bienvenida-libreta.png` | Una libreta celeste abierta sobre un mostrador de madera, con renglones, un lápiz y dos monedas doradas; detrás, el toldo celeste y blanco de una tiendita. Uso: paso 1, anota lo que fían. |
+| `bienvenida/bienvenida-confirmar.png` | Un teléfono celeste con una firma a mano en la pantalla, un sello circular con check y un globo de chat genérico sin logos. Uso: paso 2, el cliente confirma. |
+| `bienvenida/bienvenida-cobrar.png` | Una alcancía celeste con monedas doradas entrando, un calendario pequeño y una campanita. Uso: paso 3, cobra a tiempo. |
+| `vacios/vacio-avisos.png` | Una campanita celeste tranquila con un check pequeño y estrellitas suaves: no hay avisos. |
+| `vacios/vacio-favoritos.png` | Una estrella celeste grande sobre una libreta cerrada, con un signo «+» suave. |
+| `vacios/vacio-ayuda.png` | Un globo de chat celeste con un signo de pregunta suave y una libreta pequeña al lado. |
+
 ---
 
 ## Lista de control al recibir las imágenes
