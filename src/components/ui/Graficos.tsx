@@ -95,7 +95,7 @@ export function Dona({ porciones, tamano = 168, grosor = 22, centro, subtitulo }
     <View className="items-center justify-center" style={{ width: tamano, height: tamano }} accessible accessibilityLabel={porciones.map((x) => `${x.texto}: ${montoCorto(x.valor)}`).join(', ')}>
       <Svg width={tamano} height={tamano}>
         <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke="#F1F5F9" strokeWidth={grosor} fill="none" />
-        <G rotation={-90} origin={`${tamano / 2}, ${tamano / 2}`}>
+        <G transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
           {total > 0
             ? porciones.map((x) => {
                 const fraccion = (x.valor / total) * p;
