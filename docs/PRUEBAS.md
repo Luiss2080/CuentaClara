@@ -93,14 +93,14 @@ Las pruebas unitarias actuales cubren la validación de formularios. Cada regla 
 | CP-05d | Repetir en modo avión | Funciona igual |
 
 ## Permisos y errores
-- [ ] Denegar cada permiso y comprobar que hay alternativa o explicación.
-- [ ] Llenar 1.000 registros y revisar que las listas sigan fluidas.
-- [ ] Actualizar desde la versión anterior sin perder datos.
+- [ ] Denegar cada permiso y comprobar que hay alternativa o explicación. (Programado: sin permiso de avisos se explica y queda la campana; falta probarlo en un teléfono.)
+- [x] Llenar 1.000 registros y revisar que las listas sigan fluidas (`src/db/__tests__/volumen.test.ts`; Clientes se dibuja de a 60).
+- [x] Actualizar desde la versión anterior sin perder datos (`src/db/__tests__/migraciones.test.ts`: migraciones en cola e idempotentes).
 
 ## Lista antes de publicar
 - [ ] Todos los casos en verde en un teléfono Android real.
-- [ ] Respaldo y restauración probados.
-- [ ] Textos revisados.
+- [x] Respaldo y restauración probados (pruebas automáticas en `consultas.test.ts`).
+- [x] Textos revisados (en tú, sin emojis).
 
 ## Registro de ejecución
 | Fecha | Versión | Teléfono | Casos fallidos | Notas |
