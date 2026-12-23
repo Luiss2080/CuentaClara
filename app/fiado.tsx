@@ -57,7 +57,11 @@ export default function Fiado() {
   const [carrito, setCarrito] = useState<Linea[]>([]);
   const [montoLibre, setMontoLibre] = useState('');
   const [nota, setNota] = useState('');
-  const [errores, setErrores] = useState<{ cliente?: string; monto?: string; nota?: string }>({});
+  const [errores, setErrores] = useState<{
+    cliente?: string;
+    monto?: string;
+    nota?: string;
+  }>({});
   const [guardando, setGuardando] = useState(false);
 
   useFocusEffect(
@@ -95,7 +99,16 @@ export default function Fiado() {
     setCarrito((lista) => {
       const existe = lista.find((l) => l.producto_id === p.id);
       if (existe) return lista.map((l) => (l.producto_id === p.id ? { ...l, cantidad: l.cantidad + 1 } : l));
-      return [...lista, { producto_id: p.id, descripcion: p.nombre, precio: p.precio, cantidad: 1, categoria: p.categoria }];
+      return [
+        ...lista,
+        {
+          producto_id: p.id,
+          descripcion: p.nombre,
+          precio: p.precio,
+          cantidad: 1,
+          categoria: p.categoria,
+        },
+      ];
     });
   }
 
@@ -129,7 +142,12 @@ export default function Fiado() {
     try {
       const id = await crearFiado(db, {
         clienteId: cliente.id,
-        items: carrito.map(({ producto_id, descripcion, cantidad, precio }) => ({ producto_id, descripcion, cantidad, precio })),
+        items: carrito.map(({ producto_id, descripcion, cantidad, precio }) => ({
+          producto_id,
+          descripcion,
+          cantidad,
+          precio,
+        })),
         montoLibre: Number.isFinite(libre) && libre > 0 ? libre : null,
         nota: nota || null,
         usuario: usuario.nombre,
@@ -144,7 +162,10 @@ export default function Fiado() {
       router.replace(pedir ? `/movimiento/${id}` : `/cliente/${cliente.id}`);
     } catch (err) {
       console.error(err);
-      void avisar({ titulo: 'No se pudo guardar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({
+        titulo: 'No se pudo guardar. Intentá de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setGuardando(false);
     }
@@ -235,11 +256,14 @@ export default function Fiado() {
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
                 <TituloSeccion titulo="¿Qué lleva?" subtitulo="Tocá un producto para sumarlo" accion={puede('catalogo') ? 'Catálogo' : undefined} onAccion={() => router.push('/productos')} />
                 {productos.length === 0 ? (
-                  <Text style={estilos.gris}>Tu catálogo está vacío. Escribí el monto abajo{puede('catalogo') ? ' o cargá productos desde «Catálogo»' : ''}.</Text>
+                  <Text style={estilos.gris}>
+                    Tu catálogo está vacío. Escribí el monto abajo
+                    {puede('catalogo') ? ' o cargá productos desde «Catálogo»' : ''}.
+                  </Text>
                 ) : (
                   <>
                     <Buscador valor={buscarProducto} onCambiar={setBuscarProducto} placeholder="Buscar producto" />
-                    <Chips opciones={categoriasConProductos} valor={categoria} onCambiar={setCategoria} etiqueta="Filtrar por categoría" />
+                    <Chips opciones={categoriasConProductos} valor={categoria} onCambiar={setCategoria} etiqueta="Filtrar por categoría" deslizable />
                     <View style={estilos.grilla}>
                       {productosFiltrados.map((p) => {
                         const enCarrito = carrito.find((l) => l.producto_id === p.id)?.cantidad;
@@ -347,8 +371,18 @@ function TextoError({ texto }: { texto: string }) {
 const estilos = StyleSheet.create({
   gris: { color: neutros.gris, fontSize: 13 },
   elegido: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  elegidoNombre: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
-  opcionCliente: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s, minHeight: 56 },
+  elegidoNombre: {
+    fontSize: 16,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
+  opcionCliente: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+    paddingVertical: espacios.s,
+    minHeight: 56,
+  },
   grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
   producto: {
     width: '31.5%',
@@ -361,10 +395,23 @@ const estilos = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'transparent',
   },
-  productoActivo: { borderColor: colores.primario, backgroundColor: colores.suave },
+  productoActivo: {
+    borderColor: colores.primario,
+    backgroundColor: colores.suave,
+  },
   productoImagen: { width: 52, height: 52 },
-  productoNombre: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.tinta, textAlign: 'center', minHeight: 32 },
-  productoPrecio: { fontSize: 13, fontFamily: fuentes.extra, color: colores.secundario },
+  productoNombre: {
+    fontSize: 12.5,
+    fontFamily: fuentes.negrita,
+    color: neutros.tinta,
+    textAlign: 'center',
+    minHeight: 32,
+  },
+  productoPrecio: {
+    fontSize: 13,
+    fontFamily: fuentes.extra,
+    color: colores.secundario,
+  },
   globo: {
     position: 'absolute',
     top: 6,
@@ -377,13 +424,39 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 5,
   },
-  globoTexto: { color: colores.blanco, fontSize: 12, fontFamily: fuentes.extra },
-  linea: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s },
+  globoTexto: {
+    color: colores.blanco,
+    fontSize: 12,
+    fontFamily: fuentes.extra,
+  },
+  linea: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+    paddingVertical: espacios.s,
+  },
   lineaImagen: { width: 40, height: 40 },
-  lineaNombre: { fontSize: 14.5, fontFamily: fuentes.extra, color: neutros.tinta },
+  lineaNombre: {
+    fontSize: 14.5,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   contador: { flexDirection: 'row', alignItems: 'center', gap: espacios.s },
-  botonCantidad: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.suave, alignItems: 'center', justifyContent: 'center' },
-  cantidad: { minWidth: 22, textAlign: 'center', fontSize: 15, fontFamily: fuentes.extra, color: neutros.tinta },
+  botonCantidad: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colores.suave,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cantidad: {
+    minWidth: 22,
+    textAlign: 'center',
+    fontSize: 15,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   total: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -395,9 +468,26 @@ const estilos = StyleSheet.create({
     ...sombra,
     shadowOpacity: 0,
   },
-  totalEtiqueta: { fontSize: 14, fontFamily: fuentes.negrita, color: colores.secundario },
-  totalValor: { fontSize: 20, fontFamily: fuentes.extra, color: colores.oscuro },
-  pieTexto: { textAlign: 'center', fontSize: 13, fontFamily: fuentes.negrita, color: neutros.gris },
+  totalEtiqueta: {
+    fontSize: 14,
+    fontFamily: fuentes.negrita,
+    color: colores.secundario,
+  },
+  totalValor: {
+    fontSize: 20,
+    fontFamily: fuentes.extra,
+    color: colores.oscuro,
+  },
+  pieTexto: {
+    textAlign: 'center',
+    fontSize: 13,
+    fontFamily: fuentes.negrita,
+    color: neutros.gris,
+  },
   error: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 4 },
-  errorTexto: { color: colores.peligro, fontSize: 12.5, fontFamily: fuentes.negrita },
+  errorTexto: {
+    color: colores.peligro,
+    fontSize: 12.5,
+    fontFamily: fuentes.negrita,
+  },
 });

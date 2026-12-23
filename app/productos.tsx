@@ -13,7 +13,12 @@ import { CATEGORIAS, nombreCategoria } from '../src/ui/categorias';
 import { imagenCategoria, imagenes } from '../src/ui/imagenes';
 import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
-type Formulario = { id?: number; nombre: string; categoria: string; precio: string };
+type Formulario = {
+  id?: number;
+  nombre: string;
+  categoria: string;
+  precio: string;
+};
 
 const normalizar = (t: string) =>
   t
@@ -46,7 +51,20 @@ export default function Productos() {
 
   const abrir = (p?: Producto) => {
     setErrores({});
-    setForm(p ? { id: p.id, nombre: p.nombre, categoria: p.categoria, precio: montoParaCampo(p.precio) } : { nombre: '', categoria: categoria === 'todas' ? 'abarrotes' : categoria, precio: '' });
+    setForm(
+      p
+        ? {
+            id: p.id,
+            nombre: p.nombre,
+            categoria: p.categoria,
+            precio: montoParaCampo(p.precio),
+          }
+        : {
+            nombre: '',
+            categoria: categoria === 'todas' ? 'abarrotes' : categoria,
+            precio: '',
+          },
+    );
   };
 
   async function guardar() {
@@ -65,7 +83,10 @@ export default function Productos() {
       setForm(null);
       await cargar();
     } catch {
-      void avisar({ titulo: 'No se pudo guardar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({
+        titulo: 'No se pudo guardar. Intentá de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setGuardando(false);
     }
@@ -89,7 +110,11 @@ export default function Productos() {
   async function sugerido() {
     const n = await cargarCatalogoSugerido(db);
     await cargar();
-    void avisar({ titulo: 'Catálogo cargado', mensaje: `Se agregaron ${n} productos de tienda de barrio. Ajustá los precios a los tuyos.`, tipo: 'exito' });
+    void avisar({
+      titulo: 'Catálogo cargado',
+      mensaje: `Se agregaron ${n} productos de tienda de barrio. Ajustá los precios a los tuyos.`,
+      tipo: 'exito',
+    });
   }
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/ajustes'));
@@ -126,11 +151,16 @@ export default function Productos() {
               <Chips
                 opciones={[
                   { valor: 'todas', texto: 'Todas', contador: lista.length },
-                  ...CATEGORIAS.map((c) => ({ valor: c.valor as string, texto: c.texto, contador: lista.filter((p) => p.categoria === c.valor).length })),
+                  ...CATEGORIAS.map((c) => ({
+                    valor: c.valor as string,
+                    texto: c.texto,
+                    contador: lista.filter((p) => p.categoria === c.valor).length,
+                  })),
                 ]}
                 valor={categoria}
                 onCambiar={setCategoria}
                 etiqueta="Filtrar por categoría"
+                deslizable
               />
             </Hoja>
           </Aparece>
@@ -176,7 +206,16 @@ export default function Productos() {
               sufijo="Bs"
             />
             <Text style={estilos.etiqueta}>Categoría</Text>
-            <Chips opciones={CATEGORIAS.map((c) => ({ valor: c.valor as string, texto: c.texto }))} valor={form.categoria} onCambiar={(v) => setForm({ ...form, categoria: v })} etiqueta="Categoría" />
+            <Chips
+              opciones={CATEGORIAS.map((c) => ({
+                valor: c.valor as string,
+                texto: c.texto,
+              }))}
+              valor={form.categoria}
+              onCambiar={(v) => setForm({ ...form, categoria: v })}
+              etiqueta="Categoría"
+              deslizable
+            />
             <BotonDegradado texto="Guardar producto" icono="checkmark" onPress={guardar} cargando={guardando} />
             {form.id ? <BotonDegradado texto="Borrar producto" icono="trash-outline" variante="peligro" onPress={() => void borrar()} /> : null}
           </View>
@@ -187,8 +226,25 @@ export default function Productos() {
 }
 
 const estilos = StyleSheet.create({
-  precio: { fontSize: 15, fontFamily: fuentes.extra, color: colores.secundario },
-  etiqueta: { fontSize: 13, fontFamily: fuentes.negrita, color: neutros.tinta, marginLeft: 4 },
-  vista: { alignSelf: 'center', width: 96, height: 96, borderRadius: radios.tarjeta, backgroundColor: colores.suave, alignItems: 'center', justifyContent: 'center' },
+  precio: {
+    fontSize: 15,
+    fontFamily: fuentes.extra,
+    color: colores.secundario,
+  },
+  etiqueta: {
+    fontSize: 13,
+    fontFamily: fuentes.negrita,
+    color: neutros.tinta,
+    marginLeft: 4,
+  },
+  vista: {
+    alignSelf: 'center',
+    width: 96,
+    height: 96,
+    borderRadius: radios.tarjeta,
+    backgroundColor: colores.suave,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   vistaImagen: { width: 84, height: 84 },
 });
