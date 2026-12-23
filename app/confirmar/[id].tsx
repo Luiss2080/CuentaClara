@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { PanelFirma } from '../../src/components/Firma';
 import { Text } from '../../src/components/Texto';
@@ -11,7 +11,7 @@ import { firmaValida, MENSAJE_SIN_FIRMA } from '../../src/lib/firma';
 import { fechaCorta } from '../../src/lib/fechas';
 import { formatearMonto } from '../../src/lib/format';
 import { imagenes } from '../../src/ui/imagenes';
-import { espacios, neutros } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 
 type Detalle = NonNullable<Awaited<ReturnType<typeof detalleMovimiento>>>;
 
@@ -65,9 +65,9 @@ export default function ConfirmarFiado() {
       ) : (
         <>
           <Aparece>
-            <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
-              <Image source={imagenes.ilustraciones.firma} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
-              <Text style={estilos.texto}>Mostrale el detalle al cliente. Si está de acuerdo, que firme abajo con el dedo.</Text>
+            <Hoja relleno={espacios.xl} className="gap-m">
+              <Image source={imagenes.ilustraciones.firma} style={{ width: '100%', height: 140 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+              <Text className="text-gris text-[14px] leading-[20px] text-center">Mostrale el detalle al cliente. Si está de acuerdo, que firme abajo con el dedo.</Text>
               <FilaDato etiqueta="Cliente" valor={d.cliente!.nombre} />
               <FilaDato etiqueta="Fecha" valor={fechaCorta(d.mov.fecha)} />
               <FilaDato etiqueta="Lo que llevó" valor={d.mov.detalle || d.mov.nota || '—'} />
@@ -76,7 +76,7 @@ export default function ConfirmarFiado() {
             </Hoja>
           </Aparece>
           <Aparece indice={1}>
-            <Hoja relleno={espacios.xl} style={{ gap: espacios.m }}>
+            <Hoja relleno={espacios.xl} className="gap-m">
               <TituloSeccion titulo="Firma del cliente" subtitulo={`Confirma que debe ${formatearMonto(d.mov.monto)} por este fiado`} />
               <View>
                 <PanelFirma
@@ -95,8 +95,3 @@ export default function ConfirmarFiado() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  imagen: { width: '100%', height: 140 },
-  texto: { color: neutros.gris, fontSize: 14, lineHeight: 20, textAlign: 'center' },
-});
