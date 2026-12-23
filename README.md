@@ -36,6 +36,22 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 - **Reporte de antigüedad** (0-30, 31-60 y más de 60 días), resumen del mes, PDF y planilla CSV; comprobante PDF de cada movimiento.
 - **Anulación** con motivo (queda en el historial), **ayudantes** con permisos limitados y **respaldo** en un archivo.
 - Cuentas locales con contraseña cifrada, **una base por tienda** y datos de demostración (ver [credenciales](docs/CREDENCIALES.md)).
+- **Avisos** de deudas viejas, clientes cerca del límite y fiados sin confirmar, con aviso diario local en el teléfono.
+- **Estadísticas** con gráficos (fiado contra cobrado por mes, antigüedad y clientes que más deben) e **historial** con filtros y calendario.
+- **Favoritos**, perfil con avatar, preferencias, ayuda con buscador, reclamos y sugerencias, bienvenida en 3 pasos y opción para vaciar la libreta.
+- Diseño adaptable a **celular y tablet** (listas en 2 o 3 columnas, formularios en 2 columnas) y animaciones que respetan «Reducir animaciones».
+
+## Capturas
+
+| Inicio | Clientes | Avisos | Estadísticas |
+|---|---|---|---|
+| <img src="docs/capturas/03-inicio.png" width="200"/> | <img src="docs/capturas/04-clientes.png" width="200"/> | <img src="docs/capturas/34-avisos.png" width="200"/> | <img src="docs/capturas/35-estadisticas.png" width="200"/> |
+
+| Tablet: inicio | Tablet: clientes |
+|---|---|
+| <img src="docs/capturas/41-tablet-inicio.png" width="300"/> | <img src="docs/capturas/42-tablet-clientes.png" width="300"/> |
+
+Todas en [docs/capturas](docs/capturas). Guía para la tienda: [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md).
 
 ## Stack
 
@@ -44,7 +60,8 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 | App | React Native + Expo (TypeScript) |
 | Navegación | Expo Router |
 | Datos | SQLite local (expo-sqlite) |
-| Interfaz | Nunito, expo-linear-gradient, react-native-svg, imágenes generadas con Codex |
+| Interfaz | NativeWind (Tailwind), Nunito, expo-linear-gradient, react-native-svg, imágenes generadas con Codex |
+| Avisos | expo-notifications (aviso diario local) |
 | Documentos | expo-print (PDF), expo-sharing, expo-document-picker |
 | Pruebas | Jest (reglas de la cuenta y consultas sobre SQLite en memoria) |
 
@@ -91,7 +108,7 @@ npx expo lint
 
 ## Contribuir
 
-Leé la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
+Lee la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
 
 ## Licencia
 
