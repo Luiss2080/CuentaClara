@@ -24,20 +24,18 @@
 
 Fiado con límite por cliente, confirmación de cada deuda y recordatorio por WhatsApp.
 
-**Para:** Tiendas y distribuidoras pequeñas · **Estado:** en desarrollo (base programada, sin probar en teléfono)
+**Para:** Tiendas de barrio y distribuidoras pequeñas · **Estado:** app completa, funciona sin internet (probada en Expo web; falta el piloto en teléfonos)
 
 ## 🚀 Características
 
-### Ya programado
-- Lista y alta, pantalla de detalle y formularios: clientes con fiados, abonos y deuda actual.
-- Base de datos local SQLite y validaciones con pruebas.
-
-### Planificado
-- [ ] Cuenta por cliente
-- [ ] Límite de crédito
-- [ ] Confirmación de la deuda por el cliente (requiere servidor)
-- [ ] Recordatorio por WhatsApp
-- [ ] Reporte de antigüedad
+- **Clientes** con teléfono, dirección, nota y **límite de crédito**; buscador, filtros (con deuda, +30 días, sobre el límite, al día, archivados) y orden por deuda o antigüedad.
+- **Anotar fiado** con el catálogo (productos con imagen por categoría), monto libre y nota; avisa antes de pasar el límite.
+- **Abonos** con forma de pago; no deja cobrar más de lo que debe y paga primero lo más viejo.
+- **Confirmación de cada deuda** sin servidor: el cliente firma en el teléfono o responde «OK» al mensaje con el código del fiado.
+- **Recordatorio por WhatsApp** con plantillas editables (variables `{cliente}`, `{saldo}`, `{dias}`…), y pantalla **Para cobrar** ordenada por la deuda más vieja.
+- **Reporte de antigüedad** (0-30, 31-60 y más de 60 días), resumen del mes, PDF y planilla CSV; comprobante PDF de cada movimiento.
+- **Anulación** con motivo (queda en el historial), **ayudantes** con permisos limitados y **respaldo** en un archivo.
+- Cuentas locales con contraseña cifrada, **una base por tienda** y datos de demostración (ver [credenciales](docs/CREDENCIALES.md)).
 
 ## 🧰 Stack
 
@@ -46,7 +44,9 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 | App | React Native + Expo (TypeScript) |
 | Navegación | Expo Router |
 | Datos | SQLite local (expo-sqlite) |
-| Pruebas | Jest |
+| Interfaz | Nunito, expo-linear-gradient, react-native-svg, imágenes generadas con Codex |
+| Documentos | expo-print (PDF), expo-sharing, expo-document-picker |
+| Pruebas | Jest (reglas de la cuenta y consultas sobre SQLite en memoria) |
 
 ## 🗺️ Roadmap
 
@@ -75,14 +75,18 @@ Requisitos: Node.js 20+ y Expo Go o un emulador.
 git clone https://github.com/Luiss2080/CuentaClara.git
 cd CuentaClara
 npm install
-npx expo start
+npx expo start     # Expo Go en Android/iOS
+npm run web        # vista de prueba en http://localhost:8089
 ```
+
+Usuarios de prueba: `rosa`, `jhonny` y `carla` (contraseña `tienda123`). Detalle en [docs/CREDENCIALES.md](docs/CREDENCIALES.md).
 
 ## 🧪 Pruebas
 
 ```bash
 npm test
 npx tsc --noEmit
+npx expo lint
 ```
 
 ## 🤝 Contribuir
