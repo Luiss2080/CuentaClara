@@ -45,11 +45,18 @@ import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
 import { degradados, espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
-type Datos = { tienda: string; totales: Totales; hoy: Periodo; semana: Dia[]; cobrar: ClienteResumen[]; ultimos: MovimientoConCliente[] };
+type Datos = {
+  tienda: string;
+  totales: Totales;
+  hoy: Periodo;
+  semana: Dia[];
+  cobrar: ClienteResumen[];
+  ultimos: MovimientoConCliente[];
+};
 
 export default function Inicio() {
   const db = useSQLiteContext();
-  const { usuario, salir, puede, nombreRol } = useSesion();
+  const { usuario, salir, puede } = useSesion();
   const { confirmar } = useDialogos();
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState(false);
@@ -67,7 +74,14 @@ export default function Inicio() {
         serieDias(db, dia, 7),
         ultimosMovimientos(db, 5),
       ]);
-      setDatos({ tienda, totales: totales(clientes), hoy: periodo, semana, cobrar: ordenarParaCobrar(clientes).slice(0, 3), ultimos });
+      setDatos({
+        tienda,
+        totales: totales(clientes),
+        hoy: periodo,
+        semana,
+        cobrar: ordenarParaCobrar(clientes).slice(0, 3),
+        ultimos,
+      });
     } catch (e) {
       console.error(e);
       setError(true);
@@ -84,13 +98,21 @@ export default function Inicio() {
   const dueno = puede('ver_reportes');
 
   async function confirmarSalida() {
-    if (await confirmar({ titulo: 'Cerrar sesión', mensaje: '¿Querés salir de CuentaClara? La libreta queda guardada en el teléfono.', icono: 'log-out-outline', textoAceptar: 'Salir' })) void salir();
+    if (
+      await confirmar({
+        titulo: 'Cerrar sesión',
+        mensaje: '¿Querés salir de CuentaClara? La libreta queda guardada en el teléfono.',
+        icono: 'log-out-outline',
+        textoAceptar: 'Salir',
+      })
+    )
+      void salir();
   }
 
   const encabezado = (
     <EncabezadoApp
       titulo={usuario.nombre.split(' ')[0]}
-      subtitulo={`${saludo()} · ${nombreRol}`}
+      subtitulo={`${saludo()} · ${usuario?.rol === 'ayudante' ? 'Ayudante' : 'Dueño'}`}
       solape={36}
       altoMinimo={150}
       izquierda={
@@ -153,8 +175,8 @@ export default function Inicio() {
                 {formatearMonto(datos.totales.teDeben)}
               </Text>
               <View style={estilos.chips}>
-                <DatoChip icono="people" etiqueta="Con deuda" valor={`${datos.totales.conDeuda} de ${datos.totales.clientes}`} />
-                <DatoChip icono="alarm" etiqueta="Más de 30 días" valor={`${datos.totales.atrasados} clientes`} alerta={datos.totales.atrasados > 0} />
+                <DatoChip icono="people" etiqueta="Con deuda" valor={datos.totales.clientes ? `${datos.totales.conDeuda} de ${datos.totales.clientes}` : 'Sin clientes'} />
+                <DatoChip icono="alarm" etiqueta="Más de 30 días" valor={`${datos.totales.atrasados} ${datos.totales.atrasados === 1 ? 'cliente' : 'clientes'}`} alerta={datos.totales.atrasados > 0} />
               </View>
             </Hoja>
           </Aparece>
@@ -338,34 +360,94 @@ function Leyenda({ color, texto }: { color: string; texto: string }) {
 }
 
 const estilos = StyleSheet.create({
-  avatar: { width: 60, height: 60, borderRadius: 30, borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.85)', backgroundColor: 'rgba(8,47,73,0.45)', alignItems: 'center', justifyContent: 'center' },
-  avatarTexto: { color: colores.blanco, fontSize: 26, fontFamily: fuentes.extra },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 2.5,
+    borderColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(8,47,73,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarTexto: {
+    color: colores.blanco,
+    fontSize: 26,
+    fontFamily: fuentes.extra,
+  },
   resumenTop: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
   logo: { width: 56, height: 56, borderRadius: 16 },
   marca: { fontSize: 19, fontFamily: fuentes.extra, color: neutros.tinta },
   marcaSub: { fontSize: 14, color: neutros.gris },
-  grande: { fontSize: 42, fontFamily: fuentes.extra, color: neutros.tinta, letterSpacing: -1 },
+  grande: {
+    fontSize: 42,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+    letterSpacing: -1,
+  },
   chips: { flexDirection: 'row', gap: espacios.s },
-  chip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.s, backgroundColor: neutros.fondoClaro, borderRadius: radios.pildora, paddingVertical: 10, paddingHorizontal: 14 },
+  chip: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.s,
+    backgroundColor: neutros.fondoClaro,
+    borderRadius: radios.pildora,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
   chipEtiqueta: { fontSize: 12, color: neutros.gris },
-  chipValor: { fontSize: 14.5, fontFamily: fuentes.extra, color: neutros.tinta },
+  chipValor: {
+    fontSize: 14.5,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   accesos: { flexDirection: 'row', gap: espacios.m },
   seccion: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  seccionTitulo: { fontSize: 20, fontFamily: fuentes.extra, color: neutros.tinta },
+  seccionTitulo: {
+    fontSize: 20,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   seccionSub: { fontSize: 13.5, color: neutros.gris },
   fila2: { flexDirection: 'row', gap: espacios.m },
-  linea: { height: 1, backgroundColor: neutros.linea, marginVertical: espacios.m },
-  estadistica: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  estadisticaValor: { fontSize: 18, fontFamily: fuentes.extra, color: neutros.tinta },
+  linea: {
+    height: 1,
+    backgroundColor: neutros.linea,
+    marginVertical: espacios.m,
+  },
+  estadistica: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+  },
+  estadisticaValor: {
+    fontSize: 18,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
   estadisticaEtiqueta: { fontSize: 13, color: neutros.gris },
-  barras: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  barras: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+  },
   barraCol: { flex: 1, alignItems: 'center', gap: 6 },
   barraPista: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   barra: { width: 12, borderRadius: 6, overflow: 'hidden' },
-  barraDia: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.gris },
+  barraDia: {
+    fontSize: 12.5,
+    fontFamily: fuentes.negrita,
+    color: neutros.gris,
+  },
   barraDiaHoy: { color: colores.secundario, fontFamily: fuentes.extra },
   leyenda: { flexDirection: 'row', gap: espacios.l, justifyContent: 'center' },
   leyendaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   punto: { width: 10, height: 10, borderRadius: 5 },
-  leyendaTexto: { fontSize: 12.5, fontFamily: fuentes.negrita, color: neutros.gris },
+  leyendaTexto: {
+    fontSize: 12.5,
+    fontFamily: fuentes.negrita,
+    color: neutros.gris,
+  },
 });
