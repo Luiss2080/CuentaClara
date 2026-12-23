@@ -31,7 +31,9 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del cliente' }: 
     onCambio(nuevos.length ? trazosATexto(nuevos, medida.current.ancho || 300, ALTO) : null);
   };
 
-  const responder = useRef(
+  // Los manejadores leen las refs solo durante el gesto, nunca al dibujar.
+  // eslint-disable-next-line react-hooks/refs
+  const [responder] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -53,7 +55,7 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del cliente' }: 
         actual.current = [];
       },
     }),
-  ).current;
+  );
 
   return (
     <View style={estilos.bloque}>

@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
-import { Aparece, Aviso, BotonDegradado, BotonRedondo, Buscador, Campo, Cargando, Chips, EncabezadoApp, Hoja, HojaApp, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { Aparece, Aviso, BotonDegradado, BotonRedondo, Buscador, Campo, Cargando, Chips, EncabezadoApp, Hoja, HojaApp, OpcionHoja, Pantalla, Separador, useDialogos } from '../src/components/ui';
 import { borrarProducto, cargarCatalogoSugerido, guardarProducto, listarProductos, type Producto } from '../src/db/consultas';
 import { formatearMonto, montoParaCampo } from '../src/lib/format';
 import { validarMonto, validarNombre } from '../src/lib/validacion';
