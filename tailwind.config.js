@@ -45,6 +45,9 @@ module.exports = {
       boxShadow: {
         tarjeta: '0 4px 16px rgba(15, 23, 42, 0.07)',
         pie: '0 -4px 16px rgba(15, 23, 42, 0.08)',
+        boton: '0 6px 12px rgba(3, 105, 161, 0.28)',
+        barra: '0 6px 16px rgba(0, 0, 0, 0.25)',
+        flotante: '0 4px 10px rgba(3, 105, 161, 0.45)',
       },
       fontFamily: {
         normal: ['Nunito_400Regular'],
