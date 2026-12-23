@@ -2,25 +2,29 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Image, RefreshControl, StyleSheet, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { FilaMovimiento } from '../src/components/FilaMovimiento';
 import { InsigniaDias } from '../src/components/InsigniaDias';
 import { Text } from '../src/components/Texto';
+import { useAvisos } from '../src/components/useAvisos';
 import {
   AccesoRapido,
   Aparece,
   Avatar,
   Aviso,
+  BarrasDobles,
   BotonRedondo,
   Cargando,
+  ContadorMonto,
   EncabezadoApp,
-  FondoDegradado,
   Hoja,
   IconoMarca,
+  Leyenda,
   OpcionHoja,
   Pantalla,
+  Pulsa,
   Separador,
   TituloSeccion,
   useDialogos,
@@ -42,8 +46,10 @@ import {
 import { hace, inicialDia, saludo } from '../src/lib/fechas';
 import { formatearMonto, hoyISO, montoCorto } from '../src/lib/format';
 import { colores } from '../src/theme';
+import { useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
-import { degradados, espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { usePreferencias } from '../src/ui/preferencias';
+import { espacios } from '../src/ui/tokens';
 
 type Datos = {
   tienda: string;
@@ -51,6 +57,7 @@ type Datos = {
   hoy: Periodo;
   semana: Dia[];
   cobrar: ClienteResumen[];
+  favoritos: ClienteResumen[];
   ultimos: MovimientoConCliente[];
 };
 
@@ -58,10 +65,15 @@ export default function Inicio() {
   const db = useSQLiteContext();
   const { usuario, salir, puede } = useSesion();
   const { confirmar } = useDialogos();
+  const { ocultarMontos } = usePreferencias();
+  const { esTablet } = useDiseno();
+  const { sinLeer, cargar: cargarAvisos } = useAvisos();
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState(false);
   const [refrescando, setRefrescando] = useState(false);
+  const [verMontos, setVerMontos] = useState<boolean | null>(null);
   const hoy = hoyISO();
+  const oculto = verMontos == null ? ocultarMontos : !verMontos;
 
   const cargar = useCallback(async () => {
     setError(false);
@@ -73,6 +85,7 @@ export default function Inicio() {
         resumenPeriodo(db, dia, dia),
         serieDias(db, dia, 7),
         ultimosMovimientos(db, 5),
+        cargarAvisos(),
       ]);
       setDatos({
         tienda,
@@ -80,13 +93,14 @@ export default function Inicio() {
         hoy: periodo,
         semana,
         cobrar: ordenarParaCobrar(clientes).slice(0, 3),
+        favoritos: clientes.filter((c) => c.activo && c.favorito),
         ultimos,
       });
     } catch (e) {
       console.error(e);
       setError(true);
     }
-  }, [db]);
+  }, [db, cargarAvisos]);
 
   useFocusEffect(
     useCallback(() => {
@@ -116,17 +130,27 @@ export default function Inicio() {
       solape={36}
       altoMinimo={150}
       izquierda={
-        <View style={estilos.avatar} accessibilityLabel={`Usuario ${usuario.nombre}`}>
-          <Text style={estilos.avatarTexto}>{usuario.nombre.trim().charAt(0).toUpperCase()}</Text>
-        </View>
+        <Pressable onPress={() => router.push('/ajustes')} accessibilityRole="button" accessibilityLabel={`Perfil de ${usuario.nombre}`} className="rounded-pildora border-[2.5px] border-white/85">
+          <Avatar nombre={usuario.nombre} clave={usuario.avatar} tamano={56} />
+        </Pressable>
       }
       acciones={
         <>
-          <BotonRedondo icono="refresh" etiqueta="Actualizar" onPress={() => void cargar()} />
+          <BotonRedondo icono="notifications-outline" etiqueta="Avisos" contador={sinLeer} onPress={() => router.push('/avisos')} />
           <BotonRedondo icono="log-out-outline" etiqueta="Cerrar sesión" onPress={confirmarSalida} />
         </>
       }
     />
+  );
+
+  const accesos = (
+    <>
+      <AccesoRapido icono="cart" titulo="Fiar" detalle="anotar lo que lleva" onPress={() => router.push('/fiado')} />
+      <AccesoRapido icono="cash" titulo="Abonar" detalle="registrar un pago" onPress={() => router.push('/abono')} />
+      <AccesoRapido icono="receipt" titulo="Historial" detalle="con filtros" onPress={() => router.push('/historial')} />
+      {esTablet || !dueno ? <AccesoRapido icono="logo-whatsapp" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} /> : null}
+      {dueno ? <AccesoRapido icono="stats-chart" titulo="Estadísticas" detalle="gráficos del mes" onPress={() => router.push('/estadisticas')} /> : null}
+    </>
   );
 
   return (
@@ -161,34 +185,63 @@ export default function Inicio() {
         <>
           {/* Resumen principal, como el saldo de CrucePass */}
           <Aparece>
-            <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-              <View style={estilos.resumenTop}>
-                <Image source={imagenes.logo} style={estilos.logo} accessibilityIgnoresInvertColors />
-                <View style={{ flex: 1 }}>
-                  <Text style={estilos.marca} numberOfLines={1}>
+            <Hoja relleno={espacios.xl} curva className="gap-m">
+              <View className="flex-row items-center gap-m">
+                {/* Image en web necesita medidas en style. */}
+                <Image source={imagenes.logo} style={{ width: 56, height: 56, borderRadius: 16 }} accessibilityIgnoresInvertColors />
+                <View className="flex-1">
+                  <Text className="font-extra text-[19px] text-tinta" numberOfLines={1}>
                     {datos.tienda}
                   </Text>
-                  <Text style={estilos.marcaSub}>Te deben en total</Text>
+                  <Text className="text-[14px] text-gris">Te deben en total</Text>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={oculto ? 'Mostrar montos' : 'Ocultar montos'}
+                  onPress={() => setVerMontos(oculto)}
+                  hitSlop={8}
+                  className="h-11 w-11 items-center justify-center rounded-pildora bg-marca-suave"
+                >
+                  <Ionicons name={oculto ? 'eye-off' : 'eye'} size={21} color={colores.secundario} />
+                </Pressable>
               </View>
-              <Text style={estilos.grande} adjustsFontSizeToFit numberOfLines={1}>
-                {formatearMonto(datos.totales.teDeben)}
-              </Text>
-              <View style={estilos.chips}>
+              <ContadorMonto valor={datos.totales.teDeben} oculto={oculto} className="font-extra text-[42px] tracking-[-1px] text-tinta" adjustsFontSizeToFit numberOfLines={1} />
+              <View className="flex-row gap-s">
                 <DatoChip icono="people" etiqueta="Con deuda" valor={datos.totales.clientes ? `${datos.totales.conDeuda} de ${datos.totales.clientes}` : 'Sin clientes'} />
                 <DatoChip icono="alarm" etiqueta="Más de 30 días" valor={`${datos.totales.atrasados} ${datos.totales.atrasados === 1 ? 'cliente' : 'clientes'}`} alerta={datos.totales.atrasados > 0} />
               </View>
             </Hoja>
           </Aparece>
 
-          {/* Accesos rápidos */}
-          <Aparece indice={1} style={estilos.accesos}>
-            <AccesoRapido icono="cart" titulo="Fiar" detalle="anotar lo que lleva" onPress={() => router.push('/fiado')} />
-            <AccesoRapido icono="cash" titulo="Abonar" detalle="registrar un pago" onPress={() => router.push('/abono')} />
-            {dueno ? (
-              <AccesoRapido icono="bar-chart" titulo="Reporte" detalle="antigüedad" onPress={() => router.push('/reportes')} />
+          {/* Accesos rápidos: deslizables en celular, en fila en tablet */}
+          <Aparece indice={1}>
+            {esTablet ? (
+              <View className="flex-row gap-m">{accesos}</View>
             ) : (
-              <AccesoRapido icono="logo-whatsapp" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-l" contentContainerClassName="gap-m px-l py-xs">
+                <View className="w-[118px]">
+                  <AccesoRapido icono="cart" titulo="Fiar" detalle="anotar lo que lleva" onPress={() => router.push('/fiado')} />
+                </View>
+                <View className="w-[118px]">
+                  <AccesoRapido icono="cash" titulo="Abonar" detalle="registrar un pago" onPress={() => router.push('/abono')} />
+                </View>
+                <View className="w-[118px]">
+                  <AccesoRapido icono="receipt" titulo="Historial" detalle="con filtros" onPress={() => router.push('/historial')} />
+                </View>
+                {dueno ? (
+                  <View className="w-[118px]">
+                    <AccesoRapido icono="stats-chart" titulo="Estadísticas" detalle="gráficos" onPress={() => router.push('/estadisticas')} />
+                  </View>
+                ) : null}
+                <View className="w-[118px]">
+                  <AccesoRapido icono="logo-whatsapp" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} />
+                </View>
+                {dueno ? (
+                  <View className="w-[118px]">
+                    <AccesoRapido icono="bar-chart" titulo="Reporte" detalle="antigüedad" onPress={() => router.push('/reportes')} />
+                  </View>
+                ) : null}
+              </ScrollView>
             )}
           </Aparece>
 
@@ -205,83 +258,124 @@ export default function Inicio() {
             </Aparece>
           ) : (
             <>
-              {/* Hoy */}
-              <Aparece indice={2} style={{ gap: espacios.m }}>
-                <View style={estilos.seccion}>
-                  <IconoMarca icono="today" tamano={46} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={estilos.seccionTitulo}>Hoy en la tienda</Text>
-                    <Text style={estilos.seccionSub}>Lo que se fió y lo que se cobró</Text>
-                  </View>
-                </View>
-                <Hoja relleno={espacios.l} curva>
-                  <View style={estilos.fila2}>
-                    <Estadistica icono="cart" valor={formatearMonto(datos.hoy.fiado)} etiqueta={`fiado · ${datos.hoy.fiados}`} />
-                    <Estadistica icono="cash" valor={formatearMonto(datos.hoy.cobrado)} etiqueta={`cobrado · ${datos.hoy.abonos}`} oscuro />
-                  </View>
-                  <View style={estilos.linea} />
-                  <View style={estilos.fila2}>
-                    <Estadistica icono="time" valor={String(datos.totales.sinConfirmar)} etiqueta="sin confirmar" oscuro />
-                    <Estadistica icono="speedometer" valor={String(datos.totales.sobreLimite)} etiqueta="sobre el límite" />
-                  </View>
-                </Hoja>
-              </Aparece>
-
-              {/* Semana */}
-              <Aparece indice={3}>
-                <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-                  <TituloSeccion titulo="Últimos 7 días" subtitulo="Fiado y cobrado por día" accion={dueno ? 'Reporte' : undefined} onAccion={() => router.push('/reportes')} />
-                  <Grafico dias={datos.semana} hoy={hoy} />
-                </Hoja>
-              </Aparece>
-
-              {/* Para cobrar */}
-              <Aparece indice={4} style={{ gap: espacios.m }}>
-                <TituloSeccion titulo="Para cobrar" subtitulo="Primero la deuda más vieja" accion="Ver todos" onAccion={() => router.push('/cobrar')} />
-                {datos.cobrar.length === 0 ? (
-                  <Aviso titulo="¡Todos al día!" mensaje="Nadie te debe por ahora." imagen={imagenes.vacios.cobros} />
-                ) : (
-                  <Hoja relleno={espacios.m}>
-                    {datos.cobrar.map((c, i) => (
-                      <View key={c.id}>
-                        {i > 0 ? <Separador /> : null}
-                        <OpcionHoja
-                          icono="person"
-                          inicio={<Avatar nombre={c.nombre} />}
-                          texto={c.nombre}
-                          detalle={`Debe ${formatearMonto(c.saldo)} · desde ${hace(c.antig.dias)}`}
-                          derecha={<InsigniaDias dias={c.antig.dias} />}
-                          onPress={() => router.push(`/cliente/${c.id}`)}
-                        />
-                      </View>
-                    ))}
+              {/* Favoritos */}
+              <Aparece indice={2} className="gap-m">
+                <TituloSeccion titulo="Favoritos" subtitulo="Tus clientes de siempre" accion="Clientes" onAccion={() => router.push('/clientes')} />
+                {datos.favoritos.length === 0 ? (
+                  <Hoja relleno={espacios.l}>
+                    <View className="flex-row items-center gap-m">
+                      <Image source={imagenes.vacios.favoritos} style={{ width: 64, height: 64 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+                      <Text className="flex-1 text-[13.5px] leading-[19px] text-gris">Marca con la estrella a los que vienen seguido, desde su ficha, y aparecen aquí para fiarles con un toque.</Text>
+                    </View>
                   </Hoja>
+                ) : (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-l" contentContainerClassName="gap-m px-l py-xs">
+                    {datos.favoritos.map((c, i) => (
+                      <Aparece key={c.id} indice={i}>
+                        <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, ${c.saldo > 0 ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`} className="w-[104px] items-center gap-xs rounded-tarjeta bg-superficie px-s py-m shadow-tarjeta">
+                          <Avatar nombre={c.nombre} tamano={48} />
+                          <Text className="text-center font-extra text-[13.5px] text-tinta" numberOfLines={1}>
+                            {c.nombre.split(' ')[0]}
+                          </Text>
+                          <Text className={`text-[12px] font-negrita ${c.saldo > 0 ? 'text-deuda' : 'text-exito'}`} numberOfLines={1}>
+                            {oculto ? '•••' : c.saldo > 0 ? montoCorto(c.saldo) : 'Al día'}
+                          </Text>
+                        </Pulsa>
+                      </Aparece>
+                    ))}
+                  </ScrollView>
                 )}
               </Aparece>
 
-              {/* Últimos movimientos */}
-              <Aparece indice={5} style={{ gap: espacios.m }}>
-                <TituloSeccion titulo="Últimos movimientos" accion="Clientes" onAccion={() => router.push('/clientes')} />
-                {datos.ultimos.length === 0 ? (
-                  <Aviso
-                    titulo="Todavía no hay movimientos"
-                    mensaje="Anota el primer fiado con el botón Fiar."
-                    imagen={imagenes.vacios.movimientos}
-                    accion="Anotar fiado"
-                    iconoAccion="cart"
-                    onAccion={() => router.push('/fiado')}
-                  />
-                ) : (
-                  <Hoja relleno={espacios.m}>
-                    {datos.ultimos.map((m, i) => (
-                      <View key={m.id}>
-                        {i > 0 ? <Separador /> : null}
-                        <FilaMovimiento mov={m} cliente={m.cliente} hoy={hoy} onPress={() => router.push(`/movimiento/${m.id}`)} />
-                      </View>
-                    ))}
+              <View className={esTablet ? 'flex-row items-start gap-l' : 'gap-l'}>
+                {/* Hoy */}
+                <Aparece indice={3} className={`gap-m ${esTablet ? 'flex-1' : ''}`}>
+                  <View className="flex-row items-center gap-m">
+                    <IconoMarca icono="today" tamano={46} />
+                    <View className="flex-1">
+                      <Text className="font-extra text-[20px] text-tinta">Hoy en la tienda</Text>
+                      <Text className="text-[13.5px] text-gris">Lo que se fió y lo que se cobró</Text>
+                    </View>
+                  </View>
+                  <Hoja relleno={espacios.l} curva>
+                    <View className="flex-row gap-m">
+                      <Estadistica icono="cart" valor={oculto ? '•••' : formatearMonto(datos.hoy.fiado)} etiqueta={`fiado · ${datos.hoy.fiados}`} />
+                      <Estadistica icono="cash" valor={oculto ? '•••' : formatearMonto(datos.hoy.cobrado)} etiqueta={`cobrado · ${datos.hoy.abonos}`} oscuro />
+                    </View>
+                    <View className="my-m h-px bg-linea" />
+                    <View className="flex-row gap-m">
+                      <Estadistica icono="time" valor={String(datos.totales.sinConfirmar)} etiqueta="sin confirmar" oscuro />
+                      <Estadistica icono="speedometer" valor={String(datos.totales.sobreLimite)} etiqueta="sobre el límite" />
+                    </View>
                   </Hoja>
-                )}
-              </Aparece>
+                </Aparece>
+
+                {/* Semana */}
+                <Aparece indice={4} className={esTablet ? 'flex-1' : undefined}>
+                  <Hoja relleno={espacios.l} className="gap-m">
+                    <TituloSeccion titulo="Últimos 7 días" subtitulo="Fiado y cobrado por día" accion={dueno ? 'Estadísticas' : undefined} onAccion={() => router.push('/estadisticas')} />
+                    <BarrasDobles
+                      alto={96}
+                      datos={datos.semana.map((d) => ({ etiqueta: inicialDia(d.fecha), a: d.fiado, b: d.cobrado, resaltada: d.fecha === hoy }))}
+                      describir={(d) => `${d.etiqueta}: fiado ${formatearMonto(d.a)}, cobrado ${formatearMonto(d.b)}`}
+                    />
+                    <View className="flex-row justify-center gap-l">
+                      <Leyenda color={colores.deuda} texto={`Fiado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.fiado, 0))}`} />
+                      <Leyenda color={colores.primario} texto={`Cobrado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.cobrado, 0))}`} />
+                    </View>
+                  </Hoja>
+                </Aparece>
+              </View>
+
+              <View className={esTablet ? 'flex-row items-start gap-l' : 'gap-l'}>
+                {/* Para cobrar */}
+                <Aparece indice={5} className={`gap-m ${esTablet ? 'flex-1' : ''}`}>
+                  <TituloSeccion titulo="Para cobrar" subtitulo="Primero la deuda más vieja" accion="Ver todos" onAccion={() => router.push('/cobrar')} />
+                  {datos.cobrar.length === 0 ? (
+                    <Aviso titulo="Todos al día" mensaje="Nadie te debe por ahora." imagen={imagenes.vacios.cobros} />
+                  ) : (
+                    <Hoja relleno={espacios.m}>
+                      {datos.cobrar.map((c, i) => (
+                        <View key={c.id}>
+                          {i > 0 ? <Separador /> : null}
+                          <OpcionHoja
+                            icono="person"
+                            inicio={<Avatar nombre={c.nombre} />}
+                            texto={c.nombre}
+                            detalle={`Debe ${oculto ? '•••' : formatearMonto(c.saldo)} · desde ${hace(c.antig.dias)}`}
+                            derecha={<InsigniaDias dias={c.antig.dias} />}
+                            onPress={() => router.push(`/cliente/${c.id}`)}
+                          />
+                        </View>
+                      ))}
+                    </Hoja>
+                  )}
+                </Aparece>
+
+                {/* Últimos movimientos */}
+                <Aparece indice={6} className={`gap-m ${esTablet ? 'flex-1' : ''}`}>
+                  <TituloSeccion titulo="Últimos movimientos" accion="Historial" onAccion={() => router.push('/historial')} />
+                  {datos.ultimos.length === 0 ? (
+                    <Aviso
+                      titulo="Todavía no hay movimientos"
+                      mensaje="Anota el primer fiado con el botón Fiar."
+                      imagen={imagenes.vacios.movimientos}
+                      accion="Anotar fiado"
+                      iconoAccion="cart"
+                      onAccion={() => router.push('/fiado')}
+                    />
+                  ) : (
+                    <Hoja relleno={espacios.m}>
+                      {datos.ultimos.map((m, i) => (
+                        <View key={m.id}>
+                          {i > 0 ? <Separador /> : null}
+                          <FilaMovimiento mov={m} cliente={m.cliente} hoy={hoy} onPress={() => router.push(`/movimiento/${m.id}`)} />
+                        </View>
+                      ))}
+                    </Hoja>
+                  )}
+                </Aparece>
+              </View>
             </>
           )}
         </>
@@ -292,13 +386,13 @@ export default function Inicio() {
 
 function DatoChip({ icono, etiqueta, valor, alerta }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string; alerta?: boolean }) {
   return (
-    <View style={estilos.chip} accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
+    <View className="flex-1 flex-row items-center gap-s rounded-pildora bg-fondo px-[14px] py-[10px]" accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
       <Ionicons name={icono} size={20} color={alerta ? colores.deuda : colores.secundario} />
-      <View style={{ flexShrink: 1 }}>
-        <Text style={estilos.chipEtiqueta} numberOfLines={1}>
+      <View className="shrink">
+        <Text className="text-[12px] text-gris" numberOfLines={1}>
           {etiqueta}
         </Text>
-        <Text style={estilos.chipValor} numberOfLines={1}>
+        <Text className="font-extra text-[14.5px] text-tinta" numberOfLines={1}>
           {valor}
         </Text>
       </View>
@@ -308,146 +402,16 @@ function DatoChip({ icono, etiqueta, valor, alerta }: { icono: keyof typeof Ioni
 
 function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof Ionicons.glyphMap; valor: string; etiqueta: string; oscuro?: boolean }) {
   return (
-    <View style={estilos.estadistica} accessible accessibilityLabel={`${valor} ${etiqueta}`}>
+    <View className="flex-1 flex-row items-center gap-m" accessible accessibilityLabel={`${valor} ${etiqueta}`}>
       <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
-      <View style={{ flexShrink: 1 }}>
-        <Text style={estilos.estadisticaValor} numberOfLines={1} adjustsFontSizeToFit>
+      <View className="shrink">
+        <Text className="font-extra text-[18px] text-tinta" numberOfLines={1} adjustsFontSizeToFit>
           {valor}
         </Text>
-        <Text style={estilos.estadisticaEtiqueta} numberOfLines={1}>
+        <Text className="text-[13px] text-gris" numberOfLines={1}>
           {etiqueta}
         </Text>
       </View>
     </View>
   );
 }
-
-function Grafico({ dias, hoy }: { dias: Dia[]; hoy: string }) {
-  const maximo = Math.max(1, ...dias.flatMap((d) => [d.fiado, d.cobrado]));
-  const alto = 84;
-  return (
-    <View style={{ gap: espacios.s }}>
-      <View style={estilos.barras}>
-        {dias.map((d) => (
-          <View key={d.fecha} style={estilos.barraCol} accessible accessibilityLabel={`${inicialDia(d.fecha)}: fiado ${formatearMonto(d.fiado)}, cobrado ${formatearMonto(d.cobrado)}`}>
-            <View style={[estilos.barraPista, { height: alto }]}>
-              <View style={[estilos.barra, { height: Math.max(4, (d.fiado / maximo) * alto) }]}>
-                <FondoDegradado colores={degradados.deuda} radio={6} direccion="vertical" />
-              </View>
-              <View style={[estilos.barra, { height: Math.max(4, (d.cobrado / maximo) * alto) }]}>
-                <FondoDegradado colores={d.fecha === hoy ? degradados.icono : [colores.claro, colores.primario]} radio={6} direccion="vertical" />
-              </View>
-            </View>
-            <Text style={[estilos.barraDia, d.fecha === hoy && estilos.barraDiaHoy]}>{inicialDia(d.fecha)}</Text>
-          </View>
-        ))}
-      </View>
-      <View style={estilos.leyenda}>
-        <Leyenda color={colores.deuda} texto={`Fiado ${montoCorto(dias.reduce((s, d) => s + d.fiado, 0))}`} />
-        <Leyenda color={colores.primario} texto={`Cobrado ${montoCorto(dias.reduce((s, d) => s + d.cobrado, 0))}`} />
-      </View>
-    </View>
-  );
-}
-
-function Leyenda({ color, texto }: { color: string; texto: string }) {
-  return (
-    <View style={estilos.leyendaItem}>
-      <View style={[estilos.punto, { backgroundColor: color }]} />
-      <Text style={estilos.leyendaTexto}>{texto}</Text>
-    </View>
-  );
-}
-
-const estilos = StyleSheet.create({
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2.5,
-    borderColor: 'rgba(255,255,255,0.85)',
-    backgroundColor: 'rgba(8,47,73,0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarTexto: {
-    color: colores.blanco,
-    fontSize: 26,
-    fontFamily: fuentes.extra,
-  },
-  resumenTop: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  logo: { width: 56, height: 56, borderRadius: 16 },
-  marca: { fontSize: 19, fontFamily: fuentes.extra, color: neutros.tinta },
-  marcaSub: { fontSize: 14, color: neutros.gris },
-  grande: {
-    fontSize: 42,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-    letterSpacing: -1,
-  },
-  chips: { flexDirection: 'row', gap: espacios.s },
-  chip: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.s,
-    backgroundColor: neutros.fondoClaro,
-    borderRadius: radios.pildora,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  chipEtiqueta: { fontSize: 12, color: neutros.gris },
-  chipValor: {
-    fontSize: 14.5,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  accesos: { flexDirection: 'row', gap: espacios.m },
-  seccion: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  seccionTitulo: {
-    fontSize: 20,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  seccionSub: { fontSize: 13.5, color: neutros.gris },
-  fila2: { flexDirection: 'row', gap: espacios.m },
-  linea: {
-    height: 1,
-    backgroundColor: neutros.linea,
-    marginVertical: espacios.m,
-  },
-  estadistica: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-  },
-  estadisticaValor: {
-    fontSize: 18,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  estadisticaEtiqueta: { fontSize: 13, color: neutros.gris },
-  barras: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-  },
-  barraCol: { flex: 1, alignItems: 'center', gap: 6 },
-  barraPista: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-  barra: { width: 12, borderRadius: 6, overflow: 'hidden' },
-  barraDia: {
-    fontSize: 12.5,
-    fontFamily: fuentes.negrita,
-    color: neutros.gris,
-  },
-  barraDiaHoy: { color: colores.secundario, fontFamily: fuentes.extra },
-  leyenda: { flexDirection: 'row', gap: espacios.l, justifyContent: 'center' },
-  leyendaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  punto: { width: 10, height: 10, borderRadius: 5 },
-  leyendaTexto: {
-    fontSize: 12.5,
-    fontFamily: fuentes.negrita,
-    color: neutros.gris,
-  },
-});
