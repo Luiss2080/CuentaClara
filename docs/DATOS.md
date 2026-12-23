@@ -43,7 +43,7 @@ Base SQLite local (expo-sqlite). La parte 1 describe **las tablas que ya existen
 
 ## 2. Cambios propuestos
 
-El SQL es una guía. Antes de aplicarlo, comparalo con las tablas actuales: si un concepto ya existe con otro nombre, reutilizalo en lugar de duplicarlo, y definí las referencias y valores por defecto.
+El SQL es una guía. Antes de aplicarlo, compáralo con las tablas actuales: si un concepto ya existe con otro nombre, reutilízalo en lugar de duplicarlo, y define las referencias y valores por defecto.
 
 ### HU-01 Cuenta por cliente
 

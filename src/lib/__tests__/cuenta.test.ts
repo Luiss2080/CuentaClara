@@ -137,7 +137,7 @@ describe('anular', () => {
       { id: 1, tipo: 'fiado', monto: 20, fecha: '2026-12-01' },
       { id: 2, tipo: 'abono', monto: 20, fecha: '2026-12-02' },
     ];
-    expect(motivoNoAnular(pagado, 1)).toMatch(/Primero anulá los abonos/);
+    expect(motivoNoAnular(pagado, 1)).toMatch(/Primero anula los abonos/);
     expect(motivoNoAnular(pagado, 2)).toBeNull();
     expect(motivoNoAnular(movs, 5)).toBe('Ya está anulado.');
   });

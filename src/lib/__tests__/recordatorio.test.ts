@@ -41,7 +41,7 @@ describe('recordatorio (HU-04, RP-04)', () => {
 
   it('llena la plantilla con los datos del cliente', () => {
     const texto = llenarPlantilla(PLANTILLAS_INICIALES[0].texto, { cliente: 'Ana', saldo: 'Bs 50,00', tienda: 'Tienda Doña Rosa' });
-    expect(texto).toBe('Hola Ana, te saluda Tienda Doña Rosa. Te recordamos que tu cuenta tiene un saldo de Bs 50,00. Cuando puedas pasá a abonar. ¡Gracias por tu confianza!');
+    expect(texto).toBe('Hola Ana, te saluda Tienda Doña Rosa. Te recordamos que tu cuenta tiene un saldo de Bs 50,00. Cuando puedas pasa a abonar. ¡Gracias por tu confianza!');
     expect(llenarPlantilla('{cliente} {raro}', { cliente: 'A', saldo: '', tienda: '' })).toBe('A {raro}');
   });
 

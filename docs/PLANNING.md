@@ -32,7 +32,7 @@ La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formu
 | 3 | Diferenciador | 5 | 18 | 10 |
 | 4 | Piloto y lanzamiento | 12 | 30 | 8 |
 
-Total: **30 días**. Si una fase se pasa del doble, recortá alcance dentro de la fase en lugar de saltar a la siguiente.
+Total: **30 días**. Si una fase se pasa del doble, recorta alcance dentro de la fase en lugar de saltar a la siguiente.
 
 ---
 
@@ -238,7 +238,7 @@ Notas técnicas: ...
 
 ## Cronograma día por día (fases 1 a 3)
 
-Jornadas de 6 horas efectivas. Si un día se atrasa, mové la tarea al siguiente, no la saltees.
+Jornadas de 6 horas efectivas. Si un día se atrasa, mueve la tarea al siguiente, no la saltes.
 
 ### Fase 1 — Completar la base
 - **Día 1:** `F1-T1` Instalar dependencias (npm install) y abrir la app en Expo Go (1 h); `F1-T2` Probar alta, lista y detalle en modo avión y anotar fallas (2 h); `F1-T3` Revisar que la base se cree y migre sola en una instalación limpia (3 h).

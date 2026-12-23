@@ -80,7 +80,7 @@ describe('fiados y abonos en la base (HU-01)', () => {
     expect((await detalleMovimiento(db, fiado))?.pendiente).toBe(0);
 
     // No se puede anular el fiado pagado (el cliente quedaría a favor); sí el abono.
-    await expect(anularMovimiento(db, fiado, 'Error')).rejects.toThrow(/Primero anulá los abonos/);
+    await expect(anularMovimiento(db, fiado, 'Error')).rejects.toThrow(/Primero anula los abonos/);
     await anularMovimiento(db, abono, 'Se cargó mal');
     expect((await resumenCliente(db, id))?.saldo).toBe(22.5);
     expect((await historialCliente(db, id)).find((m) => m.id === abono)?.anulado_motivo).toBe('Se cargó mal');

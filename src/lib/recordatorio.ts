@@ -30,7 +30,7 @@ export const PLANTILLAS_INICIALES: { clave: ClavePlantilla; nombre: string; text
   {
     clave: 'recordatorio',
     nombre: 'Recordatorio amable',
-    texto: 'Hola {cliente}, te saluda {tienda}. Te recordamos que tu cuenta tiene un saldo de {saldo}. Cuando puedas pasá a abonar. ¡Gracias por tu confianza!',
+    texto: 'Hola {cliente}, te saluda {tienda}. Te recordamos que tu cuenta tiene un saldo de {saldo}. Cuando puedas pasa a abonar. ¡Gracias por tu confianza!',
   },
   {
     clave: 'recordatorio_firme',
@@ -40,7 +40,7 @@ export const PLANTILLAS_INICIALES: { clave: ClavePlantilla; nombre: string; text
   {
     clave: 'confirmacion',
     nombre: 'Confirmación de fiado',
-    texto: 'Hola {cliente}, en {tienda} anotamos el {fecha} un fiado de {monto}: {detalle}. Tu saldo queda en {saldo}. Si está bien, respondé «OK {codigo}».',
+    texto: 'Hola {cliente}, en {tienda} anotamos el {fecha} un fiado de {monto}: {detalle}. Tu saldo queda en {saldo}. Si está bien, responde «OK {codigo}».',
   },
 ];
 

@@ -161,7 +161,7 @@ export function motivoNoAnular(movs: Movimiento[], id: number): string | null {
   if (!m) return 'No se encontró el movimiento.';
   if (m.anulado) return 'Ya está anulado.';
   const resto = movs.map((x) => (x.id === id ? { ...x, anulado: 1 } : x));
-  if (saldo(resto) < 0) return 'Primero anulá los abonos que pagaron este fiado: si no, el cliente quedaría con saldo a favor.';
+  if (saldo(resto) < 0) return 'Primero anula los abonos que pagaron este fiado: si no, el cliente quedaría con saldo a favor.';
   return null;
 }
 
