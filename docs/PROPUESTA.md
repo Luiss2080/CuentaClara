@@ -36,40 +36,40 @@
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando registro un fiado o un abono, entonces el saldo se actualiza y queda en el historial con fecha.
-- [ ] Caso borde: Un abono mayor a la deuda se rechaza.
+- [x] Dado que uso la app, cuando registro un fiado o un abono, entonces el saldo se actualiza y queda en el historial con fecha.
+- [x] Caso borde: Un abono mayor a la deuda se rechaza.
 
 ### HU-02 — Límite de crédito
 **Como** dueño de la tienda **quiero** límite de crédito **para** no fiar más de lo prudente.
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando cargo un fiado que supera el límite, entonces la app avisa y pide confirmación.
-- [ ] Caso borde: Sin límite definido no se avisa.
+- [x] Dado que uso la app, cuando cargo un fiado que supera el límite, entonces la app avisa y pide confirmación.
+- [x] Caso borde: Sin límite definido no se avisa.
 
 ### HU-03 — Confirmación de la deuda por el cliente
 **Como** dueño de la tienda **quiero** confirmación de la deuda por el cliente **para** evitar discusiones sobre lo fiado.
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 5 días.
 
-- [ ] Dado que uso la app, cuando el cliente abre el enlace y confirma, entonces el fiado queda confirmado con fecha.
-- [ ] Caso borde: Sin confirmar el fiado sigue contando, marcado como pendiente.
+- [ ] Dado que uso la app, cuando el cliente abre el enlace y confirma, entonces el fiado queda confirmado con fecha. (Hoy: firma o «OK código»; el enlace necesita servidor.)
+- [x] Caso borde: Sin confirmar el fiado sigue contando, marcado como pendiente.
 
 ### HU-04 — Recordatorio por WhatsApp
 **Como** dueño de la tienda **quiero** recordatorio por WhatsApp **para** cobrar sin escribir cada mensaje.
 
 **Fase:** 3 — Diferenciador. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando toco Recordar en un cliente con deuda, entonces se abre WhatsApp con nombre y monto.
-- [ ] Caso borde: Sin teléfono el botón explica qué falta.
+- [x] Dado que uso la app, cuando toco Recordar en un cliente con deuda, entonces se abre WhatsApp con nombre y monto.
+- [x] Caso borde: Sin teléfono el botón explica qué falta.
 
 ### HU-05 — Reporte de antigüedad
 **Como** dueño de la tienda **quiero** reporte de antigüedad **para** priorizar las deudas viejas.
 
 **Fase:** 3 — Diferenciador. **Estimación:** 3 días.
 
-- [ ] Dado que uso la app, cuando abro el reporte, entonces las deudas se agrupan en 0-30, 31-60 y más de 60 días.
-- [ ] Caso borde: Los abonos cancelan primero el fiado más antiguo.
+- [x] Dado que uso la app, cuando abro el reporte, entonces las deudas se agrupan en 0-30, 31-60 y más de 60 días.
+- [x] Caso borde: Los abonos cancelan primero el fiado más antiguo.
 
 ## 5. Pantallas
 | Historia | Pantalla |
@@ -116,5 +116,5 @@ Guardar solo los datos necesarios, pedir consentimiento antes de usar datos de t
 
 ## 11. Criterios para lanzar
 - [ ] Todas las historias aceptadas.
-- [ ] Respaldo y restauración probados.
+- [x] Respaldo y restauración probados.
 - [ ] Piloto de dos semanas sin errores que impidan trabajar.
