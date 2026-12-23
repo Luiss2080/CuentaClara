@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
@@ -6,11 +7,13 @@ import { View } from 'react-native';
 import { useSesion } from '../src/auth';
 import { InsigniaDias } from '../src/components/InsigniaDias';
 import { Text } from '../src/components/Texto';
-import { Aparece, Avatar, Aviso, BarraUso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, Separador, type OpcionChip } from '../src/components/ui';
-import { resumenClientes, totales, type ClienteResumen } from '../src/db/consultas';
+import { Aparece, Avatar, Aviso, BarraUso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, Separador, useDialogos, type OpcionChip } from '../src/components/ui';
+import { cambiarFavorito, resumenClientes, totales, type ClienteResumen } from '../src/db/consultas';
 import { diasEntre, hace } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { mostrarTelefono } from '../src/lib/recordatorio';
+import { colores } from '../src/theme';
+import { anchoCelda, useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
 
@@ -42,6 +45,8 @@ export default function Clientes() {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [orden, setOrden] = useState<Orden>('nombre');
+  const { esTablet, columnas, anchoUtil } = useDiseno();
+  const { opciones: abrirOpciones, toast } = useDialogos();
   const hoy = hoyISO();
 
   const cargar = useCallback(async () => {
@@ -59,6 +64,27 @@ export default function Clientes() {
       void cargar();
     }, [cargar]),
   );
+
+  function menu(c: ClienteResumen) {
+    abrirOpciones(c.nombre, [
+      { icono: 'person', texto: 'Ver ficha', onPress: () => router.push(`/cliente/${c.id}`) },
+      ...(c.activo ? [{ icono: 'cart' as const, texto: 'Anotar fiado', onPress: () => router.push({ pathname: '/fiado', params: { cliente: String(c.id) } }) }] : []),
+      ...(c.saldo > 0 ? [{ icono: 'cash' as const, texto: 'Registrar abono', onPress: () => router.push({ pathname: '/abono', params: { cliente: String(c.id) } }) }] : []),
+      {
+        icono: c.favorito ? 'star-outline' : 'star',
+        texto: c.favorito ? 'Quitar de favoritos' : 'Marcar como favorito',
+        onPress: () =>
+          void cambiarFavorito(db, c.id, !c.favorito).then(async () => {
+            await cargar();
+            toast({
+              texto: c.favorito ? 'Quitado de favoritos' : 'Agregado a favoritos',
+              icono: 'star',
+              accion: { texto: 'Deshacer', onPress: () => void cambiarFavorito(db, c.id, !!c.favorito).then(cargar) },
+            });
+          }),
+      },
+    ]);
+  }
 
   const visibles = useMemo(() => {
     if (!lista) return [];
@@ -134,13 +160,24 @@ export default function Clientes() {
         />
       ) : visibles.length === 0 ? (
         <Aviso titulo="Sin resultados" mensaje={busqueda ? `No hay clientes que coincidan con «${busqueda}».` : 'Ningún cliente cumple este filtro.'} imagen={imagenes.vacios.busqueda} />
+      ) : esTablet ? (
+        // En tablet, una tarjeta por cliente en 2 o 3 columnas.
+        <View className="flex-row flex-wrap gap-m">
+          {visibles.map((c, i) => (
+            <Aparece key={c.id} indice={i} style={{ width: anchoCelda(anchoUtil, columnas, 12) }}>
+              <Hoja relleno={espacios.m}>
+                <FilaCliente cliente={c} hoy={hoy} onMenu={() => menu(c)} />
+              </Hoja>
+            </Aparece>
+          ))}
+        </View>
       ) : (
         <Aparece indice={1}>
           <Hoja relleno={espacios.m}>
             {visibles.map((c, i) => (
               <View key={c.id}>
                 {i > 0 ? <Separador /> : null}
-                <FilaCliente cliente={c} hoy={hoy} />
+                <FilaCliente cliente={c} hoy={hoy} onMenu={() => menu(c)} />
               </View>
             ))}
           </Hoja>
@@ -150,7 +187,7 @@ export default function Clientes() {
   );
 }
 
-function FilaCliente({ cliente: c, hoy }: { cliente: ClienteResumen; hoy: string }) {
+function FilaCliente({ cliente: c, hoy, onMenu }: { cliente: ClienteResumen; hoy: string; onMenu: () => void }) {
   const debe = c.saldo > 0;
   const detalle = !c.activo
     ? 'Archivado'
@@ -162,13 +199,20 @@ function FilaCliente({ cliente: c, hoy }: { cliente: ClienteResumen; hoy: string
           ? mostrarTelefono(c.telefono)
           : 'Sin movimientos';
   return (
-    <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, ${debe ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`} className="flex-row items-center gap-m py-m">
+    <Pulsa
+      onPress={() => router.push(`/cliente/${c.id}`)}
+      onLongPress={onMenu}
+      accessibilityHint="Mantén presionado para ver más opciones"
+      accessibilityLabel={`${c.nombre}, ${debe ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`}
+      className="flex-row items-center gap-m py-m"
+    >
       <Avatar nombre={c.nombre} apagado={!c.activo} />
       <View className="flex-1 gap-[4px]">
         <View className="flex-row items-center justify-between gap-s">
           <Text className="flex-1 text-[15.5px] font-extra text-tinta" numberOfLines={1}>
             {c.nombre}
           </Text>
+          {c.favorito ? <Ionicons name="star" size={15} color={colores.dorado} accessibilityLabel="Favorito" /> : null}
           <Text className={`text-[15px] font-extra ${debe ? 'text-deuda' : 'text-exito'}`}>{debe ? formatearMonto(c.saldo) : 'Al día'}</Text>
         </View>
         <View className="flex-row items-center justify-between gap-s">
