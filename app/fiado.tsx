@@ -118,11 +118,11 @@ export default function Fiado() {
 
   async function guardar() {
     const e: typeof errores = {};
-    if (!cliente) e.cliente = 'Elegí a quién le fiás';
-    if (montoLibre.trim() && (!Number.isFinite(libre) || libre <= 0)) e.monto = 'Escribí un monto mayor a cero, por ejemplo 12,50';
-    else if (total <= 0) e.monto = 'Agregá productos o escribí el monto de lo que lleva';
+    if (!cliente) e.cliente = 'Elige a quién le fías';
+    if (montoLibre.trim() && (!Number.isFinite(libre) || libre <= 0)) e.monto = 'Escribe un monto mayor a cero, por ejemplo 12,50';
+    else if (total <= 0) e.monto = 'Agrega productos o escribe el monto de lo que lleva';
     if (total > 100000) e.monto = 'El fiado no puede pasar de Bs 100.000';
-    if (nota.length > 200) e.nota = 'Usá como máximo 200 caracteres';
+    if (nota.length > 200) e.nota = 'Usa como máximo 200 caracteres';
     setErrores(e);
     if (Object.keys(e).length || !cliente || !usuario) return;
 
@@ -163,7 +163,7 @@ export default function Fiado() {
     } catch (err) {
       console.error(err);
       void avisar({
-        titulo: 'No se pudo guardar. Intentá de nuevo.',
+        titulo: 'No se pudo guardar. Intenta de nuevo.',
         tipo: 'error',
       });
     } finally {
@@ -191,8 +191,8 @@ export default function Fiado() {
           <Cargando filas={3} />
         ) : clientes.length === 0 ? (
           <Aviso
-            titulo="Primero agregá un cliente"
-            mensaje="Para anotar un fiado necesitás al menos un cliente en la libreta."
+            titulo="Primero agrega un cliente"
+            mensaje="Para anotar un fiado necesitas al menos un cliente en la libreta."
             imagen={imagenes.vacios.clientes}
             accion="Agregar cliente"
             iconoAccion="person-add"
@@ -204,7 +204,7 @@ export default function Fiado() {
             <Aparece>
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
                 <TituloSeccion
-                  titulo="¿A quién le fiás?"
+                  titulo="¿A quién le fías?"
                   accion={cliente ? 'Cambiar' : puede('alta_cliente') ? 'Nuevo' : undefined}
                   onAccion={() => (cliente ? setClienteId(null) : router.push('/cliente'))}
                 />
@@ -254,11 +254,11 @@ export default function Fiado() {
             {/* Catálogo */}
             <Aparece indice={1}>
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-                <TituloSeccion titulo="¿Qué lleva?" subtitulo="Tocá un producto para sumarlo" accion={puede('catalogo') ? 'Catálogo' : undefined} onAccion={() => router.push('/productos')} />
+                <TituloSeccion titulo="¿Qué lleva?" subtitulo="Toca un producto para sumarlo" accion={puede('catalogo') ? 'Catálogo' : undefined} onAccion={() => router.push('/productos')} />
                 {productos.length === 0 ? (
                   <Text style={estilos.gris}>
-                    Tu catálogo está vacío. Escribí el monto abajo
-                    {puede('catalogo') ? ' o cargá productos desde «Catálogo»' : ''}.
+                    Tu catálogo está vacío. Escribe el monto abajo
+                    {puede('catalogo') ? ' o carga productos desde «Catálogo»' : ''}.
                   </Text>
                 ) : (
                   <>

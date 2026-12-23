@@ -52,7 +52,7 @@ export default function Plantillas() {
       setLista(await listarPlantillas(db));
       void avisar({ titulo: 'Guardado correctamente.', mensaje: 'Los próximos mensajes usan este texto.', tipo: 'exito' });
     } catch {
-      void avisar({ titulo: 'No se pudo guardar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar. Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -95,13 +95,13 @@ export default function Plantillas() {
           <>
             <Aparece>
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-                <TituloSeccion titulo="¿Qué mensaje querés editar?" />
+                <TituloSeccion titulo="¿Qué mensaje quieres editar?" />
                 <Chips opciones={lista.map((p) => ({ valor: p.clave, texto: p.nombre }))} valor={clave} onCambiar={(v) => void elegir(v)} etiqueta="Plantilla" />
               </Hoja>
             </Aparece>
             <Aparece indice={1}>
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-                <TituloSeccion titulo="Texto" subtitulo="Tocá una variable para sumarla al final" accion="Original" onAccion={() => void restaurar()} />
+                <TituloSeccion titulo="Texto" subtitulo="Toca una variable para sumarla al final" accion="Original" onAccion={() => void restaurar()} />
                 <Campo
                   etiqueta={actual?.nombre ?? 'Mensaje'}
                   icono="chatbubble-ellipses"
@@ -130,7 +130,7 @@ export default function Plantillas() {
                 <TituloSeccion titulo="Vista previa" subtitulo="Con datos de ejemplo" />
                 <View style={estilos.burbuja}>
                   <Text style={estilos.burbujaTexto}>{vista}</Text>
-                  <Text style={estilos.hora}>10:30 ✓✓</Text>
+                  <Text style={estilos.hora}>10:30</Text>
                 </View>
               </Hoja>
             </Aparece>

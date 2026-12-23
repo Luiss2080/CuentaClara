@@ -60,9 +60,9 @@ export function variablesDesconocidas(texto: string): string[] {
 
 export function validarPlantilla(texto: string): string | null {
   const t = texto.trim();
-  if (!t) return 'Completá este campo';
-  if (t.length < 15) return 'Escribí un mensaje un poco más largo';
-  if (t.length > 600) return 'Usá como máximo 600 caracteres';
+  if (!t) return 'Completa este campo';
+  if (t.length < 15) return 'Escribe un mensaje un poco más largo';
+  if (t.length > 600) return 'Usa como máximo 600 caracteres';
   const raras = variablesDesconocidas(t);
   if (raras.length) return `No existe la variable {${raras[0]}}`;
   return null;
@@ -84,7 +84,7 @@ export function normalizarTelefono(texto: string | null | undefined): string | n
 /** Validación del campo teléfono (opcional). */
 export function validarTelefono(texto: string): string | null {
   if (!texto.trim()) return null;
-  return normalizarTelefono(texto) ? null : 'Escribí un celular de 8 cifras (ej.: 71234567) o con código de país (+591…)';
+  return normalizarTelefono(texto) ? null : 'Escribe un celular de 8 cifras (ej.: 71234567) o con código de país (+591…)';
 }
 
 /** «+591 712 34567» para mostrar. */

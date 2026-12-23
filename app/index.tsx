@@ -101,7 +101,7 @@ export default function Inicio() {
     if (
       await confirmar({
         titulo: 'Cerrar sesión',
-        mensaje: '¿Querés salir de CuentaClara? La libreta queda guardada en el teléfono.',
+        mensaje: '¿Quieres salir de CuentaClara? La libreta queda guardada en el teléfono.',
         icono: 'log-out-outline',
         textoAceptar: 'Salir',
       })
@@ -149,7 +149,7 @@ export default function Inicio() {
       {error ? (
         <Aviso
           titulo="No se pudo cargar"
-          mensaje="No se pudo leer la libreta. Intentá de nuevo."
+          mensaje="No se pudo leer la libreta. Intenta de nuevo."
           icono="alert-circle-outline"
           accion="Reintentar"
           iconoAccion="refresh"
@@ -196,7 +196,7 @@ export default function Inicio() {
             <Aparece indice={2}>
               <Aviso
                 titulo="Tu libreta está vacía"
-                mensaje="Agregá a tus clientes del barrio para empezar a anotar lo que llevan fiado."
+                mensaje="Agrega a tus clientes del barrio para empezar a anotar lo que llevan fiado."
                 imagen={imagenes.vacios.clientes}
                 accion="Agregar cliente"
                 iconoAccion="person-add"
@@ -265,7 +265,7 @@ export default function Inicio() {
                 {datos.ultimos.length === 0 ? (
                   <Aviso
                     titulo="Todavía no hay movimientos"
-                    mensaje="Anotá el primer fiado con el botón Fiar."
+                    mensaje="Anota el primer fiado con el botón Fiar."
                     imagen={imagenes.vacios.movimientos}
                     accion="Anotar fiado"
                     iconoAccion="cart"

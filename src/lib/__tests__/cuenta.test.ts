@@ -44,7 +44,7 @@ describe('abonos (RP-01 y RP-05)', () => {
   it('rechaza un abono mayor a la deuda', () => {
     expect(validarAbono(101, 100.5)).toContain(MENSAJES.abonoMayor);
     expect(validarAbono(100.5, 100.5)).toBeNull();
-    expect(validarAbono(0, 50)).toBe('Escribí un monto mayor a cero.');
+    expect(validarAbono(0, 50)).toBe('Escribe un monto mayor a cero.');
     expect(validarAbono(10, 0)).toBe('Este cliente no tiene deuda.');
   });
 

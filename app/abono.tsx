@@ -82,11 +82,11 @@ export default function Abono() {
 
   async function guardar() {
     if (!cliente) {
-      setErrorCliente('Elegí quién paga');
+      setErrorCliente('Elige quién paga');
       return;
     }
-    if (!monto.trim()) return setError('Completá este campo');
-    if (!Number.isFinite(valor)) return setError('Escribí un número, por ejemplo 25,50');
+    if (!monto.trim()) return setError('Completa este campo');
+    if (!Number.isFinite(valor)) return setError('Escribe un número, por ejemplo 25,50');
     const e = validarAbono(valor, cliente.saldo);
     setError(e);
     if (e || !usuario) return;
@@ -101,7 +101,7 @@ export default function Abono() {
       });
       router.replace(`/cliente/${cliente.id}`);
     } catch (err) {
-      setError(err instanceof Error && err.message.startsWith(MENSAJES.abonoMayor) ? err.message : 'No se pudo guardar. Intentá de nuevo.');
+      setError(err instanceof Error && err.message.startsWith(MENSAJES.abonoMayor) ? err.message : 'No se pudo guardar. Intenta de nuevo.');
     } finally {
       setGuardando(false);
     }
@@ -215,7 +215,7 @@ export default function Abono() {
                   <Hoja relleno={espacios.l} style={{ gap: espacios.s }}>
                     <TituloSeccion titulo="Qué fiados cancela" subtitulo={MENSAJES.masAntiguo} />
                     {vista.length === 0 ? (
-                      <Text style={estilos.gris}>Escribí el monto para ver qué fiados quedan pagados.</Text>
+                      <Text style={estilos.gris}>Escribe el monto para ver qué fiados quedan pagados.</Text>
                     ) : (
                       vista.map((f) => (
                         <View key={f.id} style={estilos.vista}>

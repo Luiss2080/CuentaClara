@@ -84,7 +84,7 @@ export default function Productos() {
       await cargar();
     } catch {
       void avisar({
-        titulo: 'No se pudo guardar. Intentá de nuevo.',
+        titulo: 'No se pudo guardar. Intenta de nuevo.',
         tipo: 'error',
       });
     } finally {
@@ -98,7 +98,7 @@ export default function Productos() {
     setForm(null); // la hoja se cierra para que el diálogo quede adelante
     const ok = await confirmar({
       titulo: `¿Borrar «${actual.nombre}»?`,
-      mensaje: '¿Seguro que querés borrarlo? Esta acción no se puede deshacer. Los fiados ya anotados conservan su detalle y precio.',
+      mensaje: '¿Seguro que quieres borrarlo? Esta acción no se puede deshacer. Los fiados ya anotados conservan su detalle y precio.',
       icono: 'trash-outline',
       textoAceptar: 'Borrar',
       peligro: true,
@@ -139,7 +139,7 @@ export default function Productos() {
         <>
           <Aviso
             titulo="Tu catálogo está vacío"
-            mensaje="Cargá los productos que más fiás para anotarlos con un toque. Podés empezar con un catálogo sugerido."
+            mensaje="Carga los productos que más fías para anotarlos con un toque. Puedes empezar con un catálogo sugerido."
             imagen={imagenes.vacios.productos}
             accion="Cargar catálogo sugerido"
             iconoAccion="sparkles"

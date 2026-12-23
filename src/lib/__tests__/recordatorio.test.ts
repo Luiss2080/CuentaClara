@@ -50,10 +50,10 @@ describe('recordatorio (HU-04, RP-04)', () => {
   });
 
   it('valida el editor de plantillas', () => {
-    expect(validarPlantilla('')).toBe('Completá este campo');
+    expect(validarPlantilla('')).toBe('Completa este campo');
     expect(validarPlantilla('Hola')).toMatch(/más largo/);
     expect(variablesDesconocidas('Hola {cliente} {nombre}')).toEqual(['nombre']);
-    expect(validarPlantilla('Hola {nombre}, debés {saldo}')).toBe('No existe la variable {nombre}');
+    expect(validarPlantilla('Hola {nombre}, debes {saldo}')).toBe('No existe la variable {nombre}');
     for (const p of PLANTILLAS_INICIALES) expect(validarPlantilla(p.texto)).toBeNull();
   });
 });

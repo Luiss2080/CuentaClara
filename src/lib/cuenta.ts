@@ -79,7 +79,7 @@ export function vistaPreviaAbono(movs: Movimiento[], monto: number): { id: numbe
 
 /** RP-01: el abono tiene que ser mayor a cero y no puede superar la deuda. Devuelve el error o null. */
 export function validarAbono(monto: number, deuda: number): string | null {
-  if (!Number.isFinite(monto) || monto <= 0) return 'Escribí un monto mayor a cero.';
+  if (!Number.isFinite(monto) || monto <= 0) return 'Escribe un monto mayor a cero.';
   if (deuda <= 0) return 'Este cliente no tiene deuda.';
   if (redondear(monto) > redondear(deuda)) return `${MENSAJES.abonoMayor} Debe ${formatearMonto(deuda)}.`;
   return null;

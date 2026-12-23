@@ -121,13 +121,13 @@ export default function Clientes() {
       )}
 
       {error ? (
-        <Aviso titulo="No se pudo cargar" mensaje="Intentá de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
+        <Aviso titulo="No se pudo cargar" mensaje="Intenta de nuevo." icono="alert-circle-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
       ) : !lista ? (
         <Cargando />
       ) : lista.length === 0 ? (
         <Aviso
           titulo="Todavía no hay clientes"
-          mensaje="Agregá a los vecinos que te compran fiado: nombre, celular y, si querés, un límite de crédito."
+          mensaje="Agrega a los vecinos que te compran fiado: nombre, celular y, si quieres, un límite de crédito."
           imagen={imagenes.vacios.clientes}
           accion="Agregar cliente"
           iconoAccion="person-add"

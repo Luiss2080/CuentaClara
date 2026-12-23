@@ -42,7 +42,7 @@ export default function Ajustes() {
 
   async function guardarTienda() {
     const eT = validarNombre(tienda, { minimo: 3, maximo: 60 });
-    const eD = direccion.length > 120 ? 'Usá como máximo 120 caracteres' : null;
+    const eD = direccion.length > 120 ? 'Usa como máximo 120 caracteres' : null;
     setErrorTienda(eT);
     setErrorDireccion(eD);
     if (eT || eD) return;
@@ -52,7 +52,7 @@ export default function Ajustes() {
       await guardarAjuste(db, 'tienda_direccion', direccion.trim());
       void avisar({ titulo: 'Guardado correctamente.', mensaje: 'El nombre nuevo aparece en los mensajes y comprobantes.', tipo: 'exito' });
     } catch {
-      void avisar({ titulo: 'No se pudo guardar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar. Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -60,8 +60,8 @@ export default function Ajustes() {
 
   async function guardarClave() {
     const e: typeof erroresClave = {};
-    if (!actual) e.actual = 'Completá este campo';
-    if (nueva.length < CLAVE_MIN) e.nueva = `Usá al menos ${CLAVE_MIN} caracteres`;
+    if (!actual) e.actual = 'Completa este campo';
+    if (nueva.length < CLAVE_MIN) e.nueva = `Usa al menos ${CLAVE_MIN} caracteres`;
     if (repetir !== nueva) e.repetir = 'Las contraseñas no coinciden';
     setErroresClave(e);
     if (Object.keys(e).length) return;
@@ -76,7 +76,7 @@ export default function Ajustes() {
     setActual('');
     setNueva('');
     setRepetir('');
-    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'La próxima vez entrá con la contraseña nueva.', tipo: 'exito' });
+    void avisar({ titulo: 'Contraseña cambiada', mensaje: 'La próxima vez entra con la contraseña nueva.', tipo: 'exito' });
   }
 
   async function cerrarSesion() {
@@ -135,7 +135,7 @@ export default function Ajustes() {
         <Aparece indice={1}>
           <Hoja relleno={espacios.l} style={{ gap: 6 }}>
             <TituloSeccion titulo="Cuenta de ayudante" />
-            <Text style={estilos.gris}>Podés anotar fiados y abonos, pedir confirmaciones y mandar recordatorios. Los reportes, el catálogo y los ajustes de la tienda los maneja el dueño.</Text>
+            <Text style={estilos.gris}>Puedes anotar fiados y abonos, pedir confirmaciones y mandar recordatorios. Los reportes, el catálogo y los ajustes de la tienda los maneja el dueño.</Text>
           </Hoja>
         </Aparece>
       )}
@@ -151,7 +151,7 @@ export default function Ajustes() {
         <View style={{ gap: espacios.l, paddingTop: espacios.m }}>
           <Campo etiqueta="Contraseña actual" icono="lock-closed" placeholder="Tu contraseña" value={actual} onChangeText={setActual} error={erroresClave.actual} secreto />
           <Campo etiqueta="Contraseña nueva" icono="key" placeholder="Nueva contraseña" value={nueva} onChangeText={setNueva} error={erroresClave.nueva} secreto />
-          <Campo etiqueta="Repetí la contraseña nueva" icono="key" placeholder="Repetir" value={repetir} onChangeText={setRepetir} error={erroresClave.repetir} secreto />
+          <Campo etiqueta="Repite la contraseña nueva" icono="key" placeholder="Repetir" value={repetir} onChangeText={setRepetir} error={erroresClave.repetir} secreto />
           <BotonDegradado texto="Cambiar contraseña" icono="checkmark" onPress={guardarClave} cargando={guardandoClave} />
         </View>
       </HojaApp>

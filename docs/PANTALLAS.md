@@ -63,7 +63,7 @@ Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como secc
 | Cargando | Indicador sin bloquear el botón volver |
 | Vacío | Explicación corta y botón para empezar |
 | Éxito | «Guardado correctamente.» |
-| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Error | «No se pudo guardar. Intenta de nuevo.» |
 | Regla incumplida | «Un abono mayor a la deuda se rechaza.» |
 
 ### HU-02 Límite de crédito — `app/limite-credito.tsx`
@@ -91,7 +91,7 @@ Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como secc
 | Cargando | Indicador sin bloquear el botón volver |
 | Vacío | Explicación corta y botón para empezar |
 | Éxito | «Guardado correctamente.» |
-| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Error | «No se pudo guardar. Intenta de nuevo.» |
 | Regla incumplida | «Sin límite definido no se avisa.» |
 
 ### HU-03 Confirmación de la deuda por el cliente — `app/confirmacion-deuda-cliente.tsx`
@@ -119,7 +119,7 @@ Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como secc
 | Cargando | Indicador sin bloquear el botón volver |
 | Vacío | Explicación corta y botón para empezar |
 | Éxito | «Guardado correctamente.» |
-| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Error | «No se pudo guardar. Intenta de nuevo.» |
 | Regla incumplida | «Sin confirmar el fiado sigue contando, marcado como pendiente.» |
 | Sin conexión | «Sin conexión. Se enviará cuando vuelva internet.» |
 
@@ -148,7 +148,7 @@ Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como secc
 | Cargando | Indicador sin bloquear el botón volver |
 | Vacío | Explicación corta y botón para empezar |
 | Éxito | «Guardado correctamente.» |
-| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Error | «No se pudo guardar. Intenta de nuevo.» |
 | Regla incumplida | «Sin teléfono el botón explica qué falta.» |
 
 ### HU-05 Reporte de antigüedad — `app/reporte-antiguedad.tsx`
@@ -176,6 +176,6 @@ Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como secc
 | Cargando | Indicador sin bloquear el botón volver |
 | Vacío | Explicación corta y botón para empezar |
 | Éxito | «Guardado correctamente.» |
-| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Error | «No se pudo guardar. Intenta de nuevo.» |
 | Regla incumplida | «Los abonos cancelan primero el fiado más antiguo.» |
 

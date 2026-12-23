@@ -35,7 +35,7 @@ export function useRecordar(alTerminar?: () => void) {
           await marcarRecordado(db, c.id);
           alTerminar?.();
         } catch {
-          void avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisá que esté instalado en el teléfono.', tipo: 'error' });
+          void avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisa que esté instalado en el teléfono.', tipo: 'error' });
         }
       };
       opciones(

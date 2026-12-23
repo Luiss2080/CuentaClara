@@ -87,7 +87,7 @@ export default function FichaCliente() {
 
   function llamar() {
     if (!telefono) {
-      void avisar({ titulo: 'Falta el teléfono', mensaje: `Agregá el celular de ${c.nombre} en «Editar cliente».`, icono: 'call-outline', textoAceptar: 'Entendido' });
+      void avisar({ titulo: 'Falta el teléfono', mensaje: `Agrega el celular de ${c.nombre} en «Editar cliente».`, icono: 'call-outline', textoAceptar: 'Entendido' });
       return;
     }
     void Linking.openURL(`tel:+${telefono}`);
@@ -184,7 +184,7 @@ export default function FichaCliente() {
         {visibles.length === 0 ? (
           <Aviso
             titulo={historial.length ? 'Nada con este filtro' : 'Todavía no hay movimientos'}
-            mensaje={historial.length ? undefined : 'Anotá lo que lleva fiado y aparecerá acá con su fecha.'}
+            mensaje={historial.length ? undefined : 'Anota lo que lleva fiado y aparecerá acá con su fecha.'}
             imagen={imagenes.vacios.movimientos}
             accion={historial.length || !c.activo ? undefined : 'Anotar fiado'}
             iconoAccion="cart"

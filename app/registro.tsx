@@ -34,7 +34,7 @@ export default function Registro() {
         <Aparece>
           <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
             <Image source={imagenes.ilustraciones.bienvenida} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
-            <TituloSeccion titulo="Tus datos" subtitulo="Después podés crear cuentas para tus ayudantes" />
+            <TituloSeccion titulo="Tus datos" subtitulo="Después puedes crear cuentas para tus ayudantes" />
             <Campo etiqueta="Tu nombre" icono="person" placeholder="Ej.: Rosa Mamani" value={nombre} onChangeText={setNombre} error={errores.nombre} autoCapitalize="words" />
             <Campo
               etiqueta="Nombre de la tienda"
@@ -54,7 +54,7 @@ export default function Registro() {
               onChangeText={setUsuario}
               error={errores.usuario}
               autoCapitalize="none"
-              ayuda="Sin espacios ni tildes. Lo usás para entrar."
+              ayuda="Sin espacios ni tildes. Lo usas para entrar."
             />
             <Campo etiqueta="Contraseña" icono="lock-closed" placeholder="Mínimo 6 caracteres" secreto value={clave} onChangeText={setClave} error={errores.clave} />
             <Campo
@@ -70,7 +70,7 @@ export default function Registro() {
             {errores.general ? <Text style={estilos.error}>{errores.general}</Text> : null}
             <BotonDegradado texto="Crear tienda y entrar" icono="storefront-outline" onPress={enviar} cargando={enviando} />
             <View style={estilos.nota}>
-              <Text style={estilos.notaTexto}>La cuenta y la libreta quedan solo en este teléfono. Hacé respaldos desde Ajustes.</Text>
+              <Text style={estilos.notaTexto}>La cuenta y la libreta quedan solo en este teléfono. Haz respaldos desde Ajustes.</Text>
             </View>
           </Hoja>
         </Aparece>

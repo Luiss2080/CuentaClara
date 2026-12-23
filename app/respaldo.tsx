@@ -26,7 +26,7 @@ export default function Respaldo() {
       const r = await crearRespaldo(db, usuario?.tienda ?? null);
       await compartirTexto(`cuentaclara-respaldo-${hoyISO()}.json`, JSON.stringify(r), 'application/json');
       const n = resumenRespaldo(r);
-      void avisar({ titulo: 'Respaldo listo', mensaje: `${n.clientes} clientes, ${n.fiados} fiados y ${n.abonos} abonos. Guardalo en tu correo o en la nube.`, tipo: 'exito' });
+      void avisar({ titulo: 'Respaldo listo', mensaje: `${n.clientes} clientes, ${n.fiados} fiados y ${n.abonos} abonos. Guárdalo en tu correo o en la nube.`, tipo: 'exito' });
     } catch (e) {
       void avisar({ titulo: 'No se pudo crear el respaldo', mensaje: e instanceof Error ? e.message : undefined, tipo: 'error' });
     } finally {
@@ -53,18 +53,18 @@ export default function Respaldo() {
       await avisar({ titulo: 'Datos restaurados', tipo: 'exito' });
       router.replace('/');
     } catch (e) {
-      void avisar({ titulo: 'No se pudo restaurar', mensaje: e instanceof Error ? e.message : 'Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo restaurar', mensaje: e instanceof Error ? e.message : 'Intenta de nuevo.', tipo: 'error' });
     } finally {
       setTrabajando(null);
     }
   }
 
   return (
-    <Pantalla encabezado={<EncabezadoApp titulo="Respaldo de datos" subtitulo="Guardá o restaurá un archivo" onAtras={() => (router.canGoBack() ? router.back() : router.replace('/ajustes'))} />}>
+    <Pantalla encabezado={<EncabezadoApp titulo="Respaldo de datos" subtitulo="Guarda o restaura un archivo" onAtras={() => (router.canGoBack() ? router.back() : router.replace('/ajustes'))} />}>
       <Aparece>
         <Hoja relleno={espacios.xl} style={{ gap: espacios.m, alignItems: 'stretch' }}>
           <Image source={imagenes.ilustraciones.respaldo} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
-          <Text style={estilos.texto}>La libreta vive solo en este teléfono. Guardá un respaldo cada semana y antes de cambiar de teléfono.</Text>
+          <Text style={estilos.texto}>La libreta vive solo en este teléfono. Guarda un respaldo cada semana y antes de cambiar de teléfono.</Text>
           <BotonDegradado texto="Guardar respaldo" icono="cloud-download-outline" onPress={exportar} cargando={trabajando === 'exportar'} />
           <BotonDegradado texto="Restaurar desde archivo" icono="cloud-upload-outline" variante="contorno" onPress={importar} cargando={trabajando === 'importar'} />
         </Hoja>

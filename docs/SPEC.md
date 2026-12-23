@@ -184,10 +184,10 @@ Tablas actuales: `clientes`, `movimientos`, `ajustes`. Cambios previstos y SQL e
 | Situación | Mensaje |
 |---|---|
 | Guardado | Guardado correctamente. |
-| Error al guardar | No se pudo guardar. Intentá de nuevo. |
-| Campo vacío | Completá este campo. |
+| Error al guardar | No se pudo guardar. Intenta de nuevo. |
+| Campo vacío | Completa este campo. |
 | Lista vacía | Todavía no hay registros. |
-| Confirmar borrado | ¿Seguro que querés borrarlo? Esta acción no se puede deshacer. |
+| Confirmar borrado | ¿Seguro que quieres borrarlo? Esta acción no se puede deshacer. |
 | RP-01 | Un abono mayor a la deuda se rechaza. |
 | RP-02 | Sin límite definido no se avisa. |
 | RP-03 | Sin confirmar el fiado sigue contando, marcado como pendiente. |

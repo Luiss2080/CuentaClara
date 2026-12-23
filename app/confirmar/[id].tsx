@@ -45,7 +45,7 @@ export default function ConfirmarFiado() {
       volver();
     } catch (e) {
       console.error(e);
-      void avisar({ titulo: 'No se pudo guardar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar. Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }

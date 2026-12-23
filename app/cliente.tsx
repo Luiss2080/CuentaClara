@@ -60,8 +60,8 @@ export default function ClienteFormulario() {
     if (eTel) e.telefono = eTel;
     const rLimite = validarLimite(limite);
     if ('error' in rLimite) e.limite = rLimite.error;
-    if (direccion.length > 120) e.direccion = 'Usá como máximo 120 caracteres';
-    if (nota.length > 300) e.nota = 'Usá como máximo 300 caracteres';
+    if (direccion.length > 120) e.direccion = 'Usa como máximo 120 caracteres';
+    if (nota.length > 300) e.nota = 'Usa como máximo 300 caracteres';
     setErrores(e);
     if (Object.keys(e).length || 'error' in rLimite) return;
 
@@ -70,7 +70,7 @@ export default function ClienteFormulario() {
       repetido &&
       !(await confirmar({
         titulo: 'Nombre repetido',
-        mensaje: `Ya tenés un cliente llamado «${repetido.nombre}». ¿Guardar igual? Podés agregar un apodo o la dirección para distinguirlos.`,
+        mensaje: `Ya tienes un cliente llamado «${repetido.nombre}». ¿Guardar igual? Puedes agregar un apodo o la dirección para distinguirlos.`,
         icono: 'people-outline',
         textoAceptar: 'Guardar igual',
       }))
@@ -85,12 +85,12 @@ export default function ClienteFormulario() {
         { nombre, telefono: telefono || null, direccion: direccion || null, nota: nota || null, limite: puedeLimite ? rLimite.valor : (original?.limite ?? rLimite.valor) },
         id,
       );
-      await avisar({ titulo: 'Guardado correctamente.', mensaje: editando ? undefined : 'Ya podés anotarle fiados.', tipo: 'exito' });
+      await avisar({ titulo: 'Guardado correctamente.', mensaje: editando ? undefined : 'Ya puedes anotarle fiados.', tipo: 'exito' });
       if (editando) volver();
       else router.replace(`/cliente/${nuevoId}`);
     } catch (err) {
       console.error(err);
-      void avisar({ titulo: 'No se pudo guardar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo guardar. Intenta de nuevo.', tipo: 'error' });
     } finally {
       setGuardando(false);
     }
@@ -116,7 +116,7 @@ export default function ClienteFormulario() {
     if (!original) return;
     const ok = await confirmar({
       titulo: `¿Borrar a ${original.nombre}?`,
-      mensaje: `¿Seguro que querés borrarlo? Esta acción no se puede deshacer. Se borra también todo su historial de fiados y abonos.${original.saldo > 0 ? ` Todavía debe ${formatearMonto(original.saldo)}.` : ''}`,
+      mensaje: `¿Seguro que quieres borrarlo? Esta acción no se puede deshacer. Se borra también todo su historial de fiados y abonos.${original.saldo > 0 ? ` Todavía debe ${formatearMonto(original.saldo)}.` : ''}`,
       icono: 'trash-outline',
       textoAceptar: 'Borrar',
       peligro: true,
@@ -127,7 +127,7 @@ export default function ClienteFormulario() {
       router.replace('/clientes');
     } catch (err) {
       console.error(err);
-      void avisar({ titulo: 'No se pudo borrar. Intentá de nuevo.', tipo: 'error' });
+      void avisar({ titulo: 'No se pudo borrar. Intenta de nuevo.', tipo: 'error' });
     }
   }
 
@@ -162,7 +162,7 @@ export default function ClienteFormulario() {
             </Aparece>
             <Aparece indice={1}>
               <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
-                <TituloSeccion titulo="Límite de crédito" subtitulo="Hasta cuánto le fiás" />
+                <TituloSeccion titulo="Límite de crédito" subtitulo="Hasta cuánto le fías" />
                 <Campo
                   etiqueta="Límite"
                   icono="speedometer"
@@ -173,7 +173,7 @@ export default function ClienteFormulario() {
                   keyboardType="decimal-pad"
                   sufijo="Bs"
                   editable={puedeLimite}
-                  ayuda={puedeLimite ? 'Dejalo vacío para no poner límite: en ese caso no se avisa.' : 'Solo el dueño de la tienda cambia el límite.'}
+                  ayuda={puedeLimite ? 'Déjalo vacío para no poner límite: en ese caso no se avisa.' : 'Solo el dueño de la tienda cambia el límite.'}
                 />
                 <Campo etiqueta="Nota" icono="document-text" placeholder="Ej.: Paga los sábados" value={nota} onChangeText={setNota} error={errores.nota} multiline maxLength={300} />
               </Hoja>

@@ -60,8 +60,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
 
   const entrar = useCallback<Sesion['entrar']>(
     async (nombre, clave, recordar) => {
-      if (!nombre.trim()) return { ok: false, error: 'Completá este campo', campo: 'usuario' };
-      if (!clave) return { ok: false, error: 'Completá este campo', campo: 'clave' };
+      if (!nombre.trim()) return { ok: false, error: 'Completa este campo', campo: 'usuario' };
+      if (!clave) return { ok: false, error: 'Completa este campo', campo: 'clave' };
       try {
         const r = await verificarCredenciales(db, nombre, clave);
         if (!r.ok) return r;
@@ -70,7 +70,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         return { ok: true };
       } catch (e) {
         console.error(e);
-        return { ok: false, error: 'No se pudo ingresar. Intentá de nuevo' };
+        return { ok: false, error: 'No se pudo ingresar. Intenta de nuevo' };
       }
     },
     [db],
@@ -96,7 +96,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       } catch (e) {
         if (e instanceof Error && e.message === MENSAJE_USUARIO_EXISTE) return { ok: false, error: e.message, campo: 'usuario' };
         console.error(e);
-        return { ok: false, error: 'No se pudo guardar. Intentá de nuevo' };
+        return { ok: false, error: 'No se pudo guardar. Intenta de nuevo' };
       }
     },
     [db],
@@ -110,7 +110,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const cambiarClave = useCallback<Sesion['cambiarClave']>(
     async (actual, nueva) => {
       if (!usuario) return { ok: false, error: 'No hay sesión' };
-      if (!actual) return { ok: false, error: 'Escribí tu contraseña actual', campo: 'actual' };
+      if (!actual) return { ok: false, error: 'Escribe tu contraseña actual', campo: 'actual' };
       const errorClave = validarClave(nueva);
       if (errorClave) return { ok: false, error: errorClave, campo: 'nueva' };
       try {
@@ -120,7 +120,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         return { ok: true };
       } catch (e) {
         console.error(e);
-        return { ok: false, error: 'No se pudo guardar. Intentá de nuevo' };
+        return { ok: false, error: 'No se pudo guardar. Intenta de nuevo' };
       }
     },
     [db, usuario],

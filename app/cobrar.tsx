@@ -64,7 +64,7 @@ export default function Cobrar() {
             <Image source={imagenes.ilustraciones.recordatorio} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={estilos.introTitulo}>Cobrá sin escribir cada mensaje</Text>
-              <Text style={estilos.gris}>Tocá Recordar: se abre WhatsApp con el nombre y el monto listos.</Text>
+              <Text style={estilos.gris}>Toca Recordar: se abre WhatsApp con el nombre y el monto listos.</Text>
             </View>
           </View>
           {lista && lista.length === 0 ? null : (

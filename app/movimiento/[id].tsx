@@ -86,7 +86,7 @@ export default function DetalleMovimiento() {
     if (motivoNo) {
       void avisar({
         titulo: 'Falta el teléfono',
-        mensaje: `${motivoNo.replace('el recordatorio', 'el pedido de confirmación')} También podés hacerlo firmar en este teléfono.`,
+        mensaje: `${motivoNo.replace('el recordatorio', 'el pedido de confirmación')} También puedes hacerlo firmar en este teléfono.`,
         icono: 'call-outline',
         textoAceptar: 'Entendido',
       });
@@ -106,7 +106,7 @@ export default function DetalleMovimiento() {
     } catch {
       void avisar({
         titulo: 'No se pudo abrir WhatsApp',
-        mensaje: 'Revisá que esté instalado en el teléfono.',
+        mensaje: 'Revisa que esté instalado en el teléfono.',
         tipo: 'error',
       });
     }
@@ -174,7 +174,7 @@ export default function DetalleMovimiento() {
 
   async function anular() {
     if (!motivo.trim()) {
-      setErrorMotivo('Completá este campo');
+      setErrorMotivo('Completa este campo');
       return;
     }
     // La hoja se cierra antes del diálogo: un diálogo no puede quedar detrás de la hoja.
