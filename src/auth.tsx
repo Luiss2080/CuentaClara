@@ -1,7 +1,7 @@
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { cambiarClaveUsuario, crearUsuario, guardarSesion, leerSesion, MENSAJE_USUARIO_EXISTE, obtenerUsuario, verificarCredenciales, type Usuario } from './db/cuentas';
+import { actualizarPerfil as guardarPerfil, cambiarClaveUsuario, crearUsuario, guardarSesion, leerSesion, MENSAJE_USUARIO_EXISTE, obtenerUsuario, verificarCredenciales, type Usuario } from './db/cuentas';
 import { NOMBRE_ROL, puede, validarClave, validarUsuario, type Accion } from './lib/roles';
 import { validarNombre } from './lib/validacion';
 
@@ -20,6 +20,8 @@ type Sesion = {
   tiendaNueva: string | null;
   salir: () => Promise<void>;
   cambiarClave: (actual: string, nueva: string) => Promise<Resultado>;
+  /** Cambia el nombre visible y el avatar («tono:icono») del usuario actual. */
+  actualizarPerfil: (nombre: string, avatar: string | null) => Promise<Resultado>;
   /** Permiso del rol actual. */
   puede: (accion: Accion) => boolean;
   /** «Dueño de la tienda» o «Ayudante». */
@@ -126,6 +128,23 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     [db, usuario],
   );
 
+  const actualizarPerfil = useCallback<Sesion['actualizarPerfil']>(
+    async (nombre, avatar) => {
+      if (!usuario) return { ok: false, error: 'No hay sesión' };
+      const error = validarNombre(nombre, { minimo: 2, maximo: 40 });
+      if (error) return { ok: false, error, campo: 'nombre' };
+      try {
+        await guardarPerfil(db, usuario.id, { nombre, avatar });
+        setUsuario(await obtenerUsuario(db, usuario.id));
+        return { ok: true };
+      } catch (e) {
+        console.error(e);
+        return { ok: false, error: 'No se pudo guardar. Intenta de nuevo' };
+      }
+    },
+    [db, usuario],
+  );
+
   const valor = useMemo<Sesion>(
     () => ({
       cargando,
@@ -136,10 +155,11 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       tiendaNueva,
       salir,
       cambiarClave,
+      actualizarPerfil,
       puede: (accion) => puede(usuario?.rol, accion),
       nombreRol: usuario ? NOMBRE_ROL[usuario.rol] : '',
     }),
-    [cargando, usuario, db, entrar, registrar, tiendaNueva, salir, cambiarClave],
+    [cargando, usuario, db, entrar, registrar, tiendaNueva, salir, cambiarClave, actualizarPerfil],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
