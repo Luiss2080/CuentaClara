@@ -1,7 +1,7 @@
 /**
  * Catálogo central de imágenes. Las pantallas piden las imágenes por nombre desde aquí,
  * así un cambio de archivo se hace en un solo lugar. Organización en assets/images/:
- * marca/ (ícono, splash, PDF), cabeceras/, decor/, ilustraciones/, vacios/ y categorias/ (catálogo).
+ * marca/ (ícono, splash, PDF), cabeceras/, decor/, ilustraciones/, bienvenida/, vacios/ y categorias/ (catálogo).
  */
 import type { ImageSourcePropType } from 'react-native';
 
@@ -22,6 +22,14 @@ export const imagenes = {
     productos: require('../../assets/images/vacios/vacio-productos.png'),
     usuarios: require('../../assets/images/vacios/vacio-usuarios.png'),
     reporte: require('../../assets/images/vacios/vacio-reporte.png'),
+    avisos: require('../../assets/images/vacios/vacio-avisos.png'),
+    favoritos: require('../../assets/images/vacios/vacio-favoritos.png'),
+    ayuda: require('../../assets/images/vacios/vacio-ayuda.png'),
+  },
+  bienvenida: {
+    libreta: require('../../assets/images/bienvenida/bienvenida-libreta.png'),
+    confirmar: require('../../assets/images/bienvenida/bienvenida-confirmar.png'),
+    cobrar: require('../../assets/images/bienvenida/bienvenida-cobrar.png'),
   },
   ilustraciones: {
     bienvenida: require('../../assets/images/ilustraciones/bienvenida-tienda.png'),
