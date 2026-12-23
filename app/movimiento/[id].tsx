@@ -104,7 +104,11 @@ export default function DetalleMovimiento() {
     try {
       await Linking.openURL(enlaceWhatsApp(normalizarTelefono(cliente!.telefono)!, texto));
     } catch {
-      void avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisá que esté instalado en el teléfono.', tipo: 'error' });
+      void avisar({
+        titulo: 'No se pudo abrir WhatsApp',
+        mensaje: 'Revisá que esté instalado en el teléfono.',
+        tipo: 'error',
+      });
     }
   }
 
@@ -118,11 +122,20 @@ export default function DetalleMovimiento() {
     if (!ok) return;
     await confirmarMovimiento(db, mov.id, 'whatsapp', null);
     await cargar();
-    void avisar({ titulo: 'Fiado confirmado', mensaje: 'Queda registrado con la fecha de hoy.', tipo: 'exito' });
+    void avisar({
+      titulo: 'Fiado confirmado',
+      mensaje: 'Queda registrado con la fecha de hoy.',
+      tipo: 'exito',
+    });
   }
 
   async function desconfirmar() {
-    const ok = await confirmar({ titulo: '¿Quitar la confirmación?', mensaje: 'El fiado vuelve a quedar pendiente de confirmar.', icono: 'arrow-undo-outline', textoAceptar: 'Quitar' });
+    const ok = await confirmar({
+      titulo: '¿Quitar la confirmación?',
+      mensaje: 'El fiado vuelve a quedar pendiente de confirmar.',
+      icono: 'arrow-undo-outline',
+      textoAceptar: 'Quitar',
+    });
     if (!ok) return;
     await quitarConfirmacion(db, mov.id);
     await cargar();
@@ -149,7 +162,11 @@ export default function DetalleMovimiento() {
       );
       await compartirPdf(html, `Comprobante de ${cliente!.nombre}`);
     } catch (e) {
-      void avisar({ titulo: 'No se pudo generar el comprobante', mensaje: e instanceof Error ? e.message : undefined, tipo: 'error' });
+      void avisar({
+        titulo: 'No se pudo generar el comprobante',
+        mensaje: e instanceof Error ? e.message : undefined,
+        tipo: 'error',
+      });
     } finally {
       setTrabajando(null);
     }
@@ -174,7 +191,11 @@ export default function DetalleMovimiento() {
       await cargar();
       void avisar({ titulo: 'Movimiento anulado', tipo: 'exito' });
     } catch (e) {
-      void avisar({ titulo: 'No se pudo anular', mensaje: e instanceof Error ? e.message : undefined, tipo: 'error' });
+      void avisar({
+        titulo: 'No se pudo anular',
+        mensaje: e instanceof Error ? e.message : undefined,
+        tipo: 'error',
+      });
     }
   }
 
@@ -185,7 +206,14 @@ export default function DetalleMovimiento() {
       <Aparece>
         <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
           <View style={estilos.cabeza}>
-            <View style={[estilos.icono, { backgroundColor: estado === 'anulado' ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7' }]}>
+            <View
+              style={[
+                estilos.icono,
+                {
+                  backgroundColor: estado === 'anulado' ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7',
+                },
+              ]}
+            >
               <Ionicons name={fiado ? 'cart' : 'cash'} size={26} color={estado === 'anulado' ? neutros.gris : fiado ? colores.deuda : colores.exito} />
             </View>
             <View style={{ flex: 1 }}>
@@ -210,7 +238,7 @@ export default function DetalleMovimiento() {
       {items.length ? (
         <Aparece indice={1}>
           <Hoja relleno={espacios.l}>
-            <TituloSeccion titulo="Lo que llevó" subtitulo={`${items.length} productos`} />
+            <TituloSeccion titulo="Lo que llevó" subtitulo={`${items.length} ${items.length === 1 ? 'producto' : 'productos'}`} />
             {items.map((i, n) => (
               <View key={i.id}>
                 {n > 0 ? <Separador /> : null}
@@ -310,17 +338,65 @@ export default function DetalleMovimiento() {
 
 const estilos = StyleSheet.create({
   cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  icono: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  icono: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   gris: { fontSize: 13.5, color: neutros.gris },
-  cliente: { fontSize: 18, fontFamily: fuentes.extra, color: colores.secundario },
-  grande: { fontSize: 40, fontFamily: fuentes.extra, color: neutros.tinta, letterSpacing: -1 },
+  cliente: {
+    fontSize: 18,
+    fontFamily: fuentes.extra,
+    color: colores.secundario,
+  },
+  grande: {
+    fontSize: 40,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+    letterSpacing: -1,
+  },
   tachado: { textDecorationLine: 'line-through', color: neutros.gris },
   insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   nota: { fontSize: 13, color: neutros.gris, lineHeight: 18 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s },
-  cantidad: { minWidth: 34, height: 34, borderRadius: 10, backgroundColor: colores.suave, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  cantidadTexto: { fontSize: 13.5, fontFamily: fuentes.extra, color: colores.secundario },
-  itemNombre: { flex: 1, fontSize: 14.5, fontFamily: fuentes.negrita, color: neutros.tinta },
-  itemMonto: { fontSize: 14.5, fontFamily: fuentes.extra, color: neutros.tinta },
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, backgroundColor: neutros.blanco, borderRadius: radios.boton, padding: espacios.m },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+    paddingVertical: espacios.s,
+  },
+  cantidad: {
+    minWidth: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: colores.suave,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  cantidadTexto: {
+    fontSize: 13.5,
+    fontFamily: fuentes.extra,
+    color: colores.secundario,
+  },
+  itemNombre: {
+    flex: 1,
+    fontSize: 14.5,
+    fontFamily: fuentes.negrita,
+    color: neutros.tinta,
+  },
+  itemMonto: {
+    fontSize: 14.5,
+    fontFamily: fuentes.extra,
+    color: neutros.tinta,
+  },
+  aviso: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacios.m,
+    backgroundColor: neutros.blanco,
+    borderRadius: radios.boton,
+    padding: espacios.m,
+  },
 });
