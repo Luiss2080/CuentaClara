@@ -21,29 +21,23 @@ export function Toast({ toast, onCerrar }: Props) {
   const { bottom } = useSafeAreaInsets();
   const reducir = useReducirMovimiento();
   const [entrada] = useState(() => new Animated.Value(0));
-  const [visible, setVisible] = useState<Props['toast']>(null);
 
   useEffect(() => {
     if (!toast) return;
-    setVisible(toast);
     const nativo = Platform.OS !== 'web';
     entrada.setValue(reducir ? 1 : 0);
     if (!reducir) Animated.spring(entrada, { toValue: 1, useNativeDriver: nativo, damping: 16, stiffness: 200 }).start();
     const espera = setTimeout(
       () => {
-        const fin = () => {
-          setVisible(null);
-          onCerrar();
-        };
-        if (reducir) fin();
-        else Animated.timing(entrada, { toValue: 0, duration: 220, useNativeDriver: nativo }).start(fin);
+        if (reducir) onCerrar();
+        else Animated.timing(entrada, { toValue: 0, duration: 220, useNativeDriver: nativo }).start(() => onCerrar());
       },
       toast.accion ? 5000 : 3000,
     );
     return () => clearTimeout(espera);
   }, [toast, reducir, entrada, onCerrar]);
 
-  if (!visible) return null;
+  if (!toast) return null;
   return (
     <View className="absolute inset-x-0 items-center px-l" style={{ bottom: bottom + 104 }} pointerEvents="box-none">
       <Animated.View
@@ -52,20 +46,19 @@ export function Toast({ toast, onCerrar }: Props) {
         className="w-full max-w-hoja flex-row items-center gap-m rounded-boton bg-marca-oscuro px-l py-m shadow-barra"
         style={{ opacity: entrada, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}
       >
-        <Ionicons name={visible.icono ?? 'checkmark-circle'} size={22} color={colores.claro} />
-        <Text className="flex-1 font-negrita text-[14.5px] text-white">{visible.texto}</Text>
-        {visible.accion ? (
+        <Ionicons name={toast.icono ?? 'checkmark-circle'} size={22} color={colores.claro} />
+        <Text className="flex-1 font-negrita text-[14.5px] text-white">{toast.texto}</Text>
+        {toast.accion ? (
           <Pressable
             accessibilityRole="button"
             onPress={() => {
-              visible.accion?.onPress();
-              setVisible(null);
+              toast.accion?.onPress();
               onCerrar();
             }}
             hitSlop={8}
             className="rounded-pildora bg-white/10 px-m py-[6px]"
           >
-            <Text className="font-extra text-[14px] text-marca-claro">{visible.accion.texto}</Text>
+            <Text className="font-extra text-[14px] text-marca-claro">{toast.accion.texto}</Text>
           </Pressable>
         ) : null}
       </Animated.View>
