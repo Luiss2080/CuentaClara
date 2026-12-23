@@ -19,7 +19,15 @@ export function Hoja({ children, style, relleno = espacios.l, curva }: Props) {
   return (
     <View
       style={[estilos.hoja, { padding: relleno }, style]}
-      onLayout={curva ? (e) => setMedida({ ancho: Math.round(e.nativeEvent.layout.width), alto: Math.round(e.nativeEvent.layout.height) }) : undefined}
+      onLayout={
+        curva
+          ? (e) =>
+              setMedida({
+                ancho: Math.round(e.nativeEvent.layout.width),
+                alto: Math.round(e.nativeEvent.layout.height),
+              })
+          : undefined
+      }
     >
       {curva && medida.ancho > 0 ? (
         <View style={[StyleSheet.absoluteFill, estilos.recorte]} pointerEvents="none">
@@ -27,7 +35,14 @@ export function Hoja({ children, style, relleno = espacios.l, curva }: Props) {
             source={imagenes.curva}
             resizeMode="stretch"
             accessibilityIgnoresInvertColors
-            style={{ position: 'absolute', right: 0, bottom: 0, width: medida.ancho, height: Math.round(Math.min(medida.alto * 0.5, medida.ancho * 0.4)) }}
+            style={{
+              position: 'absolute',
+              right: 0,
+              bottom: 0,
+              width: medida.ancho,
+              height: Math.round(Math.min(medida.alto * 0.4, 84)),
+              opacity: 0.55,
+            }}
           />
         </View>
       ) : null}
@@ -37,6 +52,10 @@ export function Hoja({ children, style, relleno = espacios.l, curva }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  hoja: { backgroundColor: neutros.blanco, borderRadius: radios.tarjeta, ...sombra },
+  hoja: {
+    backgroundColor: neutros.blanco,
+    borderRadius: radios.tarjeta,
+    ...sombra,
+  },
   recorte: { borderRadius: radios.tarjeta, overflow: 'hidden' },
 });
