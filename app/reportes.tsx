@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, Avatar, Aviso, BotonDegradado, Cargando, Chips, EncabezadoApp, FilaDato, Hoja, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
@@ -13,7 +13,7 @@ import { inicioMes, nombreMes, sumarDias } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 const COLOR: Record<Tramo, string> = { reciente: colores.primario, medio: colores.deuda, viejo: colores.peligro };
 
@@ -80,33 +80,35 @@ export default function Reportes() {
       ) : (
         <>
           <Aparece>
-            <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-              <View style={estilos.cabeza}>
-                <View style={{ flex: 1 }}>
-                  <Text style={estilos.gris}>Te deben en total</Text>
-                  <Text style={estilos.grande} adjustsFontSizeToFit numberOfLines={1}>
+            <Hoja relleno={espacios.xl} curva className="gap-m">
+              <View className="flex-row items-center gap-m">
+                <View className="flex-1">
+                  <Text className="text-[13.5px] text-gris">Te deben en total</Text>
+                  <Text className="text-[36px] font-extra text-tinta tracking-[-1px]" adjustsFontSizeToFit numberOfLines={1}>
                     {formatearMonto(datos.tramos.total)}
                   </Text>
-                  <Text style={estilos.gris}>{datos.clientes.length} clientes con deuda</Text>
+                  <Text className="text-[13.5px] text-gris">{datos.clientes.length} clientes con deuda</Text>
                 </View>
-                <Image source={imagenes.ilustraciones.reporte} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
+                <Image source={imagenes.ilustraciones.reporte} style={{ width: 120, height: 80 }} resizeMode="contain" accessibilityIgnoresInvertColors />
               </View>
-              <View style={estilos.apilada} accessible accessibilityLabel="Distribución de la deuda por antigüedad">
+              <View className="flex-row h-[16px] rounded-[8px] overflow-hidden bg-fondo" accessible accessibilityLabel="Distribución de la deuda por antigüedad">
                 {TRAMOS.map((t) => (datos.tramos[t.clave] > 0 ? <View key={t.clave} style={{ flex: datos.tramos[t.clave], backgroundColor: COLOR[t.clave] }} /> : null))}
               </View>
               {TRAMOS.map((t) => (
-                <View key={t.clave} style={estilos.tramo}>
-                  <View style={[estilos.punto, { backgroundColor: COLOR[t.clave] }]} />
-                  <Text style={estilos.tramoTexto}>{t.texto}</Text>
-                  <Text style={estilos.tramoPorcentaje}>{datos.tramos.total ? Math.round((datos.tramos[t.clave] / datos.tramos.total) * 100) : 0} %</Text>
-                  <Text style={[estilos.tramoValor, { color: COLOR[t.clave] }]}>{formatearMonto(datos.tramos[t.clave])}</Text>
+                <View key={t.clave} className="flex-row items-center gap-s py-[2px]">
+                  <View className="w-[12px] h-[12px] rounded-[6px]" style={{ backgroundColor: COLOR[t.clave] }} />
+                  <Text className="flex-1 text-[14.5px] font-negrita text-tinta">{t.texto}</Text>
+                  <Text className="text-[13px] text-gris min-w-[44px] text-right">{datos.tramos.total ? Math.round((datos.tramos[t.clave] / datos.tramos.total) * 100) : 0} %</Text>
+                  <Text className="text-[15px] font-extra min-w-[104px] text-right" style={{ color: COLOR[t.clave] }}>
+                    {formatearMonto(datos.tramos[t.clave])}
+                  </Text>
                 </View>
               ))}
-              <Text style={estilos.nota}>{MENSAJES.masAntiguo} Por eso la antigüedad se calcula sobre lo que sigue sin pagar.</Text>
+              <Text className="text-[12.5px] text-gris leading-[18px]">{MENSAJES.masAntiguo} Por eso la antigüedad se calcula sobre lo que sigue sin pagar.</Text>
             </Hoja>
           </Aparece>
 
-          <Aparece indice={1} style={{ gap: espacios.m }}>
+          <Aparece indice={1} className="gap-m">
             <TituloSeccion titulo="Clientes por tramo" subtitulo="Primero la deuda más vieja" />
             <Chips
               opciones={[
@@ -126,7 +128,7 @@ export default function Reportes() {
                     inicio={<Avatar nombre={c.nombre} />}
                     texto={c.nombre}
                     detalle={tramo === 'todos' ? `Deuda más vieja: ${c.antig.dias} días` : `En este tramo: ${formatearMonto(c.antig[tramo])}`}
-                    derecha={<Text style={estilos.saldo}>{formatearMonto(c.saldo)}</Text>}
+                    derecha={<Text className="text-[15px] font-extra text-deuda">{formatearMonto(c.saldo)}</Text>}
                     onPress={() => router.push(`/cliente/${c.id}`)}
                   />
                 </View>
@@ -144,7 +146,7 @@ export default function Reportes() {
             </Hoja>
           </Aparece>
 
-          <Aparece indice={3} style={{ gap: espacios.m }}>
+          <Aparece indice={3} className="gap-m">
             <BotonDegradado texto="Compartir reporte en PDF" icono="document-text-outline" onPress={() => void exportar('pdf')} cargando={exportando === 'pdf'} />
             <BotonDegradado texto="Exportar planilla (CSV)" icono="grid-outline" variante="contorno" onPress={() => void exportar('csv')} cargando={exportando === 'csv'} />
           </Aparece>
@@ -153,18 +155,3 @@ export default function Reportes() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  gris: { fontSize: 13.5, color: neutros.gris },
-  grande: { fontSize: 36, fontFamily: fuentes.extra, color: neutros.tinta, letterSpacing: -1 },
-  imagen: { width: 120, height: 80 },
-  apilada: { flexDirection: 'row', height: 16, borderRadius: 8, overflow: 'hidden', backgroundColor: neutros.fondoClaro },
-  tramo: { flexDirection: 'row', alignItems: 'center', gap: espacios.s, paddingVertical: 2 },
-  punto: { width: 12, height: 12, borderRadius: 6 },
-  tramoTexto: { flex: 1, fontSize: 14.5, fontFamily: fuentes.negrita, color: neutros.tinta },
-  tramoPorcentaje: { fontSize: 13, color: neutros.gris, minWidth: 44, textAlign: 'right' },
-  tramoValor: { fontSize: 15, fontFamily: fuentes.extra, minWidth: 104, textAlign: 'right' },
-  nota: { fontSize: 12.5, color: neutros.gris, lineHeight: 18 },
-  saldo: { fontSize: 15, fontFamily: fuentes.extra, color: colores.deuda },
-});
