@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
 import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, TituloSeccion } from '../src/components/ui';
-import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 /** Registro de un dueño nuevo: crea su tienda con la libreta vacía y entra. */
 export default function Registro() {
@@ -29,11 +28,11 @@ export default function Registro() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla encabezado={<EncabezadoApp titulo="Crear tienda" subtitulo="Tu libreta de fiados, en el teléfono" onAtras={() => router.back()} />}>
         <Aparece>
-          <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
-            <Image source={imagenes.ilustraciones.bienvenida} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Hoja relleno={espacios.xl} className="gap-l">
+            <Image source={imagenes.ilustraciones.bienvenida} style={{ width: '100%', height: 150 }} resizeMode="contain" accessibilityIgnoresInvertColors />
             <TituloSeccion titulo="Tus datos" subtitulo="Después puedes crear cuentas para tus ayudantes" />
             <Campo etiqueta="Tu nombre" icono="person" placeholder="Ej.: Rosa Mamani" value={nombre} onChangeText={setNombre} error={errores.nombre} autoCapitalize="words" />
             <Campo
@@ -67,10 +66,10 @@ export default function Registro() {
               error={errores.repetir}
               onSubmitEditing={enviar}
             />
-            {errores.general ? <Text style={estilos.error}>{errores.general}</Text> : null}
+            {errores.general ? <Text className="text-peligro font-negrita">{errores.general}</Text> : null}
             <BotonDegradado texto="Crear tienda y entrar" icono="storefront-outline" onPress={enviar} cargando={enviando} />
-            <View style={estilos.nota}>
-              <Text style={estilos.notaTexto}>La cuenta y la libreta quedan solo en este teléfono. Haz respaldos desde Cuenta.</Text>
+            <View className="items-center">
+              <Text className="text-gris text-[12.5px] text-center">La cuenta y la libreta quedan solo en este teléfono. Haz respaldos desde Cuenta.</Text>
             </View>
           </Hoja>
         </Aparece>
@@ -78,10 +77,3 @@ export default function Registro() {
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  imagen: { width: '100%', height: 150 },
-  error: { color: colores.peligro, fontFamily: fuentes.negrita },
-  nota: { alignItems: 'center' },
-  notaTexto: { color: neutros.gris, fontSize: 12.5, textAlign: 'center' },
-});
