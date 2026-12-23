@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 type Props = {
   colores: readonly [string, string, ...string[]];
@@ -17,8 +17,10 @@ export function FondoDegradado({ colores, radio = 0, direccion = 'diagonal' }: P
   const fin = direccion === 'horizontal' ? { x: 1, y: 0.5 } : direccion === 'vertical' ? { x: 0.5, y: 1 } : { x: 1, y: 1 };
   const inicio = direccion === 'horizontal' ? { x: 0, y: 0.5 } : direccion === 'vertical' ? { x: 0.5, y: 0 } : { x: 0, y: 0 };
   return (
-    <View style={[StyleSheet.absoluteFill, { borderRadius: radio, overflow: 'hidden' }]} pointerEvents="none">
-      <LinearGradient colors={colores} start={inicio} end={fin} style={StyleSheet.absoluteFill} />
+    // El radio lo pasa cada componente (botón, ícono, barra).
+    <View className="absolute inset-0 overflow-hidden" style={{ borderRadius: radio }} pointerEvents="none">
+      {/* LinearGradient es de terceros: va con style. */}
+      <LinearGradient colors={colores} start={inicio} end={fin} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
     </View>
   );
 }
