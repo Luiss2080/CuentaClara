@@ -1,0 +1,191 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useMemo, useState } from 'react';
+import { RefreshControl, View } from 'react-native';
+
+import { Text } from '../src/components/Texto';
+import { useAvisos, type AvisoConEstado } from '../src/components/useAvisos';
+import { useRecordar } from '../src/components/useRecordar';
+import { Aparece, Aviso, BotonRedondo, Cargando, Chips, EncabezadoApp, FilaDeslizable, Hoja, Pantalla, Pulsa, Separador, useDialogos } from '../src/components/ui';
+import { marcarAvisoNoLeido, marcarAvisosLeidos, resumenCliente } from '../src/db/consultas';
+import type { TipoAviso } from '../src/lib/avisos';
+import { colores } from '../src/theme';
+import { imagenes } from '../src/ui/imagenes';
+import { espacios } from '../src/ui/tokens';
+
+type Filtro = 'todos' | 'sin_leer' | TipoAviso;
+
+const ICONO: Record<TipoAviso, { icono: keyof typeof Ionicons.glyphMap; color: string; fondo: string }> = {
+  deuda_vieja: { icono: 'alarm', color: colores.deuda, fondo: 'bg-orange-100' },
+  limite: { icono: 'speedometer', color: colores.peligro, fondo: 'bg-red-100' },
+  sin_confirmar: { icono: 'create', color: colores.secundario, fondo: 'bg-marca-suave' },
+};
+
+/** Avisos (notificaciones de la libreta): deudas viejas, límites y fiados sin confirmar. */
+export default function Avisos() {
+  const db = useSQLiteContext();
+  const { avisos, cargar, sinLeer } = useAvisos();
+  const { opciones, toast } = useDialogos();
+  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [refrescando, setRefrescando] = useState(false);
+  const recordar = useRecordar(() => void cargar());
+
+  useFocusEffect(
+    useCallback(() => {
+      void cargar();
+    }, [cargar]),
+  );
+
+  const visibles = useMemo(() => (avisos ?? []).filter((a) => (filtro === 'todos' ? true : filtro === 'sin_leer' ? !a.leido : a.tipo === filtro)), [avisos, filtro]);
+  const cuenta = (t: TipoAviso) => (avisos ?? []).filter((a) => a.tipo === t).length;
+
+  async function marcar(a: AvisoConEstado, leido: boolean) {
+    if (leido) await marcarAvisosLeidos(db, [a.clave]);
+    else await marcarAvisoNoLeido(db, a.clave);
+    await cargar();
+  }
+
+  async function marcarTodas() {
+    const claves = (avisos ?? []).filter((a) => !a.leido).map((a) => a.clave);
+    if (!claves.length) return;
+    await marcarAvisosLeidos(db, claves);
+    await cargar();
+    toast({
+      texto: claves.length === 1 ? '1 aviso marcado como leído' : `${claves.length} avisos marcados como leídos`,
+      icono: 'checkmark-done',
+      accion: {
+        texto: 'Deshacer',
+        onPress: () => {
+          void Promise.all(claves.map((c) => marcarAvisoNoLeido(db, c))).then(() => cargar());
+        },
+      },
+    });
+  }
+
+  async function abrir(a: AvisoConEstado) {
+    if (!a.leido) await marcarAvisosLeidos(db, [a.clave]);
+    router.push(`/cliente/${a.clienteId}`);
+  }
+
+  async function recordarCliente(a: AvisoConEstado) {
+    const c = await resumenCliente(db, a.clienteId);
+    if (c) recordar(c);
+    if (!a.leido) await marcar(a, true);
+  }
+
+  function menu(a: AvisoConEstado) {
+    opciones(a.cliente, [
+      { icono: 'person', texto: 'Ver ficha del cliente', onPress: () => void abrir(a) },
+      { icono: 'logo-whatsapp', texto: 'Recordar por WhatsApp', onPress: () => void recordarCliente(a) },
+      a.leido ? { icono: 'mail-unread', texto: 'Marcar como no leído', onPress: () => void marcar(a, false) } : { icono: 'checkmark-done', texto: 'Marcar como leído', onPress: () => void marcar(a, true) },
+    ]);
+  }
+
+  const encabezado = (
+    <EncabezadoApp
+      titulo="Avisos"
+      subtitulo={avisos ? (sinLeer ? `${sinLeer} sin leer de ${avisos.length}` : 'Todo leído') : 'Lo que necesita tu atención'}
+      onAtras={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      acciones={
+        <>
+          <BotonRedondo icono="checkmark-done" etiqueta="Marcar todas como leídas" onPress={() => void marcarTodas()} />
+          <BotonRedondo icono="options-outline" etiqueta="Preferencias de avisos" onPress={() => router.push('/preferencias')} />
+        </>
+      }
+    />
+  );
+
+  return (
+    <Pantalla
+      encabezado={encabezado}
+      refreshControl={
+        <RefreshControl
+          refreshing={refrescando}
+          onRefresh={async () => {
+            setRefrescando(true);
+            await cargar();
+            setRefrescando(false);
+          }}
+          tintColor={colores.secundario}
+        />
+      }
+    >
+      <Aparece>
+        <Chips<Filtro>
+          etiqueta="Filtrar avisos"
+          deslizable
+          valor={filtro}
+          onCambiar={setFiltro}
+          opciones={[
+            { valor: 'todos', texto: 'Todos', contador: avisos?.length },
+            { valor: 'sin_leer', texto: 'Sin leer', icono: 'mail-unread-outline', contador: sinLeer },
+            { valor: 'deuda_vieja', texto: 'Deudas viejas', icono: 'alarm-outline', contador: cuenta('deuda_vieja') },
+            { valor: 'limite', texto: 'Límite', icono: 'speedometer-outline', contador: cuenta('limite') },
+            { valor: 'sin_confirmar', texto: 'Sin confirmar', icono: 'create-outline', contador: cuenta('sin_confirmar') },
+          ]}
+        />
+      </Aparece>
+
+      {!avisos ? (
+        <Cargando filas={5} />
+      ) : visibles.length === 0 ? (
+        <Aparece indice={1}>
+          <Aviso
+            titulo={filtro === 'sin_leer' ? 'Leíste todos los avisos' : 'Sin avisos por ahora'}
+            mensaje="Aquí aparecen las deudas viejas, los clientes cerca de su límite y los fiados sin confirmar."
+            imagen={imagenes.vacios.avisos}
+            accion="Preferencias de avisos"
+            iconoAccion="options"
+            onAccion={() => router.push('/preferencias')}
+          />
+        </Aparece>
+      ) : (
+        <Aparece indice={1}>
+          <Hoja relleno={0} className="overflow-hidden">
+            {visibles.map((a, i) => (
+              <View key={a.clave}>
+                {i > 0 ? <Separador /> : null}
+                <Aparece indice={i}>
+                  <FilaDeslizable
+                    acciones={[
+                      { texto: a.leido ? 'No leído' : 'Leído', icono: a.leido ? 'mail-unread' : 'checkmark-done', color: colores.secundario, onPress: () => void marcar(a, !a.leido) },
+                      { texto: 'Recordar', icono: 'logo-whatsapp', color: colores.exito, onPress: () => void recordarCliente(a) },
+                    ]}
+                  >
+                    <FilaAviso aviso={a} onPress={() => void abrir(a)} onMenu={() => menu(a)} />
+                  </FilaDeslizable>
+                </Aparece>
+              </View>
+            ))}
+          </Hoja>
+          <Text className="mt-s text-center text-[12.5px] text-gris">Desliza un aviso a la izquierda o mantenlo presionado para ver más opciones.</Text>
+        </Aparece>
+      )}
+      <View style={{ height: espacios.s }} />
+    </Pantalla>
+  );
+}
+
+function FilaAviso({ aviso, onPress, onMenu }: { aviso: AvisoConEstado; onPress: () => void; onMenu: () => void }) {
+  const i = ICONO[aviso.tipo];
+  return (
+    <Pulsa onPress={onPress} onLongPress={onMenu} accessibilityLabel={`${aviso.leido ? '' : 'Sin leer. '}${aviso.titulo}. ${aviso.detalle}`} className="flex-row items-center gap-m px-l py-m">
+      <View className={`h-11 w-11 items-center justify-center rounded-icono ${i.fondo}`}>
+        <Ionicons name={i.icono} size={22} color={i.color} />
+      </View>
+      <View className="flex-1">
+        <Text className={`text-[15px] text-tinta ${aviso.leido ? 'font-media' : 'font-extra'}`} numberOfLines={2}>
+          {aviso.titulo}
+        </Text>
+        <Text className="mt-px text-[13px] text-gris" numberOfLines={2}>
+          {aviso.detalle}
+        </Text>
+      </View>
+      {aviso.leido ? null : <View className="h-[10px] w-[10px] rounded-pildora bg-marca" accessibilityElementsHidden />}
+      <Pulsa onPress={onMenu} accessibilityLabel={`Opciones de ${aviso.cliente}`} hitSlop={8} className="h-9 w-9 items-center justify-center rounded-pildora">
+        <Ionicons name="ellipsis-vertical" size={18} color={colores.textoSuave} />
+      </Pulsa>
+    </Pulsa>
+  );
+}
