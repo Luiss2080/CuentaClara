@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { antiguedad, aplicarAbonos, motivoNoAnular, nivelLimite, saldo, totalItems, usoLimite, validarAbono, type Antiguedad, type ItemFiado, type Movimiento } from '../lib/cuenta';
 import { CATALOGO_SUGERIDO } from '../lib/demo';
-import { diasEntre, sumarDias } from '../lib/fechas';
+import { diasEntre, sumarDias, sumarMeses } from '../lib/fechas';
 import { horaActual, hoyISO, redondear } from '../lib/format';
 import { generarCodigo, PLANTILLAS_INICIALES, type ClavePlantilla } from '../lib/recordatorio';
 import { leerAjuste } from './ajustes';
@@ -20,6 +20,8 @@ export type Cliente = {
   nota: string | null;
   creado_en: string | null;
   recordado_en: string | null;
+  /** 1 si está marcado como favorito (acceso rápido en el inicio). */
+  favorito: number;
 };
 
 export type ClienteResumen = Cliente & {
@@ -32,7 +34,7 @@ export type ClienteResumen = Cliente & {
   ultimo: string | null;
 };
 
-const COLUMNAS_CLIENTE = 'id, nombre, telefono, limite, activo, direccion, nota, creado_en, recordado_en';
+const COLUMNAS_CLIENTE = 'id, nombre, telefono, limite, activo, direccion, nota, creado_en, recordado_en, favorito';
 
 async function movimientosPorCliente(db: SQLiteDatabase, clienteId?: number): Promise<Map<number, Movimiento[]>> {
   const filas = await db.getAllAsync<Movimiento & { cliente_id: number }>(
@@ -111,6 +113,10 @@ export async function borrarCliente(db: SQLiteDatabase, id: number): Promise<voi
   });
 }
 
+export async function cambiarFavorito(db: SQLiteDatabase, id: number, favorito: boolean): Promise<void> {
+  await db.runAsync('UPDATE clientes SET favorito = ? WHERE id = ?', favorito ? 1 : 0, id);
+}
+
 export async function marcarRecordado(db: SQLiteDatabase, id: number, hoy: string = hoyISO()): Promise<void> {
   await db.runAsync('UPDATE clientes SET recordado_en = ? WHERE id = ?', hoy, id);
 }
@@ -147,6 +153,45 @@ export type MovimientoConCliente = MovimientoFila & { cliente: string };
 
 export function ultimosMovimientos(db: SQLiteDatabase, limite = 5): Promise<MovimientoConCliente[]> {
   return db.getAllAsync<MovimientoConCliente>(`SELECT ${COLUMNAS_MOV}, c.nombre AS cliente FROM movimientos m JOIN clientes c ON c.id = m.cliente_id ORDER BY m.fecha DESC, m.id DESC LIMIT ?`, limite);
+}
+
+export type FiltroHistorial = {
+  tipo?: 'fiado' | 'abono' | 'anulado' | 'sin_confirmar' | null;
+  desde?: string | null;
+  hasta?: string | null;
+  /** Busca en el nombre del cliente, la nota y los productos. */
+  texto?: string;
+  limite?: number;
+};
+
+/** Historial de toda la tienda con filtros (tipo, rango de fechas y texto), del más nuevo al más viejo. */
+export function buscarMovimientos(db: SQLiteDatabase, f: FiltroHistorial = {}): Promise<MovimientoConCliente[]> {
+  const donde: string[] = [];
+  const params: (string | number)[] = [];
+  if (f.tipo === 'fiado' || f.tipo === 'abono') {
+    donde.push('m.tipo = ? AND m.anulado = 0');
+    params.push(f.tipo);
+  } else if (f.tipo === 'anulado') donde.push('m.anulado = 1');
+  else if (f.tipo === 'sin_confirmar') donde.push("m.tipo = 'fiado' AND m.anulado = 0 AND m.confirmado_en IS NULL");
+  if (f.desde) {
+    donde.push('m.fecha >= ?');
+    params.push(f.desde);
+  }
+  if (f.hasta) {
+    donde.push('m.fecha <= ?');
+    params.push(f.hasta);
+  }
+  const texto = f.texto?.trim();
+  if (texto) {
+    donde.push("(c.nombre LIKE ? OR COALESCE(m.nota, '') LIKE ? OR EXISTS (SELECT 1 FROM movimiento_items i WHERE i.movimiento_id = m.id AND i.descripcion LIKE ?))");
+    const patron = `%${texto}%`;
+    params.push(patron, patron, patron);
+  }
+  params.push(f.limite ?? 300);
+  return db.getAllAsync<MovimientoConCliente>(
+    `SELECT ${COLUMNAS_MOV}, c.nombre AS cliente FROM movimientos m JOIN clientes c ON c.id = m.cliente_id ${donde.length ? 'WHERE ' + donde.join(' AND ') : ''} ORDER BY m.fecha DESC, m.id DESC LIMIT ?`,
+    ...params,
+  );
 }
 
 export type ItemGuardado = ItemFiado & { id: number; producto_id: number | null };
@@ -273,6 +318,24 @@ export async function serieDias(db: SQLiteDatabase, hoy: string, dias = 7): Prom
   });
 }
 
+export type Mes = { mes: string; fiado: number; cobrado: number };
+
+/** Fiado y cobrado por mes, de `meses` meses hasta el actual inclusive. */
+export async function serieMeses(db: SQLiteDatabase, hoy: string, meses = 6): Promise<Mes[]> {
+  const desde = sumarMeses(hoy, -(meses - 1));
+  const filas = await db.getAllAsync<Mes>(
+    `SELECT substr(fecha, 1, 7) || '-01' AS mes, COALESCE(SUM(CASE WHEN tipo = 'fiado' THEN monto END), 0) AS fiado, COALESCE(SUM(CASE WHEN tipo = 'abono' THEN monto END), 0) AS cobrado
+     FROM movimientos WHERE anulado = 0 AND fecha >= ? AND fecha <= ? GROUP BY substr(fecha, 1, 7)`,
+    desde,
+    hoy,
+  );
+  return Array.from({ length: meses }, (_, i) => {
+    const mes = sumarMeses(desde, i);
+    const f = filas.find((x) => x.mes === mes);
+    return { mes, fiado: redondear(f?.fiado ?? 0), cobrado: redondear(f?.cobrado ?? 0) };
+  });
+}
+
 /** Clientes con deuda ordenados para cobrar: primero la deuda más vieja. */
 export function ordenarParaCobrar(clientes: ClienteResumen[]): ClienteResumen[] {
   return clientes.filter((c) => c.activo && c.saldo > 0).sort((a, b) => b.antig.dias - a.antig.dias || b.saldo - a.saldo);
@@ -366,4 +429,43 @@ export async function textoPlantilla(db: SQLiteDatabase, clave: ClavePlantilla):
 export async function guardarPlantilla(db: SQLiteDatabase, clave: ClavePlantilla, texto: string): Promise<void> {
   const base = PLANTILLAS_INICIALES.find((p) => p.clave === clave)!;
   await db.runAsync('INSERT INTO plantillas (clave, nombre, texto) VALUES (?, ?, ?) ON CONFLICT(clave) DO UPDATE SET texto = excluded.texto', clave, base.nombre, texto.trim());
+}
+
+// ───────────────────────── Avisos ─────────────────────────
+
+export async function avisosLeidos(db: SQLiteDatabase): Promise<Set<string>> {
+  return new Set((await db.getAllAsync<{ clave: string }>('SELECT clave FROM avisos_leidos')).map((f) => f.clave));
+}
+
+export async function marcarAvisosLeidos(db: SQLiteDatabase, claves: string[], ahora = new Date().toISOString()): Promise<void> {
+  if (!claves.length) return;
+  await db.withTransactionAsync(async () => {
+    for (const c of claves) await db.runAsync('INSERT OR IGNORE INTO avisos_leidos (clave, leido_en) VALUES (?, ?)', c, ahora);
+  });
+}
+
+export async function marcarAvisoNoLeido(db: SQLiteDatabase, clave: string): Promise<void> {
+  await db.runAsync('DELETE FROM avisos_leidos WHERE clave = ?', clave);
+}
+
+// ───────────────────────── Reclamos y sugerencias ─────────────────────────
+
+export type EstadoReclamo = 'abierto' | 'en_revision' | 'resuelto';
+export type Reclamo = { id: number; tema: string; detalle: string; estado: EstadoReclamo; creado_en: string; actualizado_en: string; nota: string | null };
+
+export function listarReclamos(db: SQLiteDatabase): Promise<Reclamo[]> {
+  return db.getAllAsync<Reclamo>("SELECT id, tema, detalle, estado, creado_en, actualizado_en, nota FROM reclamos ORDER BY CASE estado WHEN 'resuelto' THEN 1 ELSE 0 END, creado_en DESC, id DESC");
+}
+
+export async function crearReclamo(db: SQLiteDatabase, r: { tema: string; detalle: string }, ahora = new Date().toISOString()): Promise<number> {
+  const x = await db.runAsync("INSERT INTO reclamos (tema, detalle, estado, creado_en, actualizado_en) VALUES (?, ?, 'abierto', ?, ?)", r.tema.trim(), r.detalle.trim(), ahora, ahora);
+  return x.lastInsertRowId;
+}
+
+export async function cambiarEstadoReclamo(db: SQLiteDatabase, id: number, estado: EstadoReclamo, nota?: string | null, ahora = new Date().toISOString()): Promise<void> {
+  await db.runAsync('UPDATE reclamos SET estado = ?, nota = COALESCE(?, nota), actualizado_en = ? WHERE id = ?', estado, nota?.trim() || null, ahora, id);
+}
+
+export async function borrarReclamo(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync('DELETE FROM reclamos WHERE id = ?', id);
 }

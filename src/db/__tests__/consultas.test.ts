@@ -1,5 +1,16 @@
+import { generarAvisos } from '../../lib/avisos';
 import {
   anularMovimiento,
+  avisosLeidos,
+  borrarReclamo,
+  buscarMovimientos,
+  cambiarEstadoReclamo,
+  cambiarFavorito,
+  crearReclamo,
+  listarReclamos,
+  marcarAvisoNoLeido,
+  marcarAvisosLeidos,
+  serieMeses,
   borrarCliente,
   confirmarMovimiento,
   crearAbono,
@@ -107,5 +118,69 @@ describe('respaldo (F4-T2)', () => {
     expect(() => leerRespaldo('{"formato":"otro","tablas":{}}')).toThrow(MENSAJE_ARCHIVO_INVALIDO);
     expect(() => leerRespaldo('{"formato":"cuentaclara-respaldo","version":1,"tablas":{"clientes":"x"}}')).toThrow(MENSAJE_ARCHIVO_INVALIDO);
     expect(() => leerRespaldo('{"formato":"cuentaclara-respaldo","version":9,"tablas":{}}')).toThrow(/versión más nueva/);
+  });
+});
+
+describe('funciones nuevas: favoritos, historial con filtros, meses, avisos y reclamos', () => {
+  it('marca y desmarca favoritos', async () => {
+    const db = baseEnMemoria();
+    const id = await guardarCliente(db, { nombre: 'Ana', telefono: null, limite: null, direccion: null, nota: null });
+    await cambiarFavorito(db, id, true);
+    expect((await resumenCliente(db, id, HOY))?.favorito).toBe(1);
+    await cambiarFavorito(db, id, false);
+    expect((await resumenCliente(db, id, HOY))?.favorito).toBe(0);
+  });
+
+  it('filtra el historial por tipo, texto y fechas', async () => {
+    const db = baseEnMemoria();
+    await sembrarDemo(db, HOY);
+    const todos = await buscarMovimientos(db);
+    const abonos = await buscarMovimientos(db, { tipo: 'abono' });
+    expect(abonos.length).toBeGreaterThan(0);
+    expect(abonos.every((m) => m.tipo === 'abono' && !m.anulado)).toBe(true);
+    const nombre = todos[0].cliente;
+    expect((await buscarMovimientos(db, { texto: nombre.slice(0, 4) })).every((m) => m.cliente.toLowerCase().includes(nombre.slice(0, 4).toLowerCase()) || m.nota || m.detalle)).toBe(true);
+    const deHoy = await buscarMovimientos(db, { desde: HOY, hasta: HOY });
+    expect(deHoy.every((m) => m.fecha === HOY)).toBe(true);
+    const sinConf = await buscarMovimientos(db, { tipo: 'sin_confirmar' });
+    expect(sinConf.every((m) => m.tipo === 'fiado' && !m.confirmado_en)).toBe(true);
+  });
+
+  it('suma fiado y cobrado por mes', async () => {
+    const db = baseEnMemoria();
+    await sembrarDemo(db, HOY);
+    const meses = await serieMeses(db, HOY, 6);
+    expect(meses).toHaveLength(6);
+    expect(meses[5].mes).toBe(`${HOY.slice(0, 7)}-01`);
+    const periodo = await resumenPeriodo(db, meses[0].mes, HOY);
+    expect(meses.reduce((s, m) => s + m.fiado, 0)).toBeCloseTo(periodo.fiado, 2);
+  });
+
+  it('genera avisos y recuerda los leídos', async () => {
+    const db = baseEnMemoria();
+    await sembrarDemo(db, HOY);
+    const avisos = generarAvisos(await resumenClientes(db, HOY), { diasDeudaVieja: 30, avisarLimite: true, avisarSinConfirmar: false });
+    expect(avisos.some((a) => a.tipo === 'deuda_vieja')).toBe(true);
+    expect(avisos.some((a) => a.tipo === 'limite')).toBe(true);
+    expect(avisos.some((a) => a.tipo === 'sin_confirmar')).toBe(false);
+    await marcarAvisosLeidos(db, [avisos[0].clave]);
+    expect((await avisosLeidos(db)).has(avisos[0].clave)).toBe(true);
+    await marcarAvisoNoLeido(db, avisos[0].clave);
+    expect((await avisosLeidos(db)).size).toBe(0);
+  });
+
+  it('guarda reclamos y sigue su estado', async () => {
+    const db = baseEnMemoria();
+    const id = await crearReclamo(db, { tema: 'Error', detalle: 'No abre el PDF' });
+    await cambiarEstadoReclamo(db, id, 'en_revision', 'Lo estoy viendo');
+    let [r] = await listarReclamos(db);
+    expect(r.estado).toBe('en_revision');
+    expect(r.nota).toBe('Lo estoy viendo');
+    await cambiarEstadoReclamo(db, id, 'resuelto');
+    [r] = await listarReclamos(db);
+    expect(r.estado).toBe('resuelto');
+    expect(r.nota).toBe('Lo estoy viendo');
+    await borrarReclamo(db, id);
+    expect(await listarReclamos(db)).toHaveLength(0);
   });
 });
