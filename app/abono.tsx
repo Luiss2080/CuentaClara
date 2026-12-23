@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
@@ -13,7 +13,7 @@ import { fechaCorta } from '../src/lib/fechas';
 import { formatearMonto, hoyISO, leerMonto, montoParaCampo, redondear } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Metodo = 'Efectivo' | 'Pago por QR' | 'Transferencia';
 
@@ -110,7 +110,7 @@ export default function Abono() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla
         encabezado={<EncabezadoApp titulo="Registrar abono" subtitulo={cliente ? `De ${cliente.nombre}` : 'Un pago a cuenta'} onAtras={volver} />}
         pie={
@@ -133,14 +133,14 @@ export default function Abono() {
         ) : (
           <>
             <Aparece>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="¿Quién paga?" accion={cliente ? 'Cambiar' : undefined} onAccion={() => void elegir(null)} />
                 {cliente ? (
-                  <View style={estilos.elegido}>
+                  <View className="flex-row items-center gap-m">
                     <Avatar nombre={cliente.nombre} tamano={48} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={estilos.nombre}>{cliente.nombre}</Text>
-                      <Text style={estilos.gris}>Debe {formatearMonto(cliente.saldo)}</Text>
+                    <View className="flex-1">
+                      <Text className="text-[16px] font-extra text-tinta">{cliente.nombre}</Text>
+                      <Text className="text-gris text-[13px]">Debe {formatearMonto(cliente.saldo)}</Text>
                     </View>
                   </View>
                 ) : (
@@ -149,17 +149,17 @@ export default function Abono() {
                     {filtrados.map((c, i) => (
                       <View key={c.id}>
                         {i > 0 ? <Separador /> : null}
-                        <Pulsa onPress={() => void elegir(c.id)} accessibilityLabel={`Elegir a ${c.nombre}, debe ${formatearMonto(c.saldo)}`} style={estilos.opcion}>
+                        <Pulsa onPress={() => void elegir(c.id)} accessibilityLabel={`Elegir a ${c.nombre}, debe ${formatearMonto(c.saldo)}`} className="flex-row items-center gap-m py-s min-h-[56px]">
                           <Avatar nombre={c.nombre} />
-                          <Text style={[estilos.nombre, { flex: 1 }]} numberOfLines={1}>
+                          <Text className="text-[16px] font-extra text-tinta flex-1" numberOfLines={1}>
                             {c.nombre}
                           </Text>
-                          <Text style={estilos.deuda}>{formatearMonto(c.saldo)}</Text>
+                          <Text className="text-[15px] font-extra text-deuda">{formatearMonto(c.saldo)}</Text>
                         </Pulsa>
                       </View>
                     ))}
-                    {filtrados.length === 0 ? <Text style={estilos.gris}>No hay clientes con deuda con ese nombre.</Text> : null}
-                    {errorCliente ? <Text style={estilos.error}>{errorCliente}</Text> : null}
+                    {filtrados.length === 0 ? <Text className="text-gris text-[13px]">No hay clientes con deuda con ese nombre.</Text> : null}
+                    {errorCliente ? <Text className="text-peligro text-[12.5px] font-negrita ml-[4px]">{errorCliente}</Text> : null}
                   </>
                 )}
               </Hoja>
@@ -168,7 +168,7 @@ export default function Abono() {
             {cliente ? (
               <>
                 <Aparece indice={1}>
-                  <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+                  <Hoja relleno={espacios.l} className="gap-m">
                     <TituloSeccion titulo="¿Cuánto paga?" />
                     <Chips
                       opciones={rapidos.map((r) => ({ valor: r.valor, texto: r.texto }))}
@@ -196,7 +196,7 @@ export default function Abono() {
                       error={error}
                       ayuda={`Como máximo ${formatearMonto(cliente.saldo)}. ${MENSAJES.abonoMayor}`}
                     />
-                    <Text style={estilos.etiqueta}>Cómo pagó</Text>
+                    <Text className="text-[13px] font-negrita text-tinta ml-[4px]">Cómo pagó</Text>
                     <Chips
                       opciones={[
                         { valor: 'Efectivo', texto: 'Efectivo', icono: 'cash-outline' },
@@ -212,23 +212,23 @@ export default function Abono() {
                 </Aparece>
 
                 <Aparece indice={2}>
-                  <Hoja relleno={espacios.l} style={{ gap: espacios.s }}>
+                  <Hoja relleno={espacios.l} className="gap-s">
                     <TituloSeccion titulo="Qué fiados cancela" subtitulo={MENSAJES.masAntiguo} />
                     {vista.length === 0 ? (
-                      <Text style={estilos.gris}>Escribe el monto para ver qué fiados quedan pagados.</Text>
+                      <Text className="text-gris text-[13px]">Escribe el monto para ver qué fiados quedan pagados.</Text>
                     ) : (
                       vista.map((f) => (
-                        <View key={f.id} style={estilos.vista}>
+                        <View key={f.id} className="flex-row items-center gap-s py-[4px]">
                           <Ionicons name={f.completo ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={f.completo ? colores.exito : colores.aviso} />
-                          <Text style={[estilos.vistaTexto, { flex: 1 }]}>Fiado del {fechaCorta(f.fecha)}</Text>
-                          <Text style={estilos.vistaTexto}>{f.completo ? `Pagado (${formatearMonto(f.cubre)})` : `Abona ${formatearMonto(f.cubre)}`}</Text>
+                          <Text className="text-[13.5px] font-negrita text-tinta flex-1">Fiado del {fechaCorta(f.fecha)}</Text>
+                          <Text className="text-[13.5px] font-negrita text-tinta">{f.completo ? `Pagado (${formatearMonto(f.cubre)})` : `Abona ${formatearMonto(f.cubre)}`}</Text>
                         </View>
                       ))
                     )}
                     {Number.isFinite(valor) && valor > 0 && valor <= cliente.saldo ? (
-                      <View style={estilos.queda}>
-                        <Text style={estilos.quedaEtiqueta}>Queda debiendo</Text>
-                        <Text style={estilos.quedaValor}>{formatearMonto(redondear(cliente.saldo - valor))}</Text>
+                      <View className="flex-row justify-between items-center bg-marca-suave rounded-pildora px-l py-m mt-s">
+                        <Text className="text-[14px] font-negrita text-marca-secundario">Queda debiendo</Text>
+                        <Text className="text-[19px] font-extra text-marca-oscuro">{formatearMonto(redondear(cliente.saldo - valor))}</Text>
                       </View>
                     ) : null}
                   </Hoja>
@@ -241,27 +241,3 @@ export default function Abono() {
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  gris: { color: neutros.gris, fontSize: 13 },
-  etiqueta: { fontSize: 13, fontFamily: fuentes.negrita, color: neutros.tinta, marginLeft: 4 },
-  elegido: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  nombre: { fontSize: 16, fontFamily: fuentes.extra, color: neutros.tinta },
-  opcion: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingVertical: espacios.s, minHeight: 56 },
-  deuda: { fontSize: 15, fontFamily: fuentes.extra, color: colores.deuda },
-  error: { color: colores.peligro, fontSize: 12.5, fontFamily: fuentes.negrita, marginLeft: 4 },
-  vista: { flexDirection: 'row', alignItems: 'center', gap: espacios.s, paddingVertical: 4 },
-  vistaTexto: { fontSize: 13.5, fontFamily: fuentes.negrita, color: neutros.tinta },
-  queda: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colores.suave,
-    borderRadius: radios.pildora,
-    paddingHorizontal: espacios.l,
-    paddingVertical: espacios.m,
-    marginTop: espacios.s,
-  },
-  quedaEtiqueta: { fontSize: 14, fontFamily: fuentes.negrita, color: colores.secundario },
-  quedaValor: { fontSize: 19, fontFamily: fuentes.extra, color: colores.oscuro },
-});
