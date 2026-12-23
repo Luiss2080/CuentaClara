@@ -1,11 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
 
 import { iniciales } from '../../lib/format';
-import { fuentes } from '../../ui/tokens';
 import { Text } from '../Texto';
 
 /** Colores de fondo para los avatares: siempre el mismo para el mismo nombre. */
-const TONOS = [
+export const TONOS = [
   ['#E0F2FE', '#0369A1'],
   ['#DBEAFE', '#1D4ED8'],
   ['#CCFBF1', '#0F766E'],
@@ -21,17 +21,40 @@ function tono(nombre: string) {
   return TONOS[h % TONOS.length];
 }
 
-/** Círculo con las iniciales del cliente. */
-export function Avatar({ nombre, tamano = 44, apagado }: { nombre: string; tamano?: number; apagado?: boolean }) {
-  const [fondo, texto] = apagado ? ['#F1F5F9', '#94A3B8'] : tono(nombre);
+/** Íconos que se pueden elegir para el avatar del perfil. */
+export const ICONOS_AVATAR = ['storefront', 'person', 'happy', 'leaf', 'star', 'heart', 'bicycle', 'cafe'] as const;
+export type IconoAvatar = (typeof ICONOS_AVATAR)[number];
+
+/** Lee la clave guardada «tono:icono» (por ejemplo «3:leaf»). */
+export function leerAvatar(clave: string | null | undefined): { tono: number; icono: IconoAvatar | null } | null {
+  if (!clave) return null;
+  const [t, i] = clave.split(':');
+  const n = Number(t);
+  if (!Number.isInteger(n) || n < 0 || n >= TONOS.length) return null;
+  return { tono: n, icono: (ICONOS_AVATAR as readonly string[]).includes(i) ? (i as IconoAvatar) : null };
+}
+
+type Props = { nombre: string; tamano?: number; apagado?: boolean; /** Avatar elegido en el perfil («tono:icono»). */ clave?: string | null };
+
+/** Círculo con las iniciales (o el ícono elegido en el perfil). */
+export function Avatar({ nombre, tamano = 44, apagado, clave }: Props) {
+  const elegido = leerAvatar(clave);
+  const [fondo, texto] = apagado ? ['#F1F5F9', '#94A3B8'] : elegido ? TONOS[elegido.tono] : tono(nombre);
   return (
-    <View style={[estilos.caja, { width: tamano, height: tamano, borderRadius: tamano / 2, backgroundColor: fondo }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={[estilos.texto, { color: texto, fontSize: Math.round(tamano * 0.38) }]}>{iniciales(nombre)}</Text>
+    <View
+      className="items-center justify-center"
+      // Tamaño y color dependen del nombre y de dónde se usa.
+      style={{ width: tamano, height: tamano, borderRadius: tamano / 2, backgroundColor: fondo }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {elegido?.icono ? (
+        <Ionicons name={elegido.icono} size={Math.round(tamano * 0.5)} color={texto} />
+      ) : (
+        <Text className="font-extra" style={{ color: texto, fontSize: Math.round(tamano * 0.38) }}>
+          {iniciales(nombre)}
+        </Text>
+      )}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { alignItems: 'center', justifyContent: 'center' },
-  texto: { fontFamily: fuentes.extra },
-});
