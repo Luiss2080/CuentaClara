@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { TextProps } from 'react-native';
 
 import { formatearMonto } from '../../lib/format';
@@ -15,14 +15,15 @@ type Props = Omit<TextProps, 'children'> & {
 
 /** Número que sube desde el valor anterior hasta el nuevo (contador animado de CrucePass). */
 export function ContadorMonto({ valor, formato = formatearMonto, oculto, ...resto }: Props) {
-  const desde = useRef(0);
-  const [objetivo, setObjetivo] = useState({ de: 0, a: valor });
-  useEffect(() => {
-    setObjetivo((o) => ({ de: o.a === valor ? desde.current : o.a, a: valor }));
-  }, [valor]);
-  const p = useProgreso(800, objetivo.a);
-  const actual = objetivo.de + (objetivo.a - objetivo.de) * p;
-  desde.current = actual;
+  // Cuando cambia el valor, se anima desde el anterior (ajuste de estado durante el render).
+  const [previo, setPrevio] = useState(valor);
+  const [desde, setDesde] = useState(0);
+  if (valor !== previo) {
+    setPrevio(valor);
+    setDesde(previo);
+  }
+  const p = useProgreso(800, valor);
+  const actual = desde + (valor - desde) * p;
   return (
     <Text {...resto} accessibilityLabel={oculto ? 'Monto oculto' : formato(valor)}>
       {oculto ? 'Bs •••••' : formato(p >= 1 ? valor : actual)}
