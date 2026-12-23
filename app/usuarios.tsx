@@ -76,6 +76,7 @@ export default function Usuarios() {
 
   async function alternar(u: Usuario) {
     const desactivar = !!u.activo;
+    setElegido(null); // la hoja se cierra para que el diálogo quede adelante
     const ok = await confirmar({
       titulo: desactivar ? `¿Desactivar a ${u.nombre}?` : `¿Activar a ${u.nombre}?`,
       mensaje: desactivar ? 'No podrá entrar a la app. Los fiados y abonos que anotó se conservan.' : 'Podrá volver a entrar con su contraseña.',
@@ -83,9 +84,11 @@ export default function Usuarios() {
       textoAceptar: desactivar ? 'Desactivar' : 'Activar',
       peligro: desactivar,
     });
-    if (!ok) return;
+    if (!ok) {
+      setElegido(u);
+      return;
+    }
     await cambiarActivoUsuario(cuentas, u.id, !desactivar);
-    setElegido(null);
     await cargar();
   }
 

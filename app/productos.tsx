@@ -94,16 +94,20 @@ export default function Productos() {
 
   async function borrar() {
     if (!form?.id) return;
+    const actual = form;
+    setForm(null); // la hoja se cierra para que el diálogo quede adelante
     const ok = await confirmar({
-      titulo: `¿Borrar «${form.nombre}»?`,
+      titulo: `¿Borrar «${actual.nombre}»?`,
       mensaje: '¿Seguro que querés borrarlo? Esta acción no se puede deshacer. Los fiados ya anotados conservan su detalle y precio.',
       icono: 'trash-outline',
       textoAceptar: 'Borrar',
       peligro: true,
     });
-    if (!ok) return;
-    await borrarProducto(db, form.id);
-    setForm(null);
+    if (!ok) {
+      setForm(actual);
+      return;
+    }
+    await borrarProducto(db, actual.id!);
     await cargar();
   }
 

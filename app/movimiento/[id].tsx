@@ -177,6 +177,8 @@ export default function DetalleMovimiento() {
       setErrorMotivo('Completá este campo');
       return;
     }
+    // La hoja se cierra antes del diálogo: un diálogo no puede quedar detrás de la hoja.
+    setHojaAnular(false);
     const ok = await confirmar({
       titulo: `¿Anular este ${fiado ? 'fiado' : 'abono'}?`,
       mensaje: `Deja de sumar en la cuenta de ${cliente!.nombre} pero queda en el historial como anulado. Esta acción no se puede deshacer.`,
@@ -184,10 +186,12 @@ export default function DetalleMovimiento() {
       textoAceptar: 'Anular',
       peligro: true,
     });
-    if (!ok) return;
+    if (!ok) {
+      setHojaAnular(true);
+      return;
+    }
     try {
       await anularMovimiento(db, mov.id, motivo);
-      setHojaAnular(false);
       await cargar();
       void avisar({ titulo: 'Movimiento anulado', tipo: 'exito' });
     } catch (e) {
