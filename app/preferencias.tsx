@@ -3,13 +3,45 @@ import { View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, Chips, EncabezadoApp, Hoja, Interruptor, Pantalla, Separador, TituloSeccion, useDialogos } from '../src/components/ui';
+import { useAvisos } from '../src/components/useAvisos';
+import { HORAS_AVISO, textoAvisoDiario, type HoraAviso } from '../src/lib/avisoDiario';
+import { avisosDisponibles, cancelarAvisoDiario, programarAvisoDiario } from '../src/ui/notificaciones';
 import { usePreferencias } from '../src/ui/preferencias';
 import { espacios } from '../src/ui/tokens';
 
 /** Preferencias del teléfono: avisos, montos ocultos, animaciones y la bienvenida. */
 export default function Preferencias() {
   const p = usePreferencias();
-  const { toast } = useDialogos();
+  const { toast, avisar } = useDialogos();
+  const { avisos, cargar } = useAvisos();
+
+  async function cambiarAvisoDiario(activo: boolean, hora: HoraAviso = p.horaAviso) {
+    if (!activo) {
+      p.cambiar('avisoDiario', false);
+      await cancelarAvisoDiario();
+      return;
+    }
+    if (!avisosDisponibles) {
+      return void avisar({ titulo: 'Solo en el teléfono', mensaje: 'En la vista web no hay avisos. Mientras tanto, revisa la campana del inicio.', tipo: 'info' });
+    }
+    const lista = avisos ?? (await cargar());
+    const r = await programarAvisoDiario(hora, textoAvisoDiario(lista));
+    if (r === 'ok') {
+      p.cambiar('avisoDiario', true);
+      p.cambiar('horaAviso', hora);
+      toast({ texto: `Te avisamos todos los días a las ${hora}:00`, icono: 'alarm' });
+    } else {
+      p.cambiar('avisoDiario', false);
+      void avisar({
+        titulo: r === 'sin_permiso' ? 'Sin permiso para avisar' : 'No se pudo programar',
+        mensaje:
+          r === 'sin_permiso'
+            ? 'Activa las notificaciones de CuentaClara en los ajustes del teléfono. Mientras tanto, la campana del inicio muestra lo mismo.'
+            : 'Intenta de nuevo más tarde. La campana del inicio muestra lo mismo.',
+        tipo: 'error',
+      });
+    }
+  }
 
   const encabezado = <EncabezadoApp titulo="Preferencias" subtitulo="Valen para este teléfono" onAtras={() => (router.canGoBack() ? router.back() : router.replace('/ajustes'))} />;
 
@@ -41,6 +73,25 @@ export default function Preferencias() {
             valor={p.avisarSinConfirmar}
             onCambiar={(v) => p.cambiar('avisarSinConfirmar', v)}
           />
+          <Separador />
+          <Interruptor
+            icono="alarm"
+            texto="Aviso diario en el teléfono"
+            detalle={avisosDisponibles ? 'Un resumen de lo pendiente, sin nombres de clientes' : 'Disponible en la app del teléfono'}
+            valor={p.avisoDiario}
+            onCambiar={(v) => void cambiarAvisoDiario(v)}
+          />
+          {p.avisoDiario ? (
+            <View className="gap-s pb-s">
+              <Text className="font-extra text-[15px] text-tinta">Hora del aviso</Text>
+              <Chips<HoraAviso>
+                etiqueta="Hora del aviso diario"
+                valor={p.horaAviso}
+                onCambiar={(h) => void cambiarAvisoDiario(true, h)}
+                opciones={HORAS_AVISO.map((h) => ({ valor: h, texto: `${h}:00` }))}
+              />
+            </View>
+          ) : null}
         </Hoja>
       </Aparece>
 
