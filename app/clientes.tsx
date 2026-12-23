@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { InsigniaDias } from '../src/components/InsigniaDias';
@@ -11,9 +11,8 @@ import { resumenClientes, totales, type ClienteResumen } from '../src/db/consult
 import { diasEntre, hace } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { mostrarTelefono } from '../src/lib/recordatorio';
-import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, fuentes, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 type Filtro = 'todos' | 'deuda' | 'atrasados' | 'limite' | 'aldia' | 'archivados';
 type Orden = 'nombre' | 'saldo' | 'antiguedad';
@@ -100,11 +99,11 @@ export default function Clientes() {
     <Pantalla encabezado={encabezado} barra="clientes">
       {lista && lista.length === 0 ? null : (
         <Aparece>
-          <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+          <Hoja relleno={espacios.l} className="gap-m">
             <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre, teléfono o dirección" />
             <Chips opciones={opciones} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar clientes" />
-            <View style={estilos.orden}>
-              <Text style={estilos.ordenTexto}>Ordenar:</Text>
+            <View className="flex-row items-center gap-s flex-wrap">
+              <Text className="text-[13px] font-negrita text-gris">Ordenar:</Text>
               <Chips
                 opciones={[
                   { valor: 'nombre', texto: 'A-Z', icono: 'text' },
@@ -163,17 +162,17 @@ function FilaCliente({ cliente: c, hoy }: { cliente: ClienteResumen; hoy: string
           ? mostrarTelefono(c.telefono)
           : 'Sin movimientos';
   return (
-    <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, ${debe ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`} style={estilos.fila}>
+    <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, ${debe ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`} className="flex-row items-center gap-m py-m">
       <Avatar nombre={c.nombre} apagado={!c.activo} />
-      <View style={estilos.textos}>
-        <View style={estilos.linea1}>
-          <Text style={estilos.nombre} numberOfLines={1}>
+      <View className="flex-1 gap-[4px]">
+        <View className="flex-row items-center justify-between gap-s">
+          <Text className="flex-1 text-[15.5px] font-extra text-tinta" numberOfLines={1}>
             {c.nombre}
           </Text>
-          <Text style={[estilos.saldo, { color: debe ? colores.deuda : colores.exito }]}>{debe ? formatearMonto(c.saldo) : 'Al día'}</Text>
+          <Text className={`text-[15px] font-extra ${debe ? 'text-deuda' : 'text-exito'}`}>{debe ? formatearMonto(c.saldo) : 'Al día'}</Text>
         </View>
-        <View style={estilos.linea1}>
-          <Text style={estilos.detalle} numberOfLines={1}>
+        <View className="flex-row items-center justify-between gap-s">
+          <Text className="flex-1 text-[12.5px] text-gris" numberOfLines={1}>
             {detalle}
           </Text>
           {debe && c.activo ? <InsigniaDias dias={c.antig.dias} /> : null}
@@ -183,38 +182,3 @@ function FilaCliente({ cliente: c, hoy }: { cliente: ClienteResumen; hoy: string
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  orden: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.s,
-    flexWrap: 'wrap',
-  },
-  ordenTexto: {
-    fontSize: 13,
-    fontFamily: fuentes.negrita,
-    color: neutros.gris,
-  },
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    paddingVertical: espacios.m,
-  },
-  textos: { flex: 1, gap: 4 },
-  linea1: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: espacios.s,
-  },
-  nombre: {
-    flex: 1,
-    fontSize: 15.5,
-    fontFamily: fuentes.extra,
-    color: neutros.tinta,
-  },
-  saldo: { fontSize: 15, fontFamily: fuentes.extra },
-  detalle: { flex: 1, fontSize: 12.5, color: neutros.gris },
-});
