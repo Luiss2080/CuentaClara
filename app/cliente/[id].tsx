@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { useSesion } from '../../src/auth';
 import { FilaMovimiento } from '../../src/components/FilaMovimiento';
@@ -28,14 +28,14 @@ import {
   TituloSeccion,
   useDialogos,
 } from '../../src/components/ui';
-import { historialCliente, resumenCliente, type ClienteResumen, type MovimientoFila } from '../../src/db/consultas';
+import { cambiarFavorito, historialCliente, resumenCliente, type ClienteResumen, type MovimientoFila } from '../../src/db/consultas';
 import { MENSAJES, TRAMOS } from '../../src/lib/cuenta';
 import { diasEntre, fechaCorta, hace } from '../../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../../src/lib/format';
 import { mostrarTelefono, normalizarTelefono } from '../../src/lib/recordatorio';
 import { colores } from '../../src/theme';
 import { imagenes } from '../../src/ui/imagenes';
-import { espacios, fuentes, neutros, radios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 
 type Filtro = 'todo' | 'fiado' | 'abono';
 
@@ -43,7 +43,7 @@ type Filtro = 'todo' | 'fiado' | 'abono';
 export default function FichaCliente() {
   const db = useSQLiteContext();
   const { puede } = useSesion();
-  const { avisar } = useDialogos();
+  const { avisar, toast } = useDialogos();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const [cliente, setCliente] = useState<ClienteResumen | null | undefined>(undefined);
   const [historial, setHistorial] = useState<MovimientoFila[]>([]);
@@ -93,12 +93,28 @@ export default function FichaCliente() {
     void Linking.openURL(`tel:+${telefono}`);
   }
 
+  async function alternarFavorito() {
+    const nuevo = !c.favorito;
+    await cambiarFavorito(db, c.id, nuevo);
+    await cargar();
+    toast({
+      texto: nuevo ? `${c.nombre.split(' ')[0]} está en tus favoritos` : 'Quitado de favoritos',
+      icono: nuevo ? 'star' : 'star-outline',
+      accion: { texto: 'Deshacer', onPress: () => void cambiarFavorito(db, c.id, !nuevo).then(cargar) },
+    });
+  }
+
   const encabezado = (
     <EncabezadoApp
       titulo={c.nombre}
       subtitulo={c.telefono ? mostrarTelefono(c.telefono) : 'Sin teléfono'}
       onAtras={volver}
-      acciones={puede('editar_cliente') ? <BotonRedondo icono="create-outline" etiqueta="Editar cliente" onPress={() => router.push({ pathname: '/cliente', params: { id: String(c.id) } })} /> : null}
+      acciones={
+        <>
+          <BotonRedondo icono={c.favorito ? 'star' : 'star-outline'} etiqueta={c.favorito ? 'Quitar de favoritos' : 'Marcar como favorito'} onPress={() => void alternarFavorito()} />
+          {puede('editar_cliente') ? <BotonRedondo icono="create-outline" etiqueta="Editar cliente" onPress={() => router.push({ pathname: '/cliente', params: { id: String(c.id) } })} /> : null}
+        </>
+      }
     />
   );
 
@@ -106,33 +122,33 @@ export default function FichaCliente() {
     <Pantalla encabezado={encabezado}>
       {/* Saldo */}
       <Aparece>
-        <Hoja relleno={espacios.xl} curva style={{ gap: espacios.m }}>
-          <View style={estilos.cabeza}>
+        <Hoja relleno={espacios.xl} curva className="gap-m">
+          <View className="flex-row items-center gap-m">
             <Avatar nombre={c.nombre} tamano={56} apagado={!c.activo} />
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={estilos.etiqueta}>{debe ? 'Debe en total' : 'Estado de la cuenta'}</Text>
-              <View style={estilos.insignias}>
+            <View className="flex-1 gap-[4px]">
+              <Text className="text-[14px] text-gris">{debe ? 'Debe en total' : 'Estado de la cuenta'}</Text>
+              <View className="flex-row flex-wrap gap-[6px]">
                 {!c.activo ? <Insignia texto="Archivado" tono="neutro" icono="archive" /> : null}
                 <InsigniaDias dias={c.antig.dias} saldo={c.saldo} />
                 {c.sinConfirmar ? <Insignia texto={`${c.sinConfirmar} sin confirmar`} tono="aviso" icono="time" /> : null}
               </View>
             </View>
           </View>
-          <Text style={[estilos.grande, { color: debe ? neutros.tinta : colores.exito }]} adjustsFontSizeToFit numberOfLines={1}>
+          <Text className={`text-[40px] font-extra tracking-[-1px] ${debe ? 'text-tinta' : 'text-exito'}`} adjustsFontSizeToFit numberOfLines={1}>
             {debe ? formatearMonto(c.saldo) : 'Al día'}
           </Text>
           <BarraUso saldo={c.saldo} limite={c.limite} conTexto />
           {c.nivel === 'excedido' ? (
-            <View style={estilos.alerta}>
+            <View className="flex-row gap-[8px] items-center bg-[#FEF2F2] rounded-campo p-[12px]">
               <Ionicons name="warning" size={18} color={colores.peligro} />
-              <Text style={estilos.alertaTexto}>Superó el límite por {formatearMonto(c.saldo - (c.limite ?? 0))}. Cada fiado nuevo pide confirmación.</Text>
+              <Text className="text-peligro flex-1 text-[13px] font-negrita">Superó el límite por {formatearMonto(c.saldo - (c.limite ?? 0))}. Cada fiado nuevo pide confirmación.</Text>
             </View>
           ) : null}
         </Hoja>
       </Aparece>
 
       {/* Acciones */}
-      <Aparece indice={1} style={estilos.acciones}>
+      <Aparece indice={1} className="flex-row gap-s">
         <Accion icono="cart" texto="Fiar" onPress={() => router.push({ pathname: '/fiado', params: { cliente: String(c.id) } })} deshabilitado={!c.activo} />
         <Accion icono="cash" texto="Abonar" onPress={() => router.push({ pathname: '/abono', params: { cliente: String(c.id) } })} deshabilitado={!debe} />
         <Accion icono="logo-whatsapp" texto="Recordar" onPress={() => void recordar(c)} aviso={!c.telefono} />
@@ -142,25 +158,27 @@ export default function FichaCliente() {
       {/* Antigüedad */}
       {debe ? (
         <Aparece indice={2}>
-          <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+          <Hoja relleno={espacios.l} className="gap-m">
             <TituloSeccion titulo="Antigüedad de la deuda" subtitulo={MENSAJES.masAntiguo} />
             {TRAMOS.map((t) => {
               const valor = c.antig[t.clave];
               const color = t.clave === 'viejo' ? colores.peligro : t.clave === 'medio' ? colores.deuda : colores.primario;
               return (
-                <View key={t.clave} style={{ gap: 4 }} accessible accessibilityLabel={`${t.texto}: ${formatearMonto(valor)}`}>
-                  <View style={estilos.tramoFila}>
-                    <Text style={estilos.tramoTexto}>{t.texto}</Text>
-                    <Text style={[estilos.tramoValor, valor > 0 && { color }]}>{formatearMonto(valor)}</Text>
+                <View key={t.clave} className="gap-[4px]" accessible accessibilityLabel={`${t.texto}: ${formatearMonto(valor)}`}>
+                  <View className="flex-row justify-between">
+                    <Text className="text-[14px] font-negrita text-tinta">{t.texto}</Text>
+                    <Text className="text-[14px] font-extra text-gris" style={valor > 0 && { color }}>
+                      {formatearMonto(valor)}
+                    </Text>
                   </View>
-                  <View style={estilos.pista}>
-                    <View style={[estilos.relleno, { width: `${c.antig.total ? (valor / c.antig.total) * 100 : 0}%`, backgroundColor: color }]} />
+                  <View className="h-[10px] rounded-[5px] bg-fondo overflow-hidden">
+                    <View className="h-full rounded-[5px]" style={{ width: `${c.antig.total ? (valor / c.antig.total) * 100 : 0}%`, backgroundColor: color }} />
                   </View>
                 </View>
               );
             })}
             {c.antig.masViejo ? (
-              <Text style={estilos.nota}>
+              <Text className="text-[12.5px] text-gris">
                 El fiado pendiente más viejo es del {fechaCorta(c.antig.masViejo)} ({hace(c.antig.dias)}).
               </Text>
             ) : null}
@@ -169,7 +187,7 @@ export default function FichaCliente() {
       ) : null}
 
       {/* Historial */}
-      <Aparece indice={3} style={{ gap: espacios.m }}>
+      <Aparece indice={3} className="gap-m">
         <TituloSeccion titulo="Historial" subtitulo={`${historial.length} movimientos`} />
         <Chips
           opciones={[
@@ -219,59 +237,22 @@ export default function FichaCliente() {
 
 function Accion({ icono, texto, onPress, deshabilitado, aviso }: { icono: keyof typeof Ionicons.glyphMap; texto: string; onPress: () => void; deshabilitado?: boolean; aviso?: boolean }) {
   return (
-    <Pulsa onPress={onPress} disabled={deshabilitado} accessibilityLabel={texto} accessibilityState={{ disabled: !!deshabilitado }} style={[estilos.accion, deshabilitado && { opacity: 0.45 }]}>
+    <Pulsa
+      onPress={onPress}
+      disabled={deshabilitado}
+      accessibilityLabel={texto}
+      accessibilityState={{ disabled: !!deshabilitado }}
+      className={`flex-1 items-center gap-[6px] bg-white rounded-boton py-m shadow-tarjeta ${deshabilitado ? 'opacity-[0.45]' : ''}`}
+    >
       <View>
         <IconoMarca icono={icono} tamano={46} />
         {aviso ? (
-          <View style={estilos.puntoAviso}>
+          <View className="absolute -top-[4px] -right-[4px] w-[18px] h-[18px] rounded-[9px] bg-aviso border-[2px] border-white items-center justify-center">
             <Ionicons name="alert" size={11} color={colores.blanco} />
           </View>
         ) : null}
       </View>
-      <Text style={estilos.accionTexto}>{texto}</Text>
+      <Text className="text-[13px] font-extra text-tinta">{texto}</Text>
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  etiqueta: { fontSize: 14, color: neutros.gris },
-  insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  grande: { fontSize: 40, fontFamily: fuentes.extra, letterSpacing: -1 },
-  alerta: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FEF2F2', borderRadius: radios.campo, padding: 12 },
-  alertaTexto: { color: colores.peligro, flex: 1, fontSize: 13, fontFamily: fuentes.negrita },
-  acciones: { flexDirection: 'row', gap: espacios.s },
-  accion: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: neutros.blanco,
-    borderRadius: radios.boton,
-    paddingVertical: espacios.m,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  accionTexto: { fontSize: 13, fontFamily: fuentes.extra, color: neutros.tinta },
-  puntoAviso: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colores.aviso,
-    borderWidth: 2,
-    borderColor: colores.blanco,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tramoFila: { flexDirection: 'row', justifyContent: 'space-between' },
-  tramoTexto: { fontSize: 14, fontFamily: fuentes.negrita, color: neutros.tinta },
-  tramoValor: { fontSize: 14, fontFamily: fuentes.extra, color: neutros.gris },
-  pista: { height: 10, borderRadius: 5, backgroundColor: neutros.fondoClaro, overflow: 'hidden' },
-  relleno: { height: '100%', borderRadius: 5 },
-  nota: { fontSize: 12.5, color: neutros.gris },
-});
