@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { usePathname } from 'expo-router';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { DialogoApp } from './DialogoApp';
@@ -14,7 +15,13 @@ const ICONOS: Record<Tipo, Icono> = {
   aviso: 'warning-outline',
 };
 
-type Aviso = { titulo: string; mensaje?: string; tipo?: Tipo; icono?: Icono; textoAceptar?: string };
+type Aviso = {
+  titulo: string;
+  mensaje?: string;
+  tipo?: Tipo;
+  icono?: Icono;
+  textoAceptar?: string;
+};
 type Confirmacion = Aviso & { textoCancelar?: string; peligro?: boolean };
 
 type Api = {
@@ -33,8 +40,19 @@ type Estado = (Confirmacion & { conCancelar: boolean }) | null;
 /** Proveedor de los diálogos y hojas de la app; va una vez en app/_layout.tsx. */
 export function DialogosProvider({ children }: { children: ReactNode }) {
   const [dialogo, setDialogo] = useState<Estado>(null);
-  const [hoja, setHoja] = useState<{ titulo: string; subtitulo?: string; opciones: OpcionHojaDatos[] } | null>(null);
+  const [hoja, setHoja] = useState<{
+    titulo: string;
+    subtitulo?: string;
+    opciones: OpcionHojaDatos[];
+  } | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
+  // Si se cambia de pantalla (botón atrás) con una hoja abierta, la hoja se cierra.
+  const ruta = usePathname();
+  const [rutaHoja, setRutaHoja] = useState(ruta);
+  if (rutaHoja !== ruta) {
+    setRutaHoja(ruta);
+    if (hoja) setHoja(null);
+  }
 
   const abrir = useCallback((d: Confirmacion, conCancelar: boolean) => {
     resolver.current?.(false);
