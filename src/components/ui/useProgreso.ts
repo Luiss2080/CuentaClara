@@ -11,15 +11,11 @@ const suave = (t: number) => 1 - Math.pow(1 - t, 3);
  */
 export function useProgreso(duracion = 700, clave: unknown = null, retraso = 0): number {
   const reducir = useReducirMovimiento();
-  const [p, setP] = useState(reducir ? 1 : 0);
+  const [p, setP] = useState(0);
   const cuadro = useRef<number | null>(null);
 
   useEffect(() => {
-    if (reducir) {
-      setP(1);
-      return;
-    }
-    setP(0);
+    if (reducir) return;
     let inicio: number | null = null;
     const paso = (ahora: number) => {
       if (inicio == null) inicio = ahora + retraso;
@@ -33,5 +29,5 @@ export function useProgreso(duracion = 700, clave: unknown = null, retraso = 0):
     };
   }, [duracion, clave, retraso, reducir]);
 
-  return p;
+  return reducir ? 1 : p;
 }
