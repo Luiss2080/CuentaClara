@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 
 import { DialogoApp } from './DialogoApp';
 import { HojaApp, type OpcionHojaDatos } from './HojaApp';
+import { Toast, type DatosToast } from './Toast';
 
 type Icono = keyof typeof Ionicons.glyphMap;
 type Tipo = 'info' | 'exito' | 'error' | 'aviso';
@@ -31,6 +32,8 @@ type Api = {
   confirmar: (c: Confirmacion) => Promise<boolean>;
   /** Abre una hoja inferior con opciones. */
   opciones: (titulo: string, opciones: OpcionHojaDatos[], subtitulo?: string) => void;
+  /** Aviso breve abajo (con «Deshacer» opcional) que se va solo. */
+  toast: (t: DatosToast) => void;
 };
 
 const Contexto = createContext<Api | null>(null);
@@ -45,6 +48,8 @@ export function DialogosProvider({ children }: { children: ReactNode }) {
     subtitulo?: string;
     opciones: OpcionHojaDatos[];
   } | null>(null);
+  const [toast, setToast] = useState<(DatosToast & { id: number }) | null>(null);
+  const cerrarToast = useCallback(() => setToast(null), []);
   const resolver = useRef<((v: boolean) => void) | null>(null);
   // Si se cambia de pantalla (botón atrás) con una hoja abierta, la hoja se cierra.
   const ruta = usePathname();
@@ -74,6 +79,7 @@ export function DialogosProvider({ children }: { children: ReactNode }) {
       avisar: (a) => abrir(a, false).then(() => undefined),
       confirmar: (c) => abrir(c, true),
       opciones: (titulo, opciones, subtitulo) => setHoja({ titulo, opciones, subtitulo }),
+      toast: (t) => setToast({ ...t, id: Date.now() }),
     }),
     [abrir],
   );
@@ -92,6 +98,7 @@ export function DialogosProvider({ children }: { children: ReactNode }) {
         onCancelar={dialogo?.conCancelar ? () => cerrar(false) : undefined}
         peligro={dialogo?.peligro}
       />
+      <Toast toast={toast} onCerrar={cerrarToast} />
       <HojaApp visible={!!hoja} titulo={hoja?.titulo ?? ''} subtitulo={hoja?.subtitulo} opciones={hoja?.opciones ?? []} onCerrar={() => setHoja(null)} />
     </Contexto.Provider>
   );
