@@ -5,20 +5,42 @@
     "scheme": "cuentaclara",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "icon": "./assets/images/marca/icon.png",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.luiss2080.cuentaclara"
     },
     "android": {
-      "package": "com.luiss2080.cuentaclara"
+      "package": "com.luiss2080.cuentaclara",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/marca/adaptive-icon.png",
+        "backgroundColor": "#0369A1"
+      }
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/marca/splash.png",
+          "resizeMode": "cover",
+          "backgroundColor": "#0284C7"
+        }
+      ],
+      "expo-font",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/images/marca/favicon.png",
+      "name": "CuentaClara",
+      "themeColor": "#0369A1",
+      "backgroundColor": "#F1F5F9"
     }
   }
 }
