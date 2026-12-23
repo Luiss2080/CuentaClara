@@ -17,6 +17,9 @@ import { anchoCelda, useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
 
+/** Clientes que se dibujan por tanda. */
+const TANDA = 60;
+
 type Filtro = 'todos' | 'deuda' | 'atrasados' | 'limite' | 'aldia' | 'archivados';
 type Orden = 'nombre' | 'saldo' | 'antiguedad';
 
@@ -98,6 +101,30 @@ export default function Clientes() {
     return filtrados.sort(porOrden[orden]);
   }, [lista, busqueda, filtro, orden]);
 
+  // Con libretas grandes se dibujan los clientes de a tandas para que la lista siga fluida.
+  const [cuantos, setCuantos] = useState(TANDA);
+  const [claveLista, setClaveLista] = useState('');
+  const clave = `${busqueda}|${filtro}|${orden}`;
+  if (clave !== claveLista) {
+    setClaveLista(clave);
+    setCuantos(TANDA);
+  }
+  const mostrados = visibles.slice(0, cuantos);
+  const restan = visibles.length - mostrados.length;
+  const verMas =
+    restan > 0 ? (
+      <Pulsa
+        onPress={() => setCuantos((n) => n + TANDA)}
+        accessibilityLabel={`Ver ${Math.min(TANDA, restan)} clientes más`}
+        className="mt-m min-h-[48px] flex-row items-center justify-center gap-s self-center rounded-pildora border-[1.5px] border-marca bg-superficie px-xl"
+      >
+        <Ionicons name="chevron-down" size={18} color={colores.secundario} />
+        <Text className="font-extra text-[14px] text-marca-secundario">
+          Ver más ({restan} {restan === 1 ? 'cliente' : 'clientes'})
+        </Text>
+      </Pulsa>
+    ) : null;
+
   const t = lista ? totales(lista) : null;
   const contar = (f: Filtro) => (lista ? lista.filter(CUMPLE[f]).length : undefined);
   const opciones: OpcionChip<Filtro>[] = [
@@ -162,25 +189,29 @@ export default function Clientes() {
         <Aviso titulo="Sin resultados" mensaje={busqueda ? `No hay clientes que coincidan con «${busqueda}».` : 'Ningún cliente cumple este filtro.'} imagen={imagenes.vacios.busqueda} />
       ) : esTablet ? (
         // En tablet, una tarjeta por cliente en 2 o 3 columnas.
-        <View className="flex-row flex-wrap gap-m">
-          {visibles.map((c, i) => (
-            <Aparece key={c.id} indice={i} style={{ width: anchoCelda(anchoUtil, columnas, 12) }}>
-              <Hoja relleno={espacios.m}>
-                <FilaCliente cliente={c} hoy={hoy} onMenu={() => menu(c)} />
-              </Hoja>
-            </Aparece>
-          ))}
+        <View>
+          <View className="flex-row flex-wrap gap-m">
+            {mostrados.map((c, i) => (
+              <Aparece key={c.id} indice={i % TANDA} style={{ width: anchoCelda(anchoUtil, columnas, 12) }}>
+                <Hoja relleno={espacios.m}>
+                  <FilaCliente cliente={c} hoy={hoy} onMenu={() => menu(c)} />
+                </Hoja>
+              </Aparece>
+            ))}
+          </View>
+          {verMas}
         </View>
       ) : (
         <Aparece indice={1}>
           <Hoja relleno={espacios.m}>
-            {visibles.map((c, i) => (
+            {mostrados.map((c, i) => (
               <View key={c.id}>
                 {i > 0 ? <Separador /> : null}
                 <FilaCliente cliente={c} hoy={hoy} onMenu={() => menu(c)} />
               </View>
             ))}
           </Hoja>
+          {verMas}
         </Aparece>
       )}
     </Pantalla>
