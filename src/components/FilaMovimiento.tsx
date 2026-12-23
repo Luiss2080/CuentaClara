@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { MovimientoFila } from '../db/consultas';
 import { estadoConfirmacion } from '../lib/cuenta';
 import { fechaAmigable } from '../lib/fechas';
 import { formatearMonto } from '../lib/format';
 import { colores } from '../theme';
-import { espacios, fuentes, neutros } from '../ui/tokens';
+import { neutros } from '../ui/tokens';
 import { Text } from './Texto';
 import { Pulsa } from './ui';
 
@@ -32,47 +32,36 @@ export function FilaMovimiento({ mov, cliente, hoy, onPress }: Props) {
       onPress={onPress}
       disabled={!onPress}
       accessibilityLabel={`${titulo}, ${fiado ? 'fiado' : 'abono'} de ${formatearMonto(mov.monto)}, ${detalle}${etiquetaEstado ? `, ${etiquetaEstado}` : ''}`}
-      style={estilos.fila}
+      className="flex-row items-center min-h-[64px] py-s gap-m"
     >
-      <View style={[estilos.icono, { backgroundColor: anulado ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7' }]}>
+      <View className="w-[44px] h-[44px] rounded-[14px] items-center justify-center" style={{ backgroundColor: anulado ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7' }}>
         <Ionicons name={fiado ? 'cart' : 'cash'} size={20} color={anulado ? neutros.gris : fiado ? colores.deuda : colores.exito} />
       </View>
-      <View style={estilos.textos}>
-        <Text style={[estilos.titulo, anulado && estilos.tachado]} numberOfLines={1}>
+      <View className="flex-1">
+        <Text className={`text-[15px] font-extra text-tinta ${anulado ? 'line-through' : ''}`} numberOfLines={1}>
           {titulo}
         </Text>
-        <Text style={estilos.detalle} numberOfLines={1}>
+        <Text className="text-[12.5px] text-gris mt-[1px]" numberOfLines={1}>
           {detalle}
         </Text>
       </View>
-      <View style={estilos.derecha}>
-        <Text style={[estilos.monto, { color: anulado ? neutros.gris : fiado ? colores.deuda : colores.exito }, anulado && estilos.tachado]}>
+      <View className="items-end gap-[2px]">
+        <Text className={`text-[15px] font-extra ${anulado ? 'line-through' : ''}`} style={{ color: anulado ? neutros.gris : fiado ? colores.deuda : colores.exito }}>
           {fiado ? '+' : '−'} {formatearMonto(mov.monto)}
         </Text>
         {etiquetaEstado ? (
-          <View style={estilos.estado}>
+          <View className="flex-row items-center gap-[3px]">
             <Ionicons
               name={anulado ? 'close-circle' : estado === 'pendiente' ? 'time' : 'checkmark-circle'}
               size={12}
               color={anulado ? neutros.gris : estado === 'pendiente' ? colores.aviso : colores.exito}
             />
-            <Text style={[estilos.estadoTexto, { color: anulado ? neutros.gris : estado === 'pendiente' ? colores.aviso : colores.exito }]}>{etiquetaEstado}</Text>
+            <Text className="text-[11.5px] font-negrita" style={{ color: anulado ? neutros.gris : estado === 'pendiente' ? colores.aviso : colores.exito }}>
+              {etiquetaEstado}
+            </Text>
           </View>
         ) : null}
       </View>
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: espacios.s, gap: espacios.m },
-  icono: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  textos: { flex: 1 },
-  titulo: { fontSize: 15, fontFamily: fuentes.extra, color: neutros.tinta },
-  detalle: { fontSize: 12.5, color: neutros.gris, marginTop: 1 },
-  derecha: { alignItems: 'flex-end', gap: 2 },
-  monto: { fontSize: 15, fontFamily: fuentes.extra },
-  estado: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  estadoTexto: { fontSize: 11.5, fontFamily: fuentes.negrita },
-  tachado: { textDecorationLine: 'line-through' },
-});
