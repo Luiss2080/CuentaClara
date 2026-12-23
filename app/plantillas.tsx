@@ -1,14 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { Text } from '../src/components/Texto';
 import { Aparece, BotonDegradado, Campo, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, TituloSeccion, useDialogos } from '../src/components/ui';
 import { guardarPlantilla, listarPlantillas, nombreTienda, type Plantilla } from '../src/db/consultas';
 import { llenarPlantilla, PLANTILLAS_INICIALES, validarPlantilla, VARIABLES, type ClavePlantilla } from '../src/lib/recordatorio';
-import { colores } from '../src/theme';
-import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
 
 /** Editor de plantillas de recordatorio y confirmación (HU-04), con variables y vista previa. */
 export default function Plantillas() {
@@ -84,7 +83,7 @@ export default function Plantillas() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/ajustes'));
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pantalla
         encabezado={<EncabezadoApp titulo="Mensajes" subtitulo="Plantillas de recordatorio y confirmación" onAtras={volver} />}
         pie={<BotonDegradado texto="Guardar plantilla" icono="checkmark" onPress={guardar} cargando={guardando} deshabilitado={!lista} />}
@@ -94,13 +93,13 @@ export default function Plantillas() {
         ) : (
           <>
             <Aparece>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="¿Qué mensaje quieres editar?" />
                 <Chips opciones={lista.map((p) => ({ valor: p.clave, texto: p.nombre }))} valor={clave} onCambiar={(v) => void elegir(v)} etiqueta="Plantilla" />
               </Hoja>
             </Aparece>
             <Aparece indice={1}>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="Texto" subtitulo="Toca una variable para sumarla al final" accion="Original" onAccion={() => void restaurar()} />
                 <Campo
                   etiqueta={actual?.nombre ?? 'Mensaje'}
@@ -115,22 +114,22 @@ export default function Plantillas() {
                   error={error}
                   ayuda={`${texto.trim().length} de 600 caracteres`}
                 />
-                <View style={estilos.variables}>
+                <View className="flex-row flex-wrap gap-s">
                   {VARIABLES.map((v) => (
-                    <Pulsa key={v.clave} onPress={() => insertar(v.clave)} accessibilityLabel={`Agregar ${v.texto}`} style={estilos.variable}>
-                      <Text style={estilos.variableClave}>{`{${v.clave}}`}</Text>
-                      <Text style={estilos.variableTexto}>{v.texto}</Text>
+                    <Pulsa key={v.clave} onPress={() => insertar(v.clave)} accessibilityLabel={`Agregar ${v.texto}`} className="bg-marca-suave rounded-campo px-[10px] py-[6px]">
+                      <Text className="text-[13px] font-extra text-marca-secundario">{`{${v.clave}}`}</Text>
+                      <Text className="text-[11.5px] text-gris">{v.texto}</Text>
                     </Pulsa>
                   ))}
                 </View>
               </Hoja>
             </Aparece>
             <Aparece indice={2}>
-              <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="Vista previa" subtitulo="Con datos de ejemplo" />
-                <View style={estilos.burbuja}>
-                  <Text style={estilos.burbujaTexto}>{vista}</Text>
-                  <Text style={estilos.hora}>10:30</Text>
+                <View className="self-start max-w-[92%] bg-[#DCF8C6] rounded-[16px] rounded-tl-[4px] p-m gap-[4px]">
+                  <Text className="text-[14.5px] text-tinta leading-[20px]">{vista}</Text>
+                  <Text className="self-end text-[11px] text-gris">10:30</Text>
                 </View>
               </Hoja>
             </Aparece>
@@ -140,13 +139,3 @@ export default function Plantillas() {
     </KeyboardAvoidingView>
   );
 }
-
-const estilos = StyleSheet.create({
-  variables: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  variable: { backgroundColor: colores.suave, borderRadius: radios.campo, paddingHorizontal: 10, paddingVertical: 6 },
-  variableClave: { fontSize: 13, fontFamily: fuentes.extra, color: colores.secundario },
-  variableTexto: { fontSize: 11.5, color: neutros.gris },
-  burbuja: { alignSelf: 'flex-start', maxWidth: '92%', backgroundColor: '#DCF8C6', borderRadius: 16, borderTopLeftRadius: 4, padding: espacios.m, gap: 4 },
-  burbujaTexto: { fontSize: 14.5, color: neutros.tinta, lineHeight: 20 },
-  hora: { alignSelf: 'flex-end', fontSize: 11, color: neutros.gris },
-});
