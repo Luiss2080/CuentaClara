@@ -2,6 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { guardarPreferencia, leerPreferencias } from '../db/cuentas';
+import { leerHoraAviso, type HoraAviso } from '../lib/avisoDiario';
 
 /** Preferencias del teléfono: se guardan en la base de cuentas y valen para cualquier tienda. */
 export type Preferencias = {
@@ -17,6 +18,10 @@ export type Preferencias = {
   avisarLimite: boolean;
   /** Avisar de fiados sin confirmar. */
   avisarSinConfirmar: boolean;
+  /** Aviso local una vez al día con lo pendiente (solo en el teléfono). */
+  avisoDiario: boolean;
+  /** Hora del aviso diario. */
+  horaAviso: HoraAviso;
 };
 
 export const PREFERENCIAS_INICIALES: Preferencias = {
@@ -26,6 +31,8 @@ export const PREFERENCIAS_INICIALES: Preferencias = {
   diasDeudaVieja: 30,
   avisarLimite: true,
   avisarSinConfirmar: true,
+  avisoDiario: false,
+  horaAviso: 19,
 };
 
 /** Convierte los textos guardados en preferencias con tipo; lo desconocido queda con su valor inicial. */
@@ -39,6 +46,8 @@ export function leerTextos(textos: Record<string, string>): Preferencias {
     diasDeudaVieja: dias === 60 || dias === 90 ? dias : 30,
     avisarLimite: si('avisarLimite', true),
     avisarSinConfirmar: si('avisarSinConfirmar', true),
+    avisoDiario: si('avisoDiario', false),
+    horaAviso: leerHoraAviso(textos.horaAviso),
   };
 }
 
