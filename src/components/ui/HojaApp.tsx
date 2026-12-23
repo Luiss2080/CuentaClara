@@ -16,19 +16,23 @@ export type OpcionHojaDatos = {
   onPress?: () => void;
   /** Acción destructiva (se pinta en rojo). */
   peligro?: boolean;
-  /** Imagen de catálogo en lugar del ícono (por ejemplo, el oficio del trabajador). */
+  /** Imagen de catálogo en lugar del ícono (por ejemplo, la categoría del producto). */
   imagen?: ImageSourcePropType;
   /** Elemento a la derecha en lugar de la flecha (monto, insignia). */
   derecha?: ReactNode;
   /** Opción marcada como elegida. */
   elegida?: boolean;
+  /** Elemento a la izquierda en lugar del ícono (por ejemplo el avatar del cliente). */
+  inicio?: ReactNode;
 };
 
 /** Fila de lista con ícono de marca, texto, detalle y flecha (equivale a `OpcionHoja`). */
-export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, derecha, elegida }: OpcionHojaDatos) {
+export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, derecha, elegida, inicio }: OpcionHojaDatos) {
   const contenido = (
     <>
-      {peligro ? (
+      {inicio ? (
+        inicio
+      ) : peligro ? (
         <View style={estilos.iconoPeligro}>
           <Ionicons name={icono} size={22} color={colores.peligro} />
         </View>
