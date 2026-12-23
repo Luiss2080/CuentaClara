@@ -11,6 +11,7 @@ import { DialogosProvider } from '../src/components/ui';
 import { archivoTienda, DB_CUENTAS } from '../src/db';
 import { prepararCuentas, prepararTienda } from '../src/db/preparar';
 import { colores } from '../src/theme';
+import { PreferenciasProvider } from '../src/ui/preferencias';
 import { neutros } from '../src/ui/tokens';
 
 function Cargando() {
@@ -74,12 +75,14 @@ export default function RootLayout() {
 
   return (
     <SQLiteProvider databaseName={DB_CUENTAS} onInit={prepararCuentas}>
-      <DialogosProvider>
-        <SesionProvider>
-          <StatusBar style="light" />
-          <Raiz />
-        </SesionProvider>
-      </DialogosProvider>
+      <PreferenciasProvider>
+        <DialogosProvider>
+          <SesionProvider>
+            <StatusBar style="light" />
+            <Raiz />
+          </SesionProvider>
+        </DialogosProvider>
+      </PreferenciasProvider>
     </SQLiteProvider>
   );
 }

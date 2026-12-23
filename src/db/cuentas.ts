@@ -3,10 +3,10 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { generarSal, hashClave } from '../lib/hash';
 import { esRol, type Rol } from '../lib/roles';
 
-export type Usuario = { id: number; usuario: string; nombre: string; rol: Rol; tienda: string; activo: number };
+export type Usuario = { id: number; usuario: string; nombre: string; rol: Rol; tienda: string; activo: number; avatar?: string | null };
 type FilaUsuario = Usuario & { sal: string; clave_hash: string };
 
-const COLUMNAS = 'id, usuario, nombre, rol, tienda, activo';
+const COLUMNAS = 'id, usuario, nombre, rol, tienda, activo, avatar';
 
 export const MENSAJE_USUARIO_EXISTE = 'Ese usuario ya existe. Elige otro';
 
@@ -73,4 +73,19 @@ export async function leerSesion(db: SQLiteDatabase): Promise<number | null> {
 export async function guardarSesion(db: SQLiteDatabase, id: number | null): Promise<void> {
   if (id == null) await db.runAsync("DELETE FROM sesion WHERE clave = 'usuario_id'");
   else await db.runAsync("INSERT INTO sesion (clave, valor) VALUES ('usuario_id', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor", String(id));
+}
+
+/** Cambia el nombre visible y el avatar (clave «color:icono») del perfil. */
+export async function actualizarPerfil(db: SQLiteDatabase, id: number, datos: { nombre: string; avatar: string | null }): Promise<void> {
+  await db.runAsync('UPDATE usuarios SET nombre = ?, avatar = ? WHERE id = ?', datos.nombre.trim(), datos.avatar, id);
+}
+
+/** Preferencias de este teléfono (no dependen de la tienda). */
+export async function leerPreferencias(db: SQLiteDatabase): Promise<Record<string, string>> {
+  const filas = await db.getAllAsync<{ clave: string; valor: string }>("SELECT clave, valor FROM sesion WHERE clave LIKE 'pref:%'");
+  return Object.fromEntries(filas.map((f) => [f.clave.slice(5), f.valor]));
+}
+
+export async function guardarPreferencia(db: SQLiteDatabase, clave: string, valor: string): Promise<void> {
+  await db.runAsync('INSERT INTO sesion (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor', `pref:${clave}`, valor);
 }

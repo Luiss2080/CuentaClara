@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
-/** Devuelve true si el usuario pidió reducir el movimiento en el sistema. */
+import { usePreferencias } from '../../ui/preferencias';
+
+/** Devuelve true si el usuario pidió reducir el movimiento en el sistema o en Preferencias. */
 export function useReducirMovimiento() {
-  const [reducir, setReducir] = useState(false);
+  const { reducirMovimiento } = usePreferencias();
+  const [sistema, setSistema] = useState(false);
   useEffect(() => {
     let activo = true;
     AccessibilityInfo.isReduceMotionEnabled()
-      .then((valor) => activo && setReducir(valor))
+      .then((valor) => activo && setSistema(valor))
       .catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducir);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setSistema);
     return () => {
       activo = false;
       sub.remove();
     };
   }, []);
-  return reducir;
+  return sistema || reducirMovimiento;
 }
