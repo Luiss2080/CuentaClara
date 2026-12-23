@@ -9,6 +9,8 @@ import { FilaMovimiento } from '../src/components/FilaMovimiento';
 import { InsigniaDias } from '../src/components/InsigniaDias';
 import { Text } from '../src/components/Texto';
 import { useAvisos } from '../src/components/useAvisos';
+import { textoAvisoDiario } from '../src/lib/avisoDiario';
+import { programarAvisoDiario } from '../src/ui/notificaciones';
 import {
   AccesoRapido,
   Aparece,
@@ -65,7 +67,7 @@ export default function Inicio() {
   const db = useSQLiteContext();
   const { usuario, salir, puede } = useSesion();
   const { confirmar } = useDialogos();
-  const { ocultarMontos } = usePreferencias();
+  const { ocultarMontos, avisoDiario, horaAviso } = usePreferencias();
   const { esTablet } = useDiseno();
   const { sinLeer, cargar: cargarAvisos } = useAvisos();
   const [datos, setDatos] = useState<Datos | null>(null);
@@ -79,7 +81,7 @@ export default function Inicio() {
     setError(false);
     try {
       const dia = hoyISO();
-      const [tienda, clientes, periodo, semana, ultimos] = await Promise.all([
+      const [tienda, clientes, periodo, semana, ultimos, avisos] = await Promise.all([
         nombreTienda(db),
         resumenClientes(db, dia),
         resumenPeriodo(db, dia, dia),
@@ -87,6 +89,8 @@ export default function Inicio() {
         ultimosMovimientos(db, 5),
         cargarAvisos(),
       ]);
+      // El aviso diario se reprograma con lo pendiente de hoy (sin volver a pedir permiso).
+      if (avisoDiario) void programarAvisoDiario(horaAviso, textoAvisoDiario(avisos), false);
       setDatos({
         tienda,
         totales: totales(clientes),
@@ -100,7 +104,7 @@ export default function Inicio() {
       console.error(e);
       setError(true);
     }
-  }, [db, cargarAvisos]);
+  }, [db, cargarAvisos, avisoDiario, horaAviso]);
 
   useFocusEffect(
     useCallback(() => {
