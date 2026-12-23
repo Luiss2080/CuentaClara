@@ -24,13 +24,20 @@ CREATE INDEX idx_movimientos_cliente ON movimientos (cliente_id, fecha);
 CREATE INDEX idx_movimientos_fecha ON movimientos (fecha);
 CREATE INDEX idx_items_movimiento ON movimiento_items (movimiento_id);
 CREATE INDEX idx_productos_categoria ON productos (categoria);`,
+  // v3: clientes favoritos, avisos leídos, reclamos y sugerencias con su estado.
+  `ALTER TABLE clientes ADD COLUMN favorito INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS avisos_leidos (clave TEXT PRIMARY KEY, leido_en TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reclamos (id INTEGER PRIMARY KEY AUTOINCREMENT, tema TEXT NOT NULL, detalle TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'abierto', creado_en TEXT NOT NULL, actualizado_en TEXT NOT NULL, nota TEXT);
+CREATE INDEX IF NOT EXISTS idx_reclamos_estado ON reclamos (estado, creado_en);`,
 ];
 
 /** Tablas de datos de una tienda, en orden de inserción (respaldo y restauración). */
-export const TABLAS = ['clientes', 'productos', 'movimientos', 'movimiento_items', 'plantillas', 'ajustes'] as const;
+export const TABLAS = ['clientes', 'productos', 'movimientos', 'movimiento_items', 'plantillas', 'ajustes', 'avisos_leidos', 'reclamos'] as const;
 
 /** Base de cuentas: usuarios con rol y la sesión recordada. */
 export const MIGRACIONES_CUENTAS: string[] = [
   `CREATE TABLE usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL UNIQUE COLLATE NOCASE, nombre TEXT NOT NULL, rol TEXT NOT NULL, tienda TEXT NOT NULL, sal TEXT NOT NULL, clave_hash TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1, creado_en TEXT NOT NULL);
 CREATE TABLE sesion (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);`,
+  // v2: avatar del perfil (color e ícono) y preferencias del teléfono (en «sesion»).
+  `ALTER TABLE usuarios ADD COLUMN avatar TEXT;`,
 ];
