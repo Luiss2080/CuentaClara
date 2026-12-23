@@ -96,7 +96,7 @@ export default function Login() {
           </View>
         </View>
 
-        <Aparece className="-mt-[34px] mx-l z-[1]">
+        <Aparece className="z-[1] -mt-[34px] w-full max-w-hoja self-center px-l">
           <Hoja relleno={espacios.xl} className="gap-l">
             <TituloSeccion titulo="Iniciar sesión" subtitulo="Entra para anotar fiados y cobrar" />
             <Campo
