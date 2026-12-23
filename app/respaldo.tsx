@@ -9,6 +9,7 @@ import { Aparece, BotonDegradado, EncabezadoApp, FilaDato, Hoja, Pantalla, Titul
 import { compartirTexto, elegirArchivoTexto } from '../src/lib/archivos';
 import { fechaCorta } from '../src/lib/fechas';
 import { hoyISO } from '../src/lib/format';
+import { vaciarLibreta } from '../src/db/consultas';
 import { crearRespaldo, leerRespaldo, restaurarRespaldo, resumenRespaldo } from '../src/lib/respaldo';
 import { imagenes } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
@@ -59,6 +60,27 @@ export default function Respaldo() {
     }
   }
 
+  /** Privacidad: borra los datos de las personas después de dos confirmaciones. */
+  async function vaciar() {
+    const primero = await confirmar({
+      titulo: 'Vaciar la libreta',
+      mensaje: 'Se borran todos los clientes, fiados, abonos y reclamos. El catálogo, los mensajes y las cuentas se quedan. Guarda un respaldo antes si lo puedes necesitar.',
+      icono: 'trash-outline',
+      textoAceptar: 'Continuar',
+      peligro: true,
+    });
+    if (!primero) return;
+    const segundo = await confirmar({ titulo: '¿Seguro?', mensaje: 'Esta acción no se puede deshacer.', icono: 'warning-outline', textoAceptar: 'Vaciar libreta', peligro: true });
+    if (!segundo) return;
+    try {
+      await vaciarLibreta(db);
+      await avisar({ titulo: 'Libreta vacía', mensaje: 'Ya no quedan datos de clientes en este teléfono.', tipo: 'exito' });
+      router.replace('/');
+    } catch {
+      void avisar({ titulo: 'No se pudo vaciar', mensaje: 'Intenta de nuevo.', tipo: 'error' });
+    }
+  }
+
   return (
     <Pantalla encabezado={<EncabezadoApp titulo="Respaldo de datos" subtitulo="Guarda o restaura un archivo" onAtras={() => (router.canGoBack() ? router.back() : router.replace('/ajustes'))} />}>
       <Aparece>
@@ -78,6 +100,12 @@ export default function Respaldo() {
           <FilaDato etiqueta="Confirmaciones y firmas" valor="Sí" />
           <FilaDato etiqueta="Catálogo y mensajes" valor="Sí" />
           <FilaDato etiqueta="Usuarios y contraseñas" valor="No (quedan en el teléfono)" separador={false} />
+        </Hoja>
+      </Aparece>
+      <Aparece indice={2}>
+        <Hoja relleno={espacios.l} className="gap-m">
+          <TituloSeccion titulo="Borrar datos" subtitulo="Si dejas de usar la app o la pasas a otra persona" />
+          <BotonDegradado texto="Vaciar la libreta" icono="trash-outline" variante="peligro" onPress={vaciar} />
         </Hoja>
       </Aparece>
     </Pantalla>
