@@ -51,8 +51,16 @@ misma tienda y una dueña con la tienda vacía (estados vacíos).
 | 15 | `app/ajustes.tsx` | Perfil, cambio de contraseña, datos de la tienda, accesos de administración, cerrar sesión | Ambos | — |
 | 16 | `app/usuarios.tsx` | Ayudantes: crear, cambiar contraseña, desactivar | Dueño | — |
 | 17 | `app/respaldo.tsx` | Respaldo y restauración en archivo JSON | Dueño | F4-T2 |
+| 18 | `app/bienvenida.tsx` | Bienvenida en 3 pasos | — | — |
+| 19 | `app/avisos.tsx` | Avisos: deudas viejas, límite, sin confirmar | Ambos | HU-02, HU-03, HU-05 |
+| 20 | `app/estadisticas.tsx` | Gráficos: fiado vs cobrado por mes, antigüedad, top deudores | Dueño | HU-05 |
+| 21 | `app/historial.tsx` | Historial con filtros y rango de fechas | Ambos | HU-01 |
+| 22 | `app/ayuda.tsx` | Preguntas frecuentes con buscador | Ambos | — |
+| 23 | `app/reclamos.tsx` | Reclamos y sugerencias con estado | Ambos | — |
+| 24 | `app/preferencias.tsx` | Preferencias de la app y de los avisos | Ambos | — |
+| 25 | `app/acerca.tsx` | Versión, términos y privacidad | Ambos | — |
 
-Barra inferior (como CrucePass): Inicio · Clientes · **Fiar** (botón central elevado) · Cobrar · Ajustes.
+Barra inferior (como CrucePass): Inicio · Clientes · **Fiar** (botón central elevado) · Cobrar · Cuenta.
 
 ## 4. Datos (migración nueva, la publicada no se toca)
 
@@ -62,6 +70,7 @@ Barra inferior (como CrucePass): Inicio · Clientes · **Fiar** (botón central 
 - `productos`: `nombre`, `categoria`, `precio`, `activo`.
 - `plantillas`: `clave`, `nombre`, `texto`.
 - Índices por `cliente_id`, `fecha` y `movimiento_id`.
+- Migración 3: `clientes.favorito`, `avisos_leidos`, `reclamos`; cuentas v2: `usuarios.avatar`. Las migraciones van en cola por base y toleran columnas ya creadas.
 
 ## 5. Reglas (en `src/lib/`, con pruebas)
 
@@ -84,5 +93,5 @@ Prompts y lista en [IMAGENES-CODEX.md](IMAGENES-CODEX.md); catálogo central en 
 
 ## 8. Verificación
 
-`npx tsc --noEmit`, `npm test`, `npx expo lint` y capturas web (412×915) de todas las pantallas de cada rol en
+`npx tsc --noEmit`, `npm test`, `npx expo lint` y capturas web (412×915 y tablet 820×1180) de todas las pantallas de cada rol en
 `docs/capturas/`.
