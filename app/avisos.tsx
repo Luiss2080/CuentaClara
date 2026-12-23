@@ -78,7 +78,9 @@ export default function Avisos() {
     opciones(a.cliente, [
       { icono: 'person', texto: 'Ver ficha del cliente', onPress: () => void abrir(a) },
       { icono: 'logo-whatsapp', texto: 'Recordar por WhatsApp', onPress: () => void recordarCliente(a) },
-      a.leido ? { icono: 'mail-unread', texto: 'Marcar como no leído', onPress: () => void marcar(a, false) } : { icono: 'checkmark-done', texto: 'Marcar como leído', onPress: () => void marcar(a, true) },
+      a.leido
+        ? { icono: 'mail-unread', texto: 'Marcar como no leído', onPress: () => void marcar(a, false) }
+        : { icono: 'checkmark-done', texto: 'Marcar como leído', onPress: () => void marcar(a, true) },
     ]);
   }
 
@@ -112,19 +114,21 @@ export default function Avisos() {
       }
     >
       <Aparece>
-        <Chips<Filtro>
-          etiqueta="Filtrar avisos"
-          deslizable
-          valor={filtro}
-          onCambiar={setFiltro}
-          opciones={[
-            { valor: 'todos', texto: 'Todos', contador: avisos?.length },
-            { valor: 'sin_leer', texto: 'Sin leer', icono: 'mail-unread-outline', contador: sinLeer },
-            { valor: 'deuda_vieja', texto: 'Deudas viejas', icono: 'alarm-outline', contador: cuenta('deuda_vieja') },
-            { valor: 'limite', texto: 'Límite', icono: 'speedometer-outline', contador: cuenta('limite') },
-            { valor: 'sin_confirmar', texto: 'Sin confirmar', icono: 'create-outline', contador: cuenta('sin_confirmar') },
-          ]}
-        />
+        <Hoja relleno={12}>
+          <Chips<Filtro>
+            etiqueta="Filtrar avisos"
+            deslizable
+            valor={filtro}
+            onCambiar={setFiltro}
+            opciones={[
+              { valor: 'todos', texto: 'Todos', contador: avisos?.length },
+              { valor: 'sin_leer', texto: 'Sin leer', icono: 'mail-unread-outline', contador: sinLeer },
+              { valor: 'deuda_vieja', texto: 'Deudas viejas', icono: 'alarm-outline', contador: cuenta('deuda_vieja') },
+              { valor: 'limite', texto: 'Límite', icono: 'speedometer-outline', contador: cuenta('limite') },
+              { valor: 'sin_confirmar', texto: 'Sin confirmar', icono: 'create-outline', contador: cuenta('sin_confirmar') },
+            ]}
+          />
+        </Hoja>
       </Aparece>
 
       {!avisos ? (
@@ -170,22 +174,24 @@ export default function Avisos() {
 function FilaAviso({ aviso, onPress, onMenu }: { aviso: AvisoConEstado; onPress: () => void; onMenu: () => void }) {
   const i = ICONO[aviso.tipo];
   return (
-    <Pulsa onPress={onPress} onLongPress={onMenu} accessibilityLabel={`${aviso.leido ? '' : 'Sin leer. '}${aviso.titulo}. ${aviso.detalle}`} className="flex-row items-center gap-m px-l py-m">
-      <View className={`h-11 w-11 items-center justify-center rounded-icono ${i.fondo}`}>
-        <Ionicons name={i.icono} size={22} color={i.color} />
-      </View>
-      <View className="flex-1">
-        <Text className={`text-[15px] text-tinta ${aviso.leido ? 'font-media' : 'font-extra'}`} numberOfLines={2}>
-          {aviso.titulo}
-        </Text>
-        <Text className="mt-px text-[13px] text-gris" numberOfLines={2}>
-          {aviso.detalle}
-        </Text>
-      </View>
-      {aviso.leido ? null : <View className="h-[10px] w-[10px] rounded-pildora bg-marca" accessibilityElementsHidden />}
-      <Pulsa onPress={onMenu} accessibilityLabel={`Opciones de ${aviso.cliente}`} hitSlop={8} className="h-9 w-9 items-center justify-center rounded-pildora">
+    <View className="flex-row items-center pr-s">
+      <Pulsa onPress={onPress} onLongPress={onMenu} accessibilityLabel={`${aviso.leido ? '' : 'Sin leer. '}${aviso.titulo}. ${aviso.detalle}`} className="flex-1 flex-row items-center gap-m py-m pl-l">
+        <View className={`h-11 w-11 items-center justify-center rounded-icono ${i.fondo}`}>
+          <Ionicons name={i.icono} size={22} color={i.color} />
+        </View>
+        <View className="flex-1">
+          <Text className={`text-[15px] text-tinta ${aviso.leido ? 'font-media' : 'font-extra'}`} numberOfLines={2}>
+            {aviso.titulo}
+          </Text>
+          <Text className="mt-px text-[13px] text-gris" numberOfLines={2}>
+            {aviso.detalle}
+          </Text>
+        </View>
+        {aviso.leido ? null : <View className="h-[10px] w-[10px] rounded-pildora bg-marca" accessibilityElementsHidden />}
+      </Pulsa>
+      <Pulsa onPress={onMenu} accessibilityLabel={`Opciones de ${aviso.cliente}`} hitSlop={8} className="ml-xs h-9 w-9 items-center justify-center rounded-pildora">
         <Ionicons name="ellipsis-vertical" size={18} color={colores.textoSuave} />
       </Pulsa>
-    </Pulsa>
+    </View>
   );
 }
