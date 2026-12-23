@@ -7,7 +7,25 @@ import { Pressable, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
-import { Aparece, Avatar, BotonDegradado, Campo, EncabezadoApp, Hoja, HojaApp, ICONOS_AVATAR, Insignia, OpcionHoja, Pantalla, Pulsa, Separador, TituloSeccion, TONOS, leerAvatar, useDialogos } from '../src/components/ui';
+import {
+  Aparece,
+  Avatar,
+  BotonDegradado,
+  Campo,
+  EncabezadoApp,
+  Hoja,
+  HojaApp,
+  ICONOS_AVATAR,
+  Insignia,
+  OpcionHoja,
+  Pantalla,
+  Pulsa,
+  Separador,
+  TituloSeccion,
+  TONOS,
+  leerAvatar,
+  useDialogos,
+} from '../src/components/ui';
 import { guardarAjuste, leerAjuste } from '../src/db/ajustes';
 import { CLAVE_MIN } from '../src/lib/roles';
 import { validarNombre } from '../src/lib/validacion';
@@ -200,7 +218,9 @@ export default function Ajustes() {
         <Aparece indice={3}>
           <Hoja relleno={espacios.l} className="gap-[6px]">
             <TituloSeccion titulo="Cuenta de ayudante" />
-            <Text className="text-[13.5px] leading-[19px] text-gris">Puedes anotar fiados y abonos, pedir confirmaciones y mandar recordatorios. Los reportes, el catálogo y los ajustes de la tienda los maneja el dueño.</Text>
+            <Text className="text-[13.5px] leading-[19px] text-gris">
+              Puedes anotar fiados y abonos, pedir confirmaciones y mandar recordatorios. Los reportes, el catálogo y los ajustes de la tienda los maneja el dueño.
+            </Text>
           </Hoja>
         </Aparece>
       )}

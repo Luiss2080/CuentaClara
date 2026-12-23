@@ -93,7 +93,16 @@ export default function Reclamos() {
     <Hoja relleno={espacios.xl} className="gap-l" curva>
       <TituloSeccion titulo="Nuevo" subtitulo="Queda guardado en este teléfono" />
       <Chips etiqueta="Tema" valor={tema} onCambiar={setTema} opciones={TEMAS.map((t) => ({ valor: t, texto: t }))} />
-      <Campo etiqueta="Cuéntanos qué pasó" icono="chatbox-ellipses" placeholder="Por ejemplo: al compartir el PDF no se abre WhatsApp" value={detalle} onChangeText={setDetalle} error={error} multiline ayuda={`${detalle.trim().length} de 600`} />
+      <Campo
+        etiqueta="Cuéntanos qué pasó"
+        icono="chatbox-ellipses"
+        placeholder="Por ejemplo: al compartir el PDF no se abre WhatsApp"
+        value={detalle}
+        onChangeText={setDetalle}
+        error={error}
+        multiline
+        ayuda={`${detalle.trim().length} de 600`}
+      />
       <BotonDegradado texto="Guardar" icono="checkmark" onPress={() => void guardar()} cargando={guardando} />
     </Hoja>
   );
@@ -105,7 +114,10 @@ export default function Reclamos() {
         deslizable
         valor={filtro}
         onCambiar={setFiltro}
-        opciones={[{ valor: 'todos', texto: 'Todos', contador: lista?.length }, ...PASOS.map((e) => ({ valor: e, texto: ESTADO[e].texto, contador: (lista ?? []).filter((r) => r.estado === e).length }))]}
+        opciones={[
+          { valor: 'todos', texto: 'Todos', contador: lista?.length },
+          ...PASOS.map((e) => ({ valor: e, texto: ESTADO[e].texto, contador: (lista ?? []).filter((r) => r.estado === e).length })),
+        ]}
       />
       {!lista ? (
         <Cargando filas={3} />

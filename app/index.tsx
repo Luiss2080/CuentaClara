@@ -272,7 +272,11 @@ export default function Inicio() {
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-l" contentContainerClassName="gap-m px-l py-xs">
                     {datos.favoritos.map((c, i) => (
                       <Aparece key={c.id} indice={i}>
-                        <Pulsa onPress={() => router.push(`/cliente/${c.id}`)} accessibilityLabel={`${c.nombre}, ${c.saldo > 0 ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`} className="w-[104px] items-center gap-xs rounded-tarjeta bg-superficie px-s py-m shadow-tarjeta">
+                        <Pulsa
+                          onPress={() => router.push(`/cliente/${c.id}`)}
+                          accessibilityLabel={`${c.nombre}, ${c.saldo > 0 ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`}
+                          className="w-[104px] items-center gap-xs rounded-tarjeta bg-superficie px-s py-m shadow-tarjeta"
+                        >
                           <Avatar nombre={c.nombre} tamano={48} />
                           <Text className="text-center font-extra text-[13.5px] text-tinta" numberOfLines={1}>
                             {c.nombre.split(' ')[0]}

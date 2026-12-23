@@ -25,7 +25,14 @@ export default function Ayuda() {
       </Aparece>
 
       {temas.length === 0 ? (
-        <Aviso titulo="No encontramos esa pregunta" mensaje="Prueba con otra palabra o cuéntanos tu duda en Reclamos y sugerencias." imagen={imagenes.vacios.ayuda} accion="Escribir una sugerencia" iconoAccion="chatbox-ellipses" onAccion={() => router.push('/reclamos')} />
+        <Aviso
+          titulo="No encontramos esa pregunta"
+          mensaje="Prueba con otra palabra o cuéntanos tu duda en Reclamos y sugerencias."
+          imagen={imagenes.vacios.ayuda}
+          accion="Escribir una sugerencia"
+          iconoAccion="chatbox-ellipses"
+          onAccion={() => router.push('/reclamos')}
+        />
       ) : (
         <View className={esTablet ? 'flex-row flex-wrap gap-l' : 'gap-l'}>
           {temas.map((t, ti) => (

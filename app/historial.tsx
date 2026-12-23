@@ -180,7 +180,11 @@ export default function Historial() {
       {!lista ? (
         <Cargando filas={6} />
       ) : lista.length === 0 ? (
-        <Aviso titulo="No hay movimientos" mensaje={buscado || tipo !== 'todos' || rango !== 'todo' ? 'Prueba con otro filtro o quita la búsqueda.' : 'Anota el primer fiado con el botón Fiar.'} imagen={imagenes.vacios.busqueda} />
+        <Aviso
+          titulo="No hay movimientos"
+          mensaje={buscado || tipo !== 'todos' || rango !== 'todo' ? 'Prueba con otro filtro o quita la búsqueda.' : 'Anota el primer fiado con el botón Fiar.'}
+          imagen={imagenes.vacios.busqueda}
+        />
       ) : (
         grupos.map((g, gi) => (
           <Aparece key={(g.dia ?? 'monto') + gi} indice={gi + 2} className="gap-s">

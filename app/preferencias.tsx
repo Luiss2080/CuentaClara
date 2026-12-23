@@ -34,20 +34,20 @@ export default function Preferencias() {
           <Separador />
           <Interruptor icono="speedometer" texto="Clientes cerca del límite" detalle="Desde el 80 % del límite de crédito" valor={p.avisarLimite} onCambiar={(v) => p.cambiar('avisarLimite', v)} />
           <Separador />
-          <Interruptor icono="create" texto="Fiados sin confirmar" detalle="Para pedir la firma o el OK por WhatsApp" valor={p.avisarSinConfirmar} onCambiar={(v) => p.cambiar('avisarSinConfirmar', v)} />
+          <Interruptor
+            icono="create"
+            texto="Fiados sin confirmar"
+            detalle="Para pedir la firma o el OK por WhatsApp"
+            valor={p.avisarSinConfirmar}
+            onCambiar={(v) => p.cambiar('avisarSinConfirmar', v)}
+          />
         </Hoja>
       </Aparece>
 
       <Aparece indice={1}>
         <Hoja relleno={espacios.l} className="gap-s">
           <TituloSeccion titulo="Privacidad y pantalla" />
-          <Interruptor
-            icono="eye-off"
-            texto="Ocultar montos al abrir"
-            detalle="El total del inicio se ve al tocar el ojo"
-            valor={p.ocultarMontos}
-            onCambiar={(v) => p.cambiar('ocultarMontos', v)}
-          />
+          <Interruptor icono="eye-off" texto="Ocultar montos al abrir" detalle="El total del inicio se ve al tocar el ojo" valor={p.ocultarMontos} onCambiar={(v) => p.cambiar('ocultarMontos', v)} />
           <Separador />
           <Interruptor
             icono="sparkles"
