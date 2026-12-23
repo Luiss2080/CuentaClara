@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -13,7 +14,13 @@ import { ESLOGAN, colores } from '../src/theme';
 import { imagenes, proporciones } from '../src/ui/imagenes';
 import { espacios, fuentes, neutros, radios } from '../src/ui/tokens';
 
-const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({ etiqueta: c.etiqueta, detalle: c.detalle, icono: c.icono, usuario: c.usuario, clave: c.clave }));
+const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({
+  etiqueta: c.etiqueta,
+  detalle: c.detalle,
+  icono: c.icono,
+  usuario: c.usuario,
+  clave: c.clave,
+}));
 
 export default function Login() {
   const { top } = useSafeAreaInsets();
@@ -23,7 +30,11 @@ export default function Login() {
   const [clave, setClave] = useState('');
   const [recordar, setRecordar] = useState(true);
   const [elegida, setElegida] = useState<string | null>(null);
-  const [errores, setErrores] = useState<{ usuario?: string; clave?: string; general?: string }>({});
+  const [errores, setErrores] = useState<{
+    usuario?: string;
+    clave?: string;
+    general?: string;
+  }>({});
   const [enviando, setEnviando] = useState(false);
 
   function elegirCuenta(c: CuentaDemo) {
@@ -60,6 +71,15 @@ export default function Login() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.scroll} bounces={false} showsVerticalScrollIndicator={false}>
         <View style={estilos.cabecera}>
           <ImagenAncha source={imagenes.cabeceraLogin} proporcion={proporciones.cabeceraLogin} />
+          {/* Velo claro a la izquierda para que el nombre se lea sobre la foto de la tienda. */}
+          <LinearGradient
+            colors={['rgba(240,249,255,0.97)', 'rgba(240,249,255,0.85)', 'rgba(240,249,255,0)']}
+            locations={[0, 0.45, 0.75]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
           <View style={[estilos.marca, { top: top + espacios.xl }]}>
             <Image source={imagenes.logo} style={estilos.logo} accessibilityLabel="Logo de CuentaClara" />
             <Text style={estilos.nombre} accessibilityRole="header">
@@ -143,32 +163,110 @@ export default function Login() {
   );
 }
 
-const halo = { textShadowColor: 'rgba(255,255,255,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } } as const;
+const halo = {
+  textShadowColor: 'rgba(255,255,255,0.9)',
+  textShadowRadius: 8,
+  textShadowOffset: { width: 0, height: 0 },
+} as const;
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
   scroll: { flexGrow: 1 },
   cabecera: { overflow: 'hidden', maxHeight: 330 },
   marca: { position: 'absolute', left: espacios.xl, gap: 2 },
-  logo: { width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: colores.blanco },
-  nombre: { fontSize: 32, fontFamily: fuentes.extra, color: colores.oscuro, letterSpacing: -0.5, marginTop: 8, ...halo },
+  logo: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    borderWidth: 3,
+    borderColor: colores.blanco,
+  },
+  nombre: {
+    fontSize: 32,
+    fontFamily: fuentes.extra,
+    color: colores.oscuro,
+    letterSpacing: -0.5,
+    marginTop: 8,
+    ...halo,
+  },
   nombreAcento: { color: colores.secundario },
-  eslogan: { color: colores.oscuro, fontSize: 13.5, fontFamily: fuentes.negrita, maxWidth: 210, ...halo },
+  eslogan: {
+    color: colores.oscuro,
+    fontSize: 13.5,
+    fontFamily: fuentes.negrita,
+    maxWidth: 210,
+    ...halo,
+  },
   // La hoja se monta sobre la cabecera (margen en una vista envolvente, con zIndex para web).
   contenedorHoja: { marginTop: -34, marginHorizontal: espacios.l, zIndex: 1 },
   hoja: { gap: espacios.l },
-  opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: espacios.s },
-  recordar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
-  casilla: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: colores.primario, alignItems: 'center', justifyContent: 'center' },
-  casillaActiva: { backgroundColor: colores.secundario, borderColor: colores.secundario },
-  recordarTexto: { color: neutros.tinta, fontSize: 14, fontFamily: fuentes.media },
+  opciones: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: espacios.s,
+  },
+  recordar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 40,
+  },
+  casilla: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: colores.primario,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  casillaActiva: {
+    backgroundColor: colores.secundario,
+    borderColor: colores.secundario,
+  },
+  recordarTexto: {
+    color: neutros.tinta,
+    fontSize: 14,
+    fontFamily: fuentes.media,
+  },
   enlace: { minHeight: 40, justifyContent: 'center' },
-  enlaceTexto: { color: colores.secundario, fontSize: 14, fontFamily: fuentes.extra },
-  alerta: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FEF2F2', borderRadius: radios.campo, padding: 12 },
-  alertaTexto: { color: colores.peligro, flex: 1, fontSize: 13.5, fontFamily: fuentes.negrita },
-  registro: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  enlaceTexto: {
+    color: colores.secundario,
+    fontSize: 14,
+    fontFamily: fuentes.extra,
+  },
+  alerta: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    backgroundColor: '#FEF2F2',
+    borderRadius: radios.campo,
+    padding: 12,
+  },
+  alertaTexto: {
+    color: colores.peligro,
+    flex: 1,
+    fontSize: 13.5,
+    fontFamily: fuentes.negrita,
+  },
+  registro: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    flexWrap: 'wrap',
+  },
   registroTexto: { color: neutros.gris, fontSize: 14 },
-  pie: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', marginTop: espacios.l, paddingHorizontal: espacios.l },
+  pie: {
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: espacios.l,
+    paddingHorizontal: espacios.l,
+  },
   pieTexto: { color: neutros.gris, fontSize: 12 },
   pieImagen: { marginTop: espacios.m, opacity: 0.95 },
 });
