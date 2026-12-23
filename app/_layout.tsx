@@ -1,5 +1,6 @@
 import '../global.css';
 import '../src/ui/interop';
+import { useAbrirDesdeAviso } from '../src/ui/notificaciones';
 
 import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, useFonts } from '@expo-google-fonts/nunito';
 import { Stack } from 'expo-router';
@@ -29,6 +30,7 @@ function Cargando() {
  */
 function Raiz() {
   const { cargando, usuario, puede, tiendaNueva } = useSesion();
+  useAbrirDesdeAviso(!!usuario);
   if (cargando) return <Cargando />;
 
   const pila = (
