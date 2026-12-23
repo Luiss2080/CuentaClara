@@ -113,6 +113,16 @@ export async function borrarCliente(db: SQLiteDatabase, id: number): Promise<voi
   });
 }
 
+/**
+ * Borra todos los datos de las personas: clientes, fiados, abonos, avisos leídos y reclamos.
+ * Se quedan el catálogo, las plantillas y los datos de la tienda (privacidad: datos borrables).
+ */
+export async function vaciarLibreta(db: SQLiteDatabase): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    for (const tabla of ['movimiento_items', 'movimientos', 'clientes', 'avisos_leidos', 'reclamos']) await db.runAsync(`DELETE FROM ${tabla}`);
+  });
+}
+
 export async function cambiarFavorito(db: SQLiteDatabase, id: number, favorito: boolean): Promise<void> {
   await db.runAsync('UPDATE clientes SET favorito = ? WHERE id = ?', favorito ? 1 : 0, id);
 }
