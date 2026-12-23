@@ -19,7 +19,7 @@
 | Reporte | `app/reportes.tsx` | Antigüedad por tramos, mes, PDF y CSV |
 | Catálogo | `app/productos.tsx` | Productos por categoría, catálogo sugerido |
 | Ayudantes | `app/usuarios.tsx` | Cuentas del mostrador |
-| Respaldo | `app/respaldo.tsx` | Guardar y restaurar un archivo |
+| Respaldo | `app/respaldo.tsx` | Guardar y restaurar un archivo; vaciar la libreta con doble confirmación |
 | Cuenta | `app/ajustes.tsx` | Perfil con avatar, contraseña, preferencias, ayuda, datos de la tienda, administración, cerrar sesión |
 | Bienvenida | `app/bienvenida.tsx` | Tres pasos la primera vez, con «Saltar» |
 | Avisos | `app/avisos.tsx` | Deudas viejas, clientes sobre o cerca del límite y fiados sin confirmar; leído/no leído y «Deshacer» |
@@ -33,7 +33,9 @@
 Además: clientes favoritos (estrella en la ficha, fila en Inicio y menú al mantener presionado), contador animado del saldo,
 toasts con «Deshacer», selector de fecha con calendario, gráficos SVG y diseño adaptable: en tablet (≥ 768 px) el contenido
 se centra, las listas de clientes van en 2 o 3 columnas y los formularios en 2 columnas. Estilos con NativeWind
-(Tailwind) usando los tokens de `tailwind.config.js`.
+(Tailwind) usando los tokens de `tailwind.config.js`. Aviso diario local con expo-notifications (solo en el teléfono;
+sin permiso se explica y queda la campana). Clientes se dibuja de a 60 con «Ver más» (prueba con 1.000 clientes).
+Guía para la tienda en [GUIA-DE-USO.md](GUIA-DE-USO.md).
 
 Reglas con pruebas en `src/lib/__tests__` y `src/db/__tests__`.
 
@@ -41,4 +43,6 @@ Reglas con pruebas en `src/lib/__tests__` y `src/db/__tests__`.
 - Tamaño de letra ajustable y tema oscuro (las preferencias existen, falta la paleta oscura).
 - Revisar en un teléfono real las sombras de NativeWind y las animaciones (se probó en la vista web).
 - Piloto en teléfonos Android reales (la vista web es solo para probar).
+- Aviso diario: probar en un teléfono (la vista web no tiene notificaciones).
+- APK y release v1.0.0.
 - Confirmación con enlace web (necesita servidor; hoy se confirma con firma o con la respuesta «OK código»).
