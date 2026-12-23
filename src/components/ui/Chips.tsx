@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { colores } from '../../theme';
-import { espacios, fuentes, neutros, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { Pulsa } from './Pulsa';
 
@@ -35,13 +34,13 @@ export function Chips<T extends string | number>({ opciones, valor, onCambiar, e
         accessibilityState={{ selected: activo }}
         accessibilityLabel={o.texto}
         onPress={() => onCambiar(o.valor)}
-        style={[estilos.chip, activo && estilos.activo]}
+        className={`min-h-[40px] flex-row items-center gap-[6px] rounded-pildora border-[1.5px] px-[14px] ${activo ? 'border-marca-secundario bg-marca-secundario' : 'border-linea bg-superficie'}`}
       >
         {o.icono ? <Ionicons name={o.icono} size={16} color={activo ? colores.blanco : colores.secundario} /> : null}
-        <Text style={[estilos.texto, activo && estilos.textoActivo]}>{o.texto}</Text>
+        <Text className={`font-negrita text-[14px] ${activo ? 'text-white' : 'text-tinta'}`}>{o.texto}</Text>
         {o.contador != null ? (
-          <View style={[estilos.contador, activo && estilos.contadorActivo]}>
-            <Text style={[estilos.contadorTexto, activo && { color: colores.secundario }]}>{o.contador}</Text>
+          <View className={`h-[22px] min-w-[22px] items-center justify-center rounded-pildora px-[6px] ${activo ? 'bg-white' : 'bg-marca-suave'}`}>
+            <Text className="font-extra text-[12px] text-marca-secundario">{o.contador}</Text>
           </View>
         ) : null}
       </Pulsa>
@@ -49,55 +48,14 @@ export function Chips<T extends string | number>({ opciones, valor, onCambiar, e
   });
   if (deslizable) {
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.deslizable} accessibilityRole="radiogroup" accessibilityLabel={etiqueta}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="flex-row gap-s pr-s" accessibilityRole="radiogroup" accessibilityLabel={etiqueta}>
         {chips}
       </ScrollView>
     );
   }
   return (
-    <View style={estilos.fila} accessibilityRole="radiogroup" accessibilityLabel={etiqueta}>
+    <View className="flex-row flex-wrap gap-s" accessibilityRole="radiogroup" accessibilityLabel={etiqueta}>
       {chips}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s },
-  deslizable: {
-    flexDirection: 'row',
-    gap: espacios.s,
-    paddingRight: espacios.s,
-  },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: radios.pildora,
-    backgroundColor: neutros.blanco,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  activo: {
-    backgroundColor: colores.secundario,
-    borderColor: colores.secundario,
-  },
-  texto: { fontSize: 14, fontFamily: fuentes.negrita, color: neutros.tinta },
-  textoActivo: { color: colores.blanco },
-  contador: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    paddingHorizontal: 6,
-    backgroundColor: colores.suave,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  contadorActivo: { backgroundColor: colores.blanco },
-  contadorTexto: {
-    fontSize: 12,
-    fontFamily: fuentes.extra,
-    color: colores.secundario,
-  },
-});
