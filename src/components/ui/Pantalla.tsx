@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
+import { ScrollView, View, type RefreshControlProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { espacios, neutros } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { BarraInferior, ALTO_TOTAL_BARRA } from './BarraInferior';
 
 type Props = {
@@ -18,21 +18,25 @@ type Props = {
   barra?: string;
 };
 
-/** Marco común: fondo claro, cabecera de marca y contenido que se monta encima con scroll. */
+/**
+ * Marco común: fondo claro, cabecera de marca y contenido que se monta encima con scroll.
+ * En tablet el contenido, el pie y la barra quedan centrados con un ancho máximo de 960 px.
+ */
 export function Pantalla({ encabezado, children, solape = 30, refreshControl, pie, barra }: Props) {
   const { bottom } = useSafeAreaInsets();
   const abajo = Math.max(bottom, 10);
   const reservado = barra ? ALTO_TOTAL_BARRA + abajo + espacios.l : pie ? espacios.l : espacios.xxl + bottom;
   return (
-    <View style={estilos.raiz}>
+    <View className="flex-1 bg-fondo">
       {encabezado}
       {/* El margen va en una vista envolvente: en web, el ScrollView aplicaba su marginTop
-          también al contenido, que quedaba recortado arriba. zIndex: las capas absolutas de
+          también al contenido, que quedaba recortado arriba. z-index: las capas absolutas de
           la cabecera se pintaban encima del contenido que la solapa. */}
-      <View style={[estilos.scroll, { marginTop: -solape }]}>
+      <View className="z-[1] flex-1" style={{ marginTop: -solape }}>
         <ScrollView
-          style={estilos.scroll}
-          contentContainerStyle={[estilos.contenido, { paddingBottom: reservado }]}
+          className="z-[1] flex-1"
+          contentContainerClassName="w-full max-w-contenido self-center gap-l px-l"
+          contentContainerStyle={{ paddingBottom: reservado }}
           refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -40,32 +44,18 @@ export function Pantalla({ encabezado, children, solape = 30, refreshControl, pi
           {children}
         </ScrollView>
       </View>
-      {pie ? <View style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>{pie}</View> : null}
+      {pie ? (
+        <View className="z-[2] rounded-t-tarjeta bg-superficie px-xl pt-m shadow-pie" style={{ paddingBottom: bottom + espacios.m }}>
+          <View className="w-full max-w-contenido self-center">{pie}</View>
+        </View>
+      ) : null}
       {barra ? (
-        <View style={[estilos.barra, { paddingBottom: abajo }]} pointerEvents="box-none">
-          <BarraInferior activa={barra} />
+        <View className="absolute inset-x-0 bottom-0 z-[3] items-center" style={{ paddingBottom: abajo }} pointerEvents="box-none">
+          <View className="w-full max-w-[640px]">
+            <BarraInferior activa={barra} />
+          </View>
         </View>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
-  scroll: { flex: 1, zIndex: 1 },
-  contenido: { paddingHorizontal: espacios.l, gap: espacios.l },
-  pie: {
-    zIndex: 2,
-    paddingHorizontal: espacios.xl,
-    paddingTop: espacios.m,
-    backgroundColor: neutros.blanco,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: -4 },
-    elevation: 12,
-  },
-  barra: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3 },
-});
