@@ -7,9 +7,10 @@ import { useAvisos } from '../src/components/useAvisos';
 import { HORAS_AVISO, textoAvisoDiario, type HoraAviso } from '../src/lib/avisoDiario';
 import { avisosDisponibles, cancelarAvisoDiario, programarAvisoDiario } from '../src/ui/notificaciones';
 import { usePreferencias } from '../src/ui/preferencias';
+import type { TamanoTexto, Tema } from '../src/ui/tema';
 import { espacios } from '../src/ui/tokens';
 
-/** Preferencias del teléfono: avisos, montos ocultos, animaciones y la bienvenida. */
+/** Preferencias del teléfono: tema, tamaño de letra, avisos, montos ocultos, animaciones y la bienvenida. */
 export default function Preferencias() {
   const p = usePreferencias();
   const { toast, avisar } = useDialogos();
@@ -48,6 +49,43 @@ export default function Preferencias() {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
+        <Hoja relleno={espacios.l} className="gap-s">
+          <TituloSeccion titulo="Apariencia" subtitulo="Cómo se ve la app en este teléfono" />
+          <View className="gap-s py-s">
+            <Text className="font-extra text-[15px] text-tinta">Tema</Text>
+            <Chips<Tema>
+              etiqueta="Tema de la app"
+              valor={p.tema}
+              onCambiar={(v) => p.cambiar('tema', v)}
+              opciones={[
+                { valor: 'claro', texto: 'Claro', icono: 'sunny-outline' },
+                { valor: 'oscuro', texto: 'Oscuro', icono: 'moon-outline' },
+                { valor: 'sistema', texto: 'Sistema', icono: 'phone-portrait-outline' },
+              ]}
+            />
+            <Text className="text-[13px] text-gris">«Sistema» usa el mismo tema que tu teléfono.</Text>
+          </View>
+          <Separador />
+          <View className="gap-s py-s">
+            <Text className="font-extra text-[15px] text-tinta">Tamaño de la letra</Text>
+            <Chips<TamanoTexto>
+              etiqueta="Tamaño de la letra"
+              valor={p.tamanoTexto}
+              onCambiar={(v) => p.cambiar('tamanoTexto', v)}
+              opciones={[
+                { valor: 'normal', texto: 'Normal' },
+                { valor: 'grande', texto: 'Grande' },
+                { valor: 'muy_grande', texto: 'Muy grande' },
+              ]}
+            />
+            <View className="rounded-campo bg-fondo p-m">
+              <Text className="text-[15px] text-tinta">Así se ve el texto: Ana debe Bs 120,50 desde el lunes.</Text>
+            </View>
+          </View>
+        </Hoja>
+      </Aparece>
+
+      <Aparece indice={1}>
         <Hoja relleno={espacios.l} className="gap-s">
           <TituloSeccion titulo="Avisos" subtitulo="Qué aparece en la campana del inicio" />
           <View className="gap-s py-s">
@@ -95,7 +133,7 @@ export default function Preferencias() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={1}>
+      <Aparece indice={2}>
         <Hoja relleno={espacios.l} className="gap-s">
           <TituloSeccion titulo="Privacidad y pantalla" />
           <Interruptor icono="eye-off" texto="Ocultar montos al abrir" detalle="El total del inicio se ve al tocar el ojo" valor={p.ocultarMontos} onCambiar={(v) => p.cambiar('ocultarMontos', v)} />
@@ -110,7 +148,7 @@ export default function Preferencias() {
         </Hoja>
       </Aparece>
 
-      <Aparece indice={2}>
+      <Aparece indice={3}>
         <Hoja relleno={espacios.l} className="gap-s">
           <TituloSeccion titulo="Bienvenida" />
           <Interruptor
@@ -125,7 +163,7 @@ export default function Preferencias() {
           />
         </Hoja>
       </Aparece>
-      <Text className="px-s text-center text-[12.5px] text-gris">El tamaño de la letra sigue la configuración del teléfono.</Text>
+      <Text className="px-s text-center text-[12.5px] text-gris">El tamaño elegido se suma al que tengas en los ajustes del teléfono.</Text>
     </Pantalla>
   );
 }
