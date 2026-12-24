@@ -2,31 +2,28 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Image, Pressable, RefreshControl, View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { FilaMovimiento } from '../src/components/FilaMovimiento';
 import { InsigniaDias } from '../src/components/InsigniaDias';
 import { Text } from '../src/components/Texto';
+import { HoySemana } from '../src/components/inicio/HoySemana';
+import { AccesosInicio, DatoChip, FavoritosInicio } from '../src/components/inicio/Piezas';
 import { useAvisos } from '../src/components/useAvisos';
 import { textoAvisoDiario } from '../src/lib/avisoDiario';
 import { programarAvisoDiario } from '../src/ui/notificaciones';
 import {
-  AccesoRapido,
   Aparece,
   Avatar,
   Aviso,
-  BarrasDobles,
   BotonRedondo,
   Cargando,
   ContadorMonto,
   EncabezadoApp,
   Hoja,
-  IconoMarca,
-  Leyenda,
   OpcionHoja,
   Pantalla,
-  Pulsa,
   Separador,
   TituloSeccion,
   useDialogos,
@@ -45,9 +42,8 @@ import {
   type Periodo,
   type Totales,
 } from '../src/db/consultas';
-import { hace, inicialDia, saludo } from '../src/lib/fechas';
-import { formatearMonto, hoyISO, montoCorto } from '../src/lib/format';
-import { colores } from '../src/theme';
+import { hace, saludo } from '../src/lib/fechas';
+import { formatearMonto, hoyISO } from '../src/lib/format';
 import { useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
 import { usePreferencias } from '../src/ui/preferencias';
@@ -149,16 +145,6 @@ export default function Inicio() {
     />
   );
 
-  const accesos = (
-    <>
-      <AccesoRapido icono="cart" titulo="Fiar" detalle="anotar lo que lleva" onPress={() => router.push('/fiado')} />
-      <AccesoRapido icono="cash" titulo="Abonar" detalle="registrar un pago" onPress={() => router.push('/abono')} />
-      <AccesoRapido icono="receipt" titulo="Historial" detalle="con filtros" onPress={() => router.push('/historial')} />
-      {esTablet || !dueno ? <AccesoRapido icono="logo-whatsapp" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} /> : null}
-      {dueno ? <AccesoRapido icono="stats-chart" titulo="Estadísticas" detalle="gráficos del mes" onPress={() => router.push('/estadisticas')} /> : null}
-    </>
-  );
-
   return (
     <Pantalla
       encabezado={encabezado}
@@ -221,34 +207,7 @@ export default function Inicio() {
 
           {/* Accesos rápidos: deslizables en celular, en fila en tablet */}
           <Aparece indice={1}>
-            {esTablet ? (
-              <View className="flex-row gap-m">{accesos}</View>
-            ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-l" contentContainerClassName="gap-m px-l py-xs">
-                <View className="w-[118px]">
-                  <AccesoRapido icono="cart" titulo="Fiar" detalle="anotar lo que lleva" onPress={() => router.push('/fiado')} />
-                </View>
-                <View className="w-[118px]">
-                  <AccesoRapido icono="cash" titulo="Abonar" detalle="registrar un pago" onPress={() => router.push('/abono')} />
-                </View>
-                <View className="w-[118px]">
-                  <AccesoRapido icono="receipt" titulo="Historial" detalle="con filtros" onPress={() => router.push('/historial')} />
-                </View>
-                {dueno ? (
-                  <View className="w-[118px]">
-                    <AccesoRapido icono="stats-chart" titulo="Estadísticas" detalle="gráficos" onPress={() => router.push('/estadisticas')} />
-                  </View>
-                ) : null}
-                <View className="w-[118px]">
-                  <AccesoRapido icono="logo-whatsapp" titulo="Recordar" detalle="a los que deben" onPress={() => router.push('/cobrar')} />
-                </View>
-                {dueno ? (
-                  <View className="w-[118px]">
-                    <AccesoRapido icono="bar-chart" titulo="Reporte" detalle="antigüedad" onPress={() => router.push('/reportes')} />
-                  </View>
-                ) : null}
-              </ScrollView>
-            )}
+            <AccesosInicio dueno={dueno} esTablet={esTablet} />
           </Aparece>
 
           {datos.totales.clientes === 0 ? (
@@ -267,75 +226,10 @@ export default function Inicio() {
               {/* Favoritos */}
               <Aparece indice={2} className="gap-m">
                 <TituloSeccion titulo="Favoritos" subtitulo="Tus clientes de siempre" accion="Clientes" onAccion={() => router.push('/clientes')} />
-                {datos.favoritos.length === 0 ? (
-                  <Hoja relleno={espacios.l}>
-                    <View className="flex-row items-center gap-m">
-                      <Image source={imagenes.vacios.favoritos} style={{ width: 64, height: 64 }} resizeMode="contain" accessibilityIgnoresInvertColors />
-                      <Text className="flex-1 text-[13.5px] leading-[19px] text-gris">Marca con la estrella a los que vienen seguido, desde su ficha, y aparecen aquí para fiarles con un toque.</Text>
-                    </View>
-                  </Hoja>
-                ) : (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-l" contentContainerClassName="gap-m px-l py-xs">
-                    {datos.favoritos.map((c, i) => (
-                      <Aparece key={c.id} indice={i}>
-                        <Pulsa
-                          onPress={() => router.push(`/cliente/${c.id}`)}
-                          accessibilityLabel={`${c.nombre}, ${c.saldo > 0 ? `debe ${formatearMonto(c.saldo)}` : 'al día'}`}
-                          className="w-[104px] items-center gap-xs rounded-tarjeta bg-superficie px-s py-m shadow-tarjeta"
-                        >
-                          <Avatar nombre={c.nombre} tamano={48} />
-                          <Text className="text-center font-extra text-[13.5px] text-tinta" numberOfLines={1}>
-                            {c.nombre.split(' ')[0]}
-                          </Text>
-                          <Text className={`text-[12px] font-negrita ${c.saldo > 0 ? 'text-deuda dark:text-deuda-claro' : 'text-exito dark:text-exito-claro'}`} numberOfLines={1}>
-                            {oculto ? '•••' : c.saldo > 0 ? montoCorto(c.saldo) : 'Al día'}
-                          </Text>
-                        </Pulsa>
-                      </Aparece>
-                    ))}
-                  </ScrollView>
-                )}
+                <FavoritosInicio favoritos={datos.favoritos} oculto={oculto} />
               </Aparece>
 
-              <View className={esTablet ? 'flex-row items-start gap-l' : 'gap-l'}>
-                {/* Hoy */}
-                <Aparece indice={3} className={`gap-m ${esTablet ? 'flex-1' : ''}`}>
-                  <View className="flex-row items-center gap-m">
-                    <IconoMarca icono="today" tamano={46} />
-                    <View className="flex-1">
-                      <Text className="font-extra text-[20px] text-tinta">Hoy en la tienda</Text>
-                      <Text className="text-[13.5px] text-gris">Lo que se fió y lo que se cobró</Text>
-                    </View>
-                  </View>
-                  <Hoja relleno={espacios.l} curva>
-                    <View className="flex-row gap-m">
-                      <Estadistica icono="cart" valor={oculto ? '•••' : formatearMonto(datos.hoy.fiado)} etiqueta={`fiado · ${datos.hoy.fiados}`} />
-                      <Estadistica icono="cash" valor={oculto ? '•••' : formatearMonto(datos.hoy.cobrado)} etiqueta={`cobrado · ${datos.hoy.abonos}`} oscuro />
-                    </View>
-                    <View className="my-m h-px bg-linea" />
-                    <View className="flex-row gap-m">
-                      <Estadistica icono="time" valor={String(datos.totales.sinConfirmar)} etiqueta="sin confirmar" oscuro />
-                      <Estadistica icono="speedometer" valor={String(datos.totales.sobreLimite)} etiqueta="sobre el límite" />
-                    </View>
-                  </Hoja>
-                </Aparece>
-
-                {/* Semana */}
-                <Aparece indice={4} className={esTablet ? 'flex-1' : undefined}>
-                  <Hoja relleno={espacios.l} className="gap-m">
-                    <TituloSeccion titulo="Últimos 7 días" subtitulo="Fiado y cobrado por día" accion={dueno ? 'Estadísticas' : undefined} onAccion={() => router.push('/estadisticas')} />
-                    <BarrasDobles
-                      alto={96}
-                      datos={datos.semana.map((d) => ({ etiqueta: inicialDia(d.fecha), a: d.fiado, b: d.cobrado, resaltada: d.fecha === hoy }))}
-                      describir={(d) => `${d.etiqueta}: fiado ${formatearMonto(d.a)}, cobrado ${formatearMonto(d.b)}`}
-                    />
-                    <View className="flex-row justify-center gap-l">
-                      <Leyenda color={pal.deuda} texto={`Fiado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.fiado, 0))}`} />
-                      <Leyenda color={colores.primario} texto={`Cobrado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.cobrado, 0))}`} />
-                    </View>
-                  </Hoja>
-                </Aparece>
-              </View>
+              <HoySemana hoy={hoy} periodo={datos.hoy} totales={datos.totales} semana={datos.semana} oculto={oculto} dueno={dueno} esTablet={esTablet} />
 
               <View className={esTablet ? 'flex-row items-start gap-l' : 'gap-l'}>
                 {/* Para cobrar */}
@@ -391,38 +285,5 @@ export default function Inicio() {
         </>
       )}
     </Pantalla>
-  );
-}
-
-function DatoChip({ icono, etiqueta, valor, alerta }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string; alerta?: boolean }) {
-  const pal = usePaleta();
-  return (
-    <View className="flex-1 flex-row items-center gap-s rounded-pildora bg-fondo px-[14px] py-[10px]" accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
-      <Ionicons name={icono} size={20} color={alerta ? pal.deuda : pal.acento} />
-      <View className="shrink">
-        <Text className="text-[12px] text-gris" numberOfLines={1}>
-          {etiqueta}
-        </Text>
-        <Text className="font-extra text-[14.5px] text-tinta" numberOfLines={1}>
-          {valor}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function Estadistica({ icono, valor, etiqueta, oscuro }: { icono: keyof typeof Ionicons.glyphMap; valor: string; etiqueta: string; oscuro?: boolean }) {
-  return (
-    <View className="flex-1 flex-row items-center gap-m" accessible accessibilityLabel={`${valor} ${etiqueta}`}>
-      <IconoMarca icono={icono} tamano={44} variante={oscuro ? 'oscuro' : 'marca'} />
-      <View className="shrink">
-        <Text className="font-extra text-[18px] text-tinta" numberOfLines={1} adjustsFontSizeToFit>
-          {valor}
-        </Text>
-        <Text className="text-[13px] text-gris" numberOfLines={1}>
-          {etiqueta}
-        </Text>
-      </View>
-    </View>
   );
 }
