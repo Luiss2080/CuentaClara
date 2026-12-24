@@ -160,7 +160,7 @@ export default function Ajustes() {
             </View>
             <OpcionHoja icono="key" texto="Cambiar contraseña" detalle={`Mínimo ${CLAVE_MIN} caracteres`} onPress={() => setHojaClave(true)} />
             <Separador />
-            <OpcionHoja icono="options" texto="Preferencias" detalle="Avisos, montos ocultos y animaciones" onPress={() => router.push('/preferencias')} />
+            <OpcionHoja icono="options" texto="Preferencias" detalle="Tema, tamaño de letra, avisos y montos ocultos" onPress={() => router.push('/preferencias')} />
             <Separador />
             <OpcionHoja icono="notifications" texto="Avisos" detalle="Deudas viejas y límites" onPress={() => router.push('/avisos')} />
           </Hoja>
