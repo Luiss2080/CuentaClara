@@ -5,6 +5,16 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 ## [Sin publicar]
 
 ### Agregado
+- Tema claro, oscuro o el del sistema (variables de color en `global.css`, variantes `dark:` y paleta en `tailwind.config.js`) y tamaño de letra ajustable, en Preferencias → Apariencia.
+- Historial por páginas de 60 con «Ver más», totales en SQL sobre todo el filtro, orden en la consulta, CSV completo y estado de error.
+- Límite de intentos al iniciar sesión (30 segundos tras 5 fallos).
+- Auditoría con tabla de cumplimiento de cada documento ([docs/AUDITORIA.md](docs/AUDITORIA.md)).
+
+### Corregido
+- Al guardar el perfil la app volvía sola al Inicio: `SQLiteProvider` recibía un `onInit` nuevo en cada render.
+- Los totales del historial salían solo de los primeros 300 movimientos.
+- `app.json`: tema automático, tablet en iOS, descripción y color de los avisos.
+
 - Avisos, estadísticas con gráficos, historial con filtros y calendario, clientes favoritos, ayuda con buscador, reclamos, preferencias, perfil con avatar, bienvenida en 3 pasos y «Acerca de».
 - Aviso diario local con lo pendiente, «Vaciar la libreta», lista de clientes por tandas y guía de uso de una página.
 - Estilos con NativeWind (Tailwind) y tokens propios; diseño adaptable a celular y tablet.
