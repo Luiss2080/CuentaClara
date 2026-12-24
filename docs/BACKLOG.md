@@ -94,6 +94,8 @@ Total: **41 tareas**, ~179 horas.
 - **Hechas:** F1-T3 a F1-T7, F2-T1 a F2-T4, F2-T6 a F2-T9, F2-T11 a F2-T13, F2-T15, F3-T1 a F3-T4, F3-T6 a F3-T9, F4-T1, F4-T2 y F4-T7.
 - **Pendientes en un teléfono:** F1-T1, F1-T2, F2-T5, F2-T10, F2-T16, F3-T5, F3-T10 (todo verificado en la vista web).
 - **Pendientes por decisión:** F2-T14 (servidor del enlace de confirmación), F4-T3 (APK), F4-T4 a F4-T6 y F4-T8 (piloto y release).
+- **Tercera vuelta (auditoría):** tema oscuro, tamaño de letra, historial por páginas con totales en SQL, límite de
+  intentos, revisión de `app.json` y arreglo del `onInit` del `SQLiteProvider`. Detalle en [AUDITORIA.md](AUDITORIA.md).
 - **Agregadas (mejora):** avisos con aviso diario local, estadísticas, historial con filtros, favoritos, ayuda, reclamos,
   preferencias, perfil con avatar, bienvenida, vaciar la libreta, listas de a 60 y diseño para tablet.
 
