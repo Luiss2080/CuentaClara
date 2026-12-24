@@ -24,10 +24,10 @@
 | Bienvenida | `app/bienvenida.tsx` | Tres pasos la primera vez, con «Saltar» |
 | Avisos | `app/avisos.tsx` | Deudas viejas, clientes sobre o cerca del límite y fiados sin confirmar; leído/no leído y «Deshacer» |
 | Estadísticas | `app/estadisticas.tsx` | Fiado y cobrado por mes, antigüedad en dona, clientes que más deben (solo el dueño) |
-| Historial | `app/historial.tsx` | Todos los movimientos con filtros por tipo, búsqueda y rango de fechas con calendario |
+| Historial | `app/historial.tsx` | Todos los movimientos con filtros, búsqueda y calendario; de a 60 con «Ver más» y totales de todo el rango |
 | Ayuda | `app/ayuda.tsx` | Preguntas frecuentes con buscador |
 | Reclamos | `app/reclamos.tsx` | Anotar reclamos y sugerencias y seguir su estado |
-| Preferencias | `app/preferencias.tsx` | Reducir animaciones, ocultar montos, días de deuda vieja y qué avisos ver |
+| Preferencias | `app/preferencias.tsx` | Tema claro/oscuro/sistema, tamaño de letra, reducir animaciones, ocultar montos, días de deuda vieja y qué avisos ver |
 | Acerca de | `app/acerca.tsx` | Versión, términos y privacidad |
 
 Además: clientes favoritos (estrella en la ficha, fila en Inicio y menú al mantener presionado), contador animado del saldo,
@@ -37,12 +37,16 @@ se centra, las listas de clientes van en 2 o 3 columnas y los formularios en 2 c
 sin permiso se explica y queda la campana). Clientes se dibuja de a 60 con «Ver más» (prueba con 1.000 clientes).
 Guía para la tienda en [GUIA-DE-USO.md](GUIA-DE-USO.md).
 
-Reglas con pruebas en `src/lib/__tests__` y `src/db/__tests__`.
+Tema oscuro con variables CSS (`global.css`) y `usePaleta()` para íconos y gráficos; tamaño de letra en `src/ui/escala.ts`.
+Límite de intentos al iniciar sesión. Auditoría y cumplimiento de documentos en [AUDITORIA.md](AUDITORIA.md).
+
+Reglas con pruebas en `src/lib/__tests__`, `src/db/__tests__` y `src/ui/__tests__`.
 
 ## Pendiente
-- Tamaño de letra ajustable y tema oscuro (las preferencias existen, falta la paleta oscura).
 - Revisar en un teléfono real las sombras de NativeWind y las animaciones (se probó en la vista web).
 - Piloto en teléfonos Android reales (la vista web es solo para probar).
 - Aviso diario: probar en un teléfono (la vista web no tiene notificaciones).
 - APK y release v1.0.0.
-- Confirmación con enlace web (necesita servidor; hoy se confirma con firma o con la respuesta «OK código»).
+- Confirmación con enlace web: necesita un servidor público que guarde el fiado pendiente y reciba la respuesta (ver la
+  nota 1 de [AUDITORIA.md](AUDITORIA.md)); hoy se confirma con firma o con la respuesta «OK código».
+- `app/fiado.tsx`, `app/movimiento/[id].tsx` y `app/ajustes.tsx` pasan un poco de las 300 líneas.
