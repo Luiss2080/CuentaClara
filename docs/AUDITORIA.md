@@ -24,9 +24,9 @@ navegación (`Stack.Protected` en `app/_layout.tsx`) y en `src/lib/roles.ts`, y 
 | 12 | Accesibilidad | Revisión de todo lo tocable: todos los `Pressable` tienen `accessibilityRole`; los que no tienen `accessibilityLabel` tienen texto visible (Saltar, Cancelar, ¿Olvidaste tu contraseña?). Alturas mínimas 40-64 px con `hitSlop`. | — | Sin cambios. |
 | 13 | Rendimiento | Las listas largas (Clientes, Historial) se dibujan por tandas de 60 dentro del `ScrollView` de la pantalla; con 1.000 clientes el resumen tarda < 3 s (`volumen.test.ts`). | — | Se mantiene (una `FlatList` dentro del marco con cabecera solapada rompía el diseño en web). |
 | 14 | Seguridad | Contraseñas con sal y 1.000 rondas de SHA-256 (`src/lib/hash.ts`), consultas con parámetros (prueba con comilla en `historial.test.ts`), acceso rápido de prueba y cuentas demo solo con `__DEV__`. | — | Sin cambios. |
+| 15 | Textos | En tú, sin emojis, íconos vectoriales, «Síguenos en redes» con íconos reales y aviso honesto «Muy pronto» (no hay páginas todavía). | — | Sin cambios. |
 | 16 | Seguridad | El inicio de sesión no tenía límite de intentos: en el mostrador se podían probar contraseñas sin freno. | Media | `src/lib/intentos.ts`: tras 5 fallos seguidos hay que esperar 30 s (`intentos.test.ts`). Vale mientras la app está abierta. |
 | 17 | Pantallas | En oscuro, «Clara» del logo del login pasaba a celeste sobre la foto clara y casi no se leía. | Baja | Ese texto queda con el azul fijo de marca. |
-| 15 | Textos | En tú, sin emojis, íconos vectoriales, «Síguenos en redes» con íconos reales y aviso honesto «Muy pronto» (no hay páginas todavía). | — | Sin cambios. |
 
 Comparación con CrucePass (capturas `C:\laragon\www\CrucePass\docs\capturas\app\`): misma fórmula de hoja con
 curva, encabezado con foto, barra inferior flotante, chips, toasts con «Deshacer» y avisos con campana. Lo que
