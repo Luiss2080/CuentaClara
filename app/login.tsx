@@ -100,7 +100,7 @@ export default function Login() {
           <View className="absolute left-xl gap-[2px]" style={{ top: top + espacios.xl }}>
             <Image source={imagenes.logo} style={{ width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: colores.blanco }} accessibilityLabel="Logo de CuentaClara" />
             <Text className="text-[32px] font-extra text-marca-oscuro tracking-[-0.5px] mt-[8px]" style={{ ...halo }} accessibilityRole="header">
-              Cuenta<Text className="text-acento">Clara</Text>
+              Cuenta<Text className="text-marca-secundario">Clara</Text>
             </Text>
             <Text className="text-marca-oscuro text-[13.5px] font-negrita max-w-[210px]" style={{ ...halo }}>
               {ESLOGAN}
