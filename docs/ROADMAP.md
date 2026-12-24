@@ -4,7 +4,8 @@
 
 Estado al 23/12/2026: las fases 1 a 3 están programadas y probadas en la vista web y con `npm test`, salvo el enlace de
 confirmación (necesita servidor). De la fase 4 están hechos los datos de ejemplo, la guía de uso, el respaldo y las capturas.
-Falta el piloto en teléfonos y el APK. Detalle en [ESTADO.md](ESTADO.md).
+Falta el piloto en teléfonos y el APK. Detalle en [ESTADO.md](ESTADO.md); cumplimiento ítem por ítem en
+[AUDITORIA.md](AUDITORIA.md).
 
 ## Resumen
 - **Objetivo:** Fiado con límite por cliente, confirmación de cada deuda y recordatorio por WhatsApp.
