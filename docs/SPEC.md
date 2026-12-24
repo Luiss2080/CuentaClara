@@ -150,8 +150,9 @@ Tablas actuales: `clientes`, `movimientos`, `ajustes`. Cambios previstos y SQL e
 ## 8. Requisitos no funcionales
 - Uso sin conexión en todo lo que no dependa de un servidor.
 - Textos en español.
-- Listas fluidas con 1.000 registros (prueba de volumen; Clientes se dibuja de a 60).
-- Botones táctiles de al menos 44 puntos y buen contraste.
+- Listas fluidas con 1.000 registros (prueba de volumen; Clientes e Historial se dibujan de a 60).
+- Botones táctiles de al menos 44 puntos y buen contraste (AA en tema claro y oscuro, `src/ui/__tests__/paleta.test.ts`).
+- Tema claro, oscuro o del sistema y tamaño de letra ajustable (Preferencias).
 - Datos personales mínimos y borrables (borrar cliente y «Vaciar la libreta» en Respaldo).
 
 ### Capacidades que usa
@@ -207,4 +208,6 @@ Tablas actuales: `clientes`, `movimientos`, `ajustes`. Cambios previstos y SQL e
 | HU-05 | RP-05 | Reporte con totales por tramo | consulta sobre movimientos |
 
 ## 14. Documentos relacionados
+Cumplimiento de cada ítem: [AUDITORIA.md](AUDITORIA.md).
+
 [PROPUESTA.md](PROPUESTA.md) · [PLANNING.md](PLANNING.md) · [ROADMAP.md](ROADMAP.md) · [BACKLOG.md](BACKLOG.md) · [DATOS.md](DATOS.md) · [PANTALLAS.md](PANTALLAS.md) · [PRUEBAS.md](PRUEBAS.md) · [ARQUITECTURA.md](ARQUITECTURA.md)
