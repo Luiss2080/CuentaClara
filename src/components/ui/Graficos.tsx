@@ -6,6 +6,7 @@ import { montoCorto } from '../../lib/format';
 import { colores } from '../../theme';
 import { Text } from '../Texto';
 import { useProgreso } from './useProgreso';
+import { usePaleta } from '../../ui/paleta';
 
 export type SerieBarras = { etiqueta: string; a: number; b: number; resaltada?: boolean };
 
@@ -30,6 +31,7 @@ type PropsBarras = {
 
 /** Barras dobles (por ejemplo fiado y cobrado por mes) que crecen al aparecer. */
 export function BarrasDobles({ datos, colorA = colores.deuda, colorB = colores.primario, alto = 150, describir }: PropsBarras) {
+  const pal = usePaleta();
   const [ancho, setAncho] = useState(0);
   // Ids propios: en web dos gráficos con el mismo id de degradado se pisan.
   const [id] = useState(() => `b${Math.random().toString(36).slice(2, 8)}`);
@@ -52,7 +54,7 @@ export function BarrasDobles({ datos, colorA = colores.deuda, colorB = colores.p
             </LinearGradient>
           </Defs>
           {[0.25, 0.5, 0.75].map((f) => (
-            <Rect key={f} x={0} y={alto - alto * f} width={ancho} height={1} fill="#E2E8F0" />
+            <Rect key={f} x={0} y={alto - alto * f} width={ancho} height={1} fill={pal.linea} />
           ))}
           {datos.map((d, i) => {
             const centro = grupo * i + grupo / 2;
@@ -72,7 +74,7 @@ export function BarrasDobles({ datos, colorA = colores.deuda, colorB = colores.p
       <View className="flex-row">
         {datos.map((d, i) => (
           <View key={d.etiqueta + i} className="flex-1 items-center" accessible accessibilityLabel={describir(d)}>
-            <Text className={`text-[12px] ${d.resaltada ? 'font-extra text-marca-secundario' : 'font-negrita text-gris'}`} numberOfLines={1}>
+            <Text className={`text-[12px] ${d.resaltada ? 'font-extra text-acento' : 'font-negrita text-gris'}`} numberOfLines={1}>
               {d.etiqueta}
             </Text>
           </View>
@@ -86,6 +88,7 @@ export type Porcion = { clave: string; texto: string; valor: number; color: stri
 
 /** Dona de porciones (por ejemplo, deuda por antigüedad) que se dibuja al aparecer. */
 export function Dona({ porciones, tamano = 168, grosor = 22, centro, subtitulo }: { porciones: Porcion[]; tamano?: number; grosor?: number; centro: string; subtitulo?: string }) {
+  const pal = usePaleta();
   const p = useProgreso(1000, porciones.map((x) => x.valor).join('|'));
   const total = porciones.reduce((s, x) => s + x.valor, 0);
   const r = (tamano - grosor) / 2;
@@ -94,7 +97,7 @@ export function Dona({ porciones, tamano = 168, grosor = 22, centro, subtitulo }
   return (
     <View className="items-center justify-center" style={{ width: tamano, height: tamano }} accessible accessibilityLabel={porciones.map((x) => `${x.texto}: ${montoCorto(x.valor)}`).join(', ')}>
       <Svg width={tamano} height={tamano}>
-        <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke="#F1F5F9" strokeWidth={grosor} fill="none" />
+        <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={pal.fondo} strokeWidth={grosor} fill="none" />
         <G transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
           {total > 0
             ? porciones.map((x) => {

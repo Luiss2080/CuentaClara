@@ -4,10 +4,10 @@ import { Pressable, View } from 'react-native';
 
 import { fechaAmigable, nombreMes, semanasDelMes, sumarMeses } from '../../lib/fechas';
 import { hoyISO } from '../../lib/format';
-import { colores } from '../../theme';
 import { Text } from '../Texto';
 import { HojaApp } from './HojaApp';
 import { Pulsa } from './Pulsa';
+import { usePaleta } from '../../ui/paleta';
 
 type Props = {
   etiqueta: string;
@@ -22,6 +22,7 @@ type Props = {
 
 /** Campo de fecha que abre un calendario en una hoja inferior. */
 export function SelectorFecha({ etiqueta, valor, onCambiar, maximo = hoyISO(), minimo, opcional }: Props) {
+  const pal = usePaleta();
   const [abierto, setAbierto] = useState(false);
   const hoy = hoyISO();
   return (
@@ -31,14 +32,14 @@ export function SelectorFecha({ etiqueta, valor, onCambiar, maximo = hoyISO(), m
         accessibilityLabel={`${etiqueta}: ${valor ? fechaAmigable(valor, hoy) : 'sin elegir'}`}
         className="min-h-[52px] flex-1 flex-row items-center gap-s rounded-pildora border border-linea bg-fondo px-l"
       >
-        <Ionicons name="calendar-outline" size={20} color={colores.secundario} />
+        <Ionicons name="calendar-outline" size={20} color={pal.acento} />
         <View className="flex-1">
           <Text className="text-[11.5px] text-gris">{etiqueta}</Text>
           <Text className="font-extra text-[14.5px] text-tinta" numberOfLines={1}>
             {valor ? fechaAmigable(valor, hoy) : 'Elegir'}
           </Text>
         </View>
-        <Ionicons name="chevron-down" size={18} color={colores.textoSuave} />
+        <Ionicons name="chevron-down" size={18} color={pal.gris} />
       </Pulsa>
       <HojaApp visible={abierto} titulo={etiqueta} subtitulo="Toca un día del calendario" onCerrar={() => setAbierto(false)}>
         <Calendario
@@ -59,7 +60,7 @@ export function SelectorFecha({ etiqueta, valor, onCambiar, maximo = hoyISO(), m
             }}
             className="mt-s items-center py-s"
           >
-            <Text className="font-extra text-[14px] text-peligro">Quitar fecha</Text>
+            <Text className="font-extra text-[14px] text-peligro dark:text-peligro-claro">Quitar fecha</Text>
           </Pressable>
         ) : null}
       </HojaApp>
@@ -71,6 +72,7 @@ const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /** Calendario mensual que empieza en lunes. */
 export function Calendario({ valor, onElegir, maximo, minimo }: { valor: string | null; onElegir: (iso: string) => void; maximo?: string; minimo?: string }) {
+  const pal = usePaleta();
   const hoy = hoyISO();
   const [mes, setMes] = useState(() => (valor ?? hoy).slice(0, 7) + '-01');
   const puedeSiguiente = !maximo || sumarMeses(mes, 1) <= maximo;
@@ -86,7 +88,7 @@ export function Calendario({ valor, onElegir, maximo, minimo }: { valor: string 
           onPress={() => setMes(sumarMeses(mes, -1))}
           className={`h-10 w-10 items-center justify-center rounded-pildora bg-marca-suave ${puedeAnterior ? '' : 'opacity-30'}`}
         >
-          <Ionicons name="chevron-back" size={20} color={colores.secundario} />
+          <Ionicons name="chevron-back" size={20} color={pal.acento} />
         </Pressable>
         <Text className="font-extra text-[16px] text-tinta">{titulo.charAt(0).toUpperCase() + titulo.slice(1)}</Text>
         <Pressable
@@ -96,7 +98,7 @@ export function Calendario({ valor, onElegir, maximo, minimo }: { valor: string 
           onPress={() => setMes(sumarMeses(mes, 1))}
           className={`h-10 w-10 items-center justify-center rounded-pildora bg-marca-suave ${puedeSiguiente ? '' : 'opacity-30'}`}
         >
-          <Ionicons name="chevron-forward" size={20} color={colores.secundario} />
+          <Ionicons name="chevron-forward" size={20} color={pal.acento} />
         </Pressable>
       </View>
       <View className="flex-row">
@@ -124,7 +126,7 @@ export function Calendario({ valor, onElegir, maximo, minimo }: { valor: string 
                 className="h-11 flex-1 items-center justify-center"
               >
                 <View className={`h-10 w-10 items-center justify-center rounded-pildora ${elegido ? 'bg-marca-secundario' : esHoy ? 'border-[1.5px] border-marca' : ''}`}>
-                  <Text className={`text-[14.5px] ${elegido ? 'font-extra text-white' : fuera ? 'text-slate-300' : 'font-negrita text-tinta'}`}>{Number(dia.slice(8))}</Text>
+                  <Text className={`text-[14.5px] ${elegido ? 'font-extra text-white' : fuera ? 'text-slate-300 dark:text-slate-600' : 'font-negrita text-tinta'}`}>{Number(dia.slice(8))}</Text>
                 </View>
               </Pressable>
             );

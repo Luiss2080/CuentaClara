@@ -23,7 +23,7 @@ export function TituloSeccion({ titulo, subtitulo, accion, onAccion }: Props) {
       </View>
       {accion && onAccion ? (
         <Pressable accessibilityRole="button" accessibilityLabel={accion} onPress={onAccion} hitSlop={10} className="min-h-[32px] justify-center">
-          <Text className="font-extra text-[14px] text-marca-secundario">{accion}</Text>
+          <Text className="font-extra text-[14px] text-acento">{accion}</Text>
         </Pressable>
       ) : null}
     </View>

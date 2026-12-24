@@ -1,21 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
-import { neutros } from '../../ui/tokens';
 import { TextInput } from '../Texto';
+import { usePaleta } from '../../ui/paleta';
 
 type Props = { valor: string; onCambiar: (texto: string) => void; placeholder?: string };
 
 /** Campo de búsqueda en píldora con lupa y botón para borrar. */
 export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
+  const pal = usePaleta();
   return (
-    <View className="flex-row items-center bg-white rounded-pildora px-l h-[50px] shadow-tarjeta">
-      <Ionicons name="search" size={20} color={neutros.gris} />
+    <View className="flex-row items-center bg-superficie rounded-pildora px-l h-[50px] shadow-tarjeta">
+      <Ionicons name="search" size={20} color={pal.gris} />
       <TextInput
         value={valor}
         onChangeText={onCambiar}
         placeholder={placeholder}
-        placeholderTextColor={neutros.gris}
+        placeholderTextColor={pal.gris}
         accessibilityLabel={placeholder}
         returnKeyType="search"
         autoCorrect={false}
@@ -23,7 +24,7 @@ export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
       />
       {valor ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Borrar búsqueda" onPress={() => onCambiar('')} hitSlop={10}>
-          <Ionicons name="close-circle" size={20} color={neutros.gris} />
+          <Ionicons name="close-circle" size={20} color={pal.gris} />
         </Pressable>
       ) : null}
     </View>

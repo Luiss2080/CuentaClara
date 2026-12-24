@@ -6,6 +6,7 @@ import { degradados, radios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { FondoDegradado } from './FondoDegradado';
 import { Pulsa } from './Pulsa';
+import { usePaleta } from '../../ui/paleta';
 
 type Props = {
   texto: string;
@@ -27,8 +28,9 @@ const VARIANTE = {
 
 /** Botón en píldora: principal con el degradado de marca, o secundario con contorno. */
 export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado, className = '', style, variante = 'marca' }: Props) {
+  const pal = usePaleta();
   const inactivo = deshabilitado || cargando;
-  const tinta = variante === 'contorno' ? colores.secundario : colores.blanco;
+  const tinta = variante === 'contorno' ? pal.acento : colores.blanco;
   return (
     <Pulsa
       onPress={onPress}
@@ -45,7 +47,7 @@ export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado,
         ) : (
           <>
             {icono ? <Ionicons name={icono} size={20} color={tinta} /> : null}
-            <Text className={`font-extra text-[16px] ${variante === 'contorno' ? 'text-marca-secundario' : 'text-white'}`} numberOfLines={1}>
+            <Text className={`font-extra text-[16px] ${variante === 'contorno' ? 'text-acento' : 'text-white'}`} numberOfLines={1}>
               {texto}
             </Text>
           </>

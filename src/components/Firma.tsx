@@ -5,8 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { leerFirma, trazoAPath, trazosATexto, type Trazo } from '../lib/firma';
 import { colores } from '../theme';
-import { neutros } from '../ui/tokens';
 import { Text } from './Texto';
+import { usePaleta } from '../ui/paleta';
 
 type Props = {
   /** Recibe la firma como texto (o null si se borró). */
@@ -19,6 +19,7 @@ const ALTO = 170;
 
 /** Recuadro para firmar con el dedo o el ratón (react-native-svg + PanResponder). */
 export function PanelFirma({ onCambio, error, etiqueta = 'Firma del cliente' }: Props) {
+  const pal = usePaleta();
   const [trazos, setTrazos] = useState<Trazo[]>([]);
   const [ancho, setAncho] = useState(0);
   const actual = useRef<Trazo>([]);
@@ -63,8 +64,8 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del cliente' }: 
         <Text className="text-[13px] font-negrita text-tinta">{etiqueta}</Text>
         {trazos.length ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Borrar firma" onPress={() => publicar([])} hitSlop={8} className="flex-row items-center gap-[4px] min-h-[32px]">
-            <Ionicons name="refresh" size={16} color={colores.secundario} />
-            <Text className="text-marca-secundario font-extra text-[13.5px]">Borrar</Text>
+            <Ionicons name="refresh" size={16} color={pal.acento} />
+            <Text className="text-acento font-extra text-[13.5px]">Borrar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -89,13 +90,13 @@ export function PanelFirma({ onCambio, error, etiqueta = 'Firma del cliente' }: 
         ) : null}
         {trazos.length === 0 ? (
           <View className="absolute top-0 left-0 right-0 bottom-0 items-center justify-center gap-[4px]" pointerEvents="none">
-            <Ionicons name="create-outline" size={22} color={neutros.gris} />
+            <Ionicons name="create-outline" size={22} color={pal.gris} />
             <Text className="text-gris font-negrita">Firma aquí con el dedo</Text>
           </View>
         ) : null}
         <View className="absolute left-xl right-xl bottom-[34px] h-[1px] bg-marca-claro" pointerEvents="none" />
       </View>
-      {error ? <Text className="text-peligro text-[12.5px] font-negrita ml-[12px]">{error}</Text> : null}
+      {error ? <Text className="text-peligro dark:text-peligro-claro text-[12.5px] font-negrita ml-[12px]">{error}</Text> : null}
     </View>
   );
 }

@@ -3,12 +3,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Image, Modal, Platform, Pressable, ScrollView, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colores } from '../../theme';
-import { espacios, neutros } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { Text } from '../Texto';
 import { IconoMarca } from './IconoMarca';
 import { useReducirMovimiento } from './movimiento';
 import { Pulsa } from './Pulsa';
+import { usePaleta } from '../../ui/paleta';
 
 export type OpcionHojaDatos = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -29,13 +29,14 @@ export type OpcionHojaDatos = {
 
 /** Fila de lista con ícono de marca, texto, detalle y flecha (equivale a `OpcionHoja`). */
 export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, derecha, elegida, inicio }: OpcionHojaDatos) {
+  const pal = usePaleta();
   const contenido = (
     <>
       {inicio ? (
         inicio
       ) : peligro ? (
-        <View className="h-11 w-11 items-center justify-center rounded-[13px] bg-red-100">
-          <Ionicons name={icono} size={22} color={colores.peligro} />
+        <View className="h-11 w-11 items-center justify-center rounded-[13px] bg-peligro-suave">
+          <Ionicons name={icono} size={22} color={pal.peligro} />
         </View>
       ) : imagen ? (
         <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-icono bg-marca-suave">
@@ -46,7 +47,7 @@ export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, de
         <IconoMarca icono={icono} tamano={44} />
       )}
       <View className="flex-1">
-        <Text className={`font-extra text-[15.5px] ${peligro ? 'text-peligro' : 'text-tinta'}`} numberOfLines={2}>
+        <Text className={`font-extra text-[15.5px] ${peligro ? 'text-peligro dark:text-peligro-claro' : 'text-tinta'}`} numberOfLines={2}>
           {texto}
         </Text>
         {detalle ? (
@@ -55,7 +56,7 @@ export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, de
           </Text>
         ) : null}
       </View>
-      {derecha ?? (elegida ? <Ionicons name="checkmark-circle" size={22} color={colores.secundario} /> : onPress ? <Ionicons name="chevron-forward" size={20} color={neutros.gris} /> : null)}
+      {derecha ?? (elegida ? <Ionicons name="checkmark-circle" size={22} color={pal.acento} /> : onPress ? <Ionicons name="chevron-forward" size={20} color={pal.gris} /> : null)}
     </>
   );
   const clase = 'min-h-[60px] flex-row items-center gap-m py-s';
@@ -138,7 +139,7 @@ export function HojaApp({ visible, titulo, subtitulo, opciones = [], onCerrar, c
             {children}
           </ScrollView>
           <Pressable accessibilityRole="button" onPress={onCerrar} className="mt-s items-center py-[14px]">
-            <Text className="font-extra text-[15px] text-marca-secundario">Cancelar</Text>
+            <Text className="font-extra text-[15px] text-acento">Cancelar</Text>
           </Pressable>
         </Animated.View>
       </View>

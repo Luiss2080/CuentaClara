@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
 import { iniciales } from '../../lib/format';
+import { usePaleta } from '../../ui/paleta';
 import { Text } from '../Texto';
 
 /** Colores de fondo para los avatares: siempre el mismo para el mismo nombre. */
@@ -38,8 +39,9 @@ type Props = { nombre: string; tamano?: number; apagado?: boolean; /** Avatar el
 
 /** Círculo con las iniciales (o el ícono elegido en el perfil). */
 export function Avatar({ nombre, tamano = 44, apagado, clave }: Props) {
+  const pal = usePaleta();
   const elegido = leerAvatar(clave);
-  const [fondo, texto] = apagado ? ['#F1F5F9', '#94A3B8'] : elegido ? TONOS[elegido.tono] : tono(nombre);
+  const [fondo, texto] = apagado ? [pal.linea, pal.gris] : elegido ? TONOS[elegido.tono] : tono(nombre);
   return (
     <View
       className="items-center justify-center"

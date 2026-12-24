@@ -29,7 +29,7 @@ export function DialogoApp({ visible, titulo, mensaje, icono = 'information-circ
       <View className="flex-1 justify-center bg-[rgba(15,23,42,0.55)] p-xxl">
         <Hoja className="w-full max-w-[440px] self-center" relleno={espacios.xxl} curva>
           {peligro ? (
-            <View className="h-14 w-14 items-center justify-center rounded-campo bg-red-100">
+            <View className="h-14 w-14 items-center justify-center rounded-campo bg-peligro-suave">
               <Ionicons name={icono} size={28} color={colores.peligro} />
             </View>
           ) : (
@@ -42,7 +42,7 @@ export function DialogoApp({ visible, titulo, mensaje, icono = 'information-circ
           <View className="mt-xl flex-row items-center justify-end gap-m">
             {textoCancelar && onCancelar ? (
               <Pressable accessibilityRole="button" onPress={onCancelar} className="p-m">
-                <Text className="font-extra text-[15px] text-marca-secundario">{textoCancelar}</Text>
+                <Text className="font-extra text-[15px] text-acento">{textoCancelar}</Text>
               </Pressable>
             ) : null}
             <BotonDegradado texto={textoAceptar} onPress={onAceptar} variante={peligro ? 'peligro' : 'marca'} style={{ minWidth: 140 }} />

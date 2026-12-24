@@ -5,10 +5,9 @@ import type { MovimientoFila } from '../db/consultas';
 import { estadoConfirmacion } from '../lib/cuenta';
 import { fechaAmigable } from '../lib/fechas';
 import { formatearMonto } from '../lib/format';
-import { colores } from '../theme';
-import { neutros } from '../ui/tokens';
 import { Text } from './Texto';
 import { Pulsa } from './ui';
+import { usePaleta } from '../ui/paleta';
 
 type Props = {
   mov: MovimientoFila;
@@ -20,6 +19,7 @@ type Props = {
 
 /** Fila de un fiado o abono: ícono, qué llevó o cómo pagó, fecha, monto y estado de confirmación (RP-03). */
 export function FilaMovimiento({ mov, cliente, hoy, onPress }: Props) {
+  const pal = usePaleta();
   const fiado = mov.tipo === 'fiado';
   const estado = estadoConfirmacion(mov);
   const anulado = estado === 'anulado';
@@ -34,8 +34,8 @@ export function FilaMovimiento({ mov, cliente, hoy, onPress }: Props) {
       accessibilityLabel={`${titulo}, ${fiado ? 'fiado' : 'abono'} de ${formatearMonto(mov.monto)}, ${detalle}${etiquetaEstado ? `, ${etiquetaEstado}` : ''}`}
       className="flex-row items-center min-h-[64px] py-s gap-m"
     >
-      <View className="w-[44px] h-[44px] rounded-[14px] items-center justify-center" style={{ backgroundColor: anulado ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7' }}>
-        <Ionicons name={fiado ? 'cart' : 'cash'} size={20} color={anulado ? neutros.gris : fiado ? colores.deuda : colores.exito} />
+      <View className="w-[44px] h-[44px] rounded-[14px] items-center justify-center" style={{ backgroundColor: anulado ? pal.fondo : fiado ? pal.deudaSuave : pal.exitoSuave }}>
+        <Ionicons name={fiado ? 'cart' : 'cash'} size={20} color={anulado ? pal.gris : fiado ? pal.deuda : pal.exito} />
       </View>
       <View className="flex-1">
         <Text className={`text-[15px] font-extra text-tinta ${anulado ? 'line-through' : ''}`} numberOfLines={1}>
@@ -46,7 +46,7 @@ export function FilaMovimiento({ mov, cliente, hoy, onPress }: Props) {
         </Text>
       </View>
       <View className="items-end gap-[2px]">
-        <Text className={`text-[15px] font-extra ${anulado ? 'line-through' : ''}`} style={{ color: anulado ? neutros.gris : fiado ? colores.deuda : colores.exito }}>
+        <Text className={`text-[15px] font-extra ${anulado ? 'line-through' : ''}`} style={{ color: anulado ? pal.gris : fiado ? pal.deuda : pal.exito }}>
           {fiado ? '+' : '−'} {formatearMonto(mov.monto)}
         </Text>
         {etiquetaEstado ? (
@@ -54,9 +54,9 @@ export function FilaMovimiento({ mov, cliente, hoy, onPress }: Props) {
             <Ionicons
               name={anulado ? 'close-circle' : estado === 'pendiente' ? 'time' : 'checkmark-circle'}
               size={12}
-              color={anulado ? neutros.gris : estado === 'pendiente' ? colores.aviso : colores.exito}
+              color={anulado ? pal.gris : estado === 'pendiente' ? pal.aviso : pal.exito}
             />
-            <Text className="text-[11.5px] font-negrita" style={{ color: anulado ? neutros.gris : estado === 'pendiente' ? colores.aviso : colores.exito }}>
+            <Text className="text-[11.5px] font-negrita" style={{ color: anulado ? pal.gris : estado === 'pendiente' ? pal.aviso : pal.exito }}>
               {etiquetaEstado}
             </Text>
           </View>
