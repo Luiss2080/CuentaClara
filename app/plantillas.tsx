@@ -127,7 +127,7 @@ export default function Plantillas() {
             <Aparece indice={2}>
               <Hoja relleno={espacios.l} className="gap-m">
                 <TituloSeccion titulo="Vista previa" subtitulo="Con datos de ejemplo" />
-                <View className="self-start max-w-[92%] bg-[#DCF8C6] rounded-[16px] rounded-tl-[4px] p-m gap-[4px]">
+                <View className="self-start max-w-[92%] bg-[#DCF8C6] dark:bg-[#005C4B] rounded-[16px] rounded-tl-[4px] p-m gap-[4px]">
                   <Text className="text-[14.5px] text-tinta leading-[20px]">{vista}</Text>
                   <Text className="self-end text-[11px] text-gris">10:30</Text>
                 </View>

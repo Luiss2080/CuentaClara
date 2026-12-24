@@ -162,7 +162,7 @@ export default function Login() {
             <CuentasDemo cuentas={CUENTAS} onElegir={elegirCuenta} elegida={elegida} />
 
             {errores.general ? (
-              <View className="flex-row gap-[8px] items-center bg-[#FEF2F2] rounded-campo p-[12px]" accessibilityLiveRegion="polite">
+              <View className="flex-row gap-[8px] items-center bg-peligro-suave rounded-campo p-[12px]" accessibilityLiveRegion="polite">
                 <Ionicons name="alert-circle" size={18} color={pal.peligro} />
                 <Text className="text-peligro dark:text-peligro-claro flex-1 text-[13.5px] font-negrita">{errores.general}</Text>
               </View>

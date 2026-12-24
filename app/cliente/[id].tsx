@@ -139,7 +139,7 @@ export default function FichaCliente() {
           </Text>
           <BarraUso saldo={c.saldo} limite={c.limite} conTexto />
           {c.nivel === 'excedido' ? (
-            <View className="flex-row gap-[8px] items-center bg-[#FEF2F2] rounded-campo p-[12px]">
+            <View className="flex-row gap-[8px] items-center bg-peligro-suave rounded-campo p-[12px]">
               <Ionicons name="warning" size={18} color={colores.peligro} />
               <Text className="text-peligro dark:text-peligro-claro flex-1 text-[13px] font-negrita">Superó el límite por {formatearMonto(c.saldo - (c.limite ?? 0))}. Cada fiado nuevo pide confirmación.</Text>
             </View>
