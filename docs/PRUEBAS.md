@@ -9,7 +9,8 @@
 | Manuales | Flujos en teléfono | Casos de abajo |
 | Piloto | Uso real | Dos semanas con clientes |
 
-Las pruebas unitarias actuales cubren la validación de formularios. Cada regla nueva suma la suya.
+Las pruebas unitarias cubren reglas (`src/lib/__tests__`), consultas, migraciones, volumen e historial
+(`src/db/__tests__`), y tema, paleta y tamaño de letra (`src/ui/__tests__`). Cada regla nueva suma la suya.
 
 ## Casos de la base
 | ID | Pasos | Resultado esperado |
@@ -105,4 +106,4 @@ Las pruebas unitarias actuales cubren la validación de formularios. Cada regla 
 ## Registro de ejecución
 | Fecha | Versión | Teléfono | Casos fallidos | Notas |
 |---|---|---|---|---|
-| | | | | |
+| 23/12/2026 | 0.1.0 | Vista web (Chrome 412×915 y 820×1180), tema claro y oscuro | 0 | Teléfono real pendiente |
