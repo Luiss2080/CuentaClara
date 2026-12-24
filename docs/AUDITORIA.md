@@ -19,7 +19,7 @@ navegación (`Stack.Protected` en `app/_layout.tsx`) y en `src/lib/roles.ts`, y 
 | 7 | Historial | Sin estado de error: si la consulta fallaba la pantalla quedaba cargando para siempre. | Media | Aviso «No se pudo leer el historial» con «Reintentar». |
 | 8 | Consistencia | Accesos rápidos del Inicio duplicados (celular y tablet con listas distintas: en tablet faltaba «Reporte»). | Baja | Una sola lista en `src/components/inicio/Piezas.tsx` para los dos diseños. |
 | 9 | Consistencia | Botón «Ver más» copiado en cada lista. | Baja | Componente `VerMas` en `src/components/ui/VerMas.tsx` (Clientes e Historial). |
-| 10 | Consistencia | Archivos de más de 300 líneas (`app/index.tsx` 425, `src/db/consultas.ts` 481). | Baja | `app/index.tsx` partido (289 líneas, con `Piezas.tsx` y `HoySemana.tsx`); de `consultas.ts` salió `historial.ts` (queda en 413). Siguen largos `consultas.ts`, `app/fiado.tsx` (372), `app/movimiento/[id].tsx` (335) y `app/ajustes.tsx` (306): ver pendientes. |
+| 10 | Consistencia | Archivos de más de 300 líneas (`app/index.tsx` 425, `src/db/consultas.ts` 481, `app/fiado.tsx` 372, `app/movimiento/[id].tsx` 335, `app/ajustes.tsx` 306). | Baja | Divididos en módulos y componentes: `src/db/historial.ts`, `tienda.ts`, `reportes.ts`, `src/components/inicio/*`, `src/components/fiado/Piezas.tsx`, `src/components/movimiento/Piezas.tsx` y `SelectorAvatar`. Ningún `.ts`/`.tsx` de `app/` y `src/` pasa de 300 líneas. |
 | 11 | Pantallas | Pastillas y fondos fijos (`bg-white`, `bg-red-100`, `#FFEDD5`…) quedaban claros en oscuro. | Baja | Tokens `bg-superficie`, `bg-peligro-suave`, `bg-deuda-suave`, `bg-exito-suave` que cambian con el tema. |
 | 12 | Accesibilidad | Revisión de todo lo tocable: todos los `Pressable` tienen `accessibilityRole`; los que no tienen `accessibilityLabel` tienen texto visible (Saltar, Cancelar, ¿Olvidaste tu contraseña?). Alturas mínimas 40-64 px con `hitSlop`. | — | Sin cambios. |
 | 13 | Rendimiento | Las listas largas (Clientes, Historial) se dibujan por tandas de 60 dentro del `ScrollView` de la pantalla; con 1.000 clientes el resumen tarda < 3 s (`volumen.test.ts`). | — | Se mantiene (una `FlatList` dentro del marco con cabecera solapada rompía el diseño en web). |
@@ -27,6 +27,7 @@ navegación (`Stack.Protected` en `app/_layout.tsx`) y en `src/lib/roles.ts`, y 
 | 15 | Textos | En tú, sin emojis, íconos vectoriales, «Síguenos en redes» con íconos reales y aviso honesto «Muy pronto» (no hay páginas todavía). | — | Sin cambios. |
 | 16 | Seguridad | El inicio de sesión no tenía límite de intentos: en el mostrador se podían probar contraseñas sin freno. | Media | `src/lib/intentos.ts`: tras 5 fallos seguidos hay que esperar 30 s (`intentos.test.ts`). Vale mientras la app está abierta. |
 | 17 | Pantallas | En oscuro, «Clara» del logo del login pasaba a celeste sobre la foto clara y casi no se leía. | Baja | Ese texto queda con el azul fijo de marca. |
+| 18 | Pantallas | En oscuro, los totales «Total del fiado» y «Queda debiendo» eran azul noche sobre el fondo de marca oscuro. | Baja | `dark:text-tinta`. |
 
 Comparación con CrucePass (capturas `C:\laragon\www\CrucePass\docs\capturas\app\`): misma fórmula de hoja con
 curva, encabezado con foto, barra inferior flotante, chips, toasts con «Deshacer» y avisos con campana. Lo que
@@ -151,4 +152,3 @@ es una decisión del usuario.
 - Probar en un teléfono Android real: Expo Go, modo avión, permisos, aviso diario, sombras y el tema «Sistema».
 - APK, piloto con 1 a 3 tiendas y release v1.0.0 (los hace el usuario).
 - Enlace web de confirmación (nota 1).
-- `src/db/consultas.ts`, `app/fiado.tsx`, `app/movimiento/[id].tsx` y `app/ajustes.tsx` siguen por encima de 300 líneas.

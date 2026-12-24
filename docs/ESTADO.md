@@ -49,4 +49,3 @@ Reglas con pruebas en `src/lib/__tests__`, `src/db/__tests__` y `src/ui/__tests_
 - APK y release v1.0.0.
 - Confirmación con enlace web: necesita un servidor público que guarde el fiado pendiente y reciba la respuesta (ver la
   nota 1 de [AUDITORIA.md](AUDITORIA.md)); hoy se confirma con firma o con la respuesta «OK código».
-- `src/db/consultas.ts`, `app/fiado.tsx`, `app/movimiento/[id].tsx` y `app/ajustes.tsx` pasan de las 300 líneas.
