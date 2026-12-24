@@ -1,11 +1,10 @@
-/** Consultas de la tienda: clientes, fiados, abonos, confirmaciones, reportes, catálogo y plantillas. */
+/** Consultas de la tienda: clientes, fiados, abonos, confirmaciones y reportes (reexporta historial y tienda). */
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { antiguedad, aplicarAbonos, motivoNoAnular, nivelLimite, saldo, totalItems, usoLimite, validarAbono, type Antiguedad, type ItemFiado, type Movimiento } from '../lib/cuenta';
-import { CATALOGO_SUGERIDO } from '../lib/demo';
-import { diasEntre, sumarDias, sumarMeses } from '../lib/fechas';
+import { diasEntre } from '../lib/fechas';
 import { horaActual, hoyISO, redondear } from '../lib/format';
-import { generarCodigo, PLANTILLAS_INICIALES, type ClavePlantilla } from '../lib/recordatorio';
+import { generarCodigo } from '../lib/recordatorio';
 import { leerAjuste } from './ajustes';
 import { COLUMNAS_MOV, type MovimientoFila } from './historial';
 
@@ -135,6 +134,8 @@ export async function marcarRecordado(db: SQLiteDatabase, id: number, hoy: strin
 // ───────────────────────── Movimientos ─────────────────────────
 
 export * from './historial';
+export * from './tienda';
+export * from './reportes';
 
 export type ItemGuardado = ItemFiado & { id: number; producto_id: number | null };
 
@@ -227,93 +228,7 @@ export async function quitarConfirmacion(db: SQLiteDatabase, id: number): Promis
   await db.runAsync('UPDATE movimientos SET confirmado_en = NULL, confirmado_por = NULL, firma = NULL WHERE id = ?', id);
 }
 
-// ───────────────────────── Resúmenes y reportes ─────────────────────────
-
-export type Periodo = { fiado: number; cobrado: number; fiados: number; abonos: number };
-
-export async function resumenPeriodo(db: SQLiteDatabase, desde: string, hasta: string): Promise<Periodo> {
-  const f = await db.getFirstAsync<Periodo>(
-    `SELECT COALESCE(SUM(CASE WHEN tipo = 'fiado' THEN monto END), 0) AS fiado, COALESCE(SUM(CASE WHEN tipo = 'abono' THEN monto END), 0) AS cobrado,
-       COUNT(CASE WHEN tipo = 'fiado' THEN 1 END) AS fiados, COUNT(CASE WHEN tipo = 'abono' THEN 1 END) AS abonos
-     FROM movimientos WHERE anulado = 0 AND fecha BETWEEN ? AND ?`,
-    desde,
-    hasta,
-  );
-  return { fiado: redondear(f?.fiado ?? 0), cobrado: redondear(f?.cobrado ?? 0), fiados: f?.fiados ?? 0, abonos: f?.abonos ?? 0 };
-}
-
-export type Dia = { fecha: string; fiado: number; cobrado: number };
-
-/** Fiado y cobrado por día, de `dias` días hasta hoy inclusive. */
-export async function serieDias(db: SQLiteDatabase, hoy: string, dias = 7): Promise<Dia[]> {
-  const desde = sumarDias(hoy, -(dias - 1));
-  const filas = await db.getAllAsync<Dia>(
-    `SELECT fecha, COALESCE(SUM(CASE WHEN tipo = 'fiado' THEN monto END), 0) AS fiado, COALESCE(SUM(CASE WHEN tipo = 'abono' THEN monto END), 0) AS cobrado
-     FROM movimientos WHERE anulado = 0 AND fecha BETWEEN ? AND ? GROUP BY fecha`,
-    desde,
-    hoy,
-  );
-  return Array.from({ length: dias }, (_, i) => {
-    const fecha = sumarDias(desde, i);
-    const f = filas.find((x) => x.fecha === fecha);
-    return { fecha, fiado: redondear(f?.fiado ?? 0), cobrado: redondear(f?.cobrado ?? 0) };
-  });
-}
-
-export type Mes = { mes: string; fiado: number; cobrado: number };
-
-/** Fiado y cobrado por mes, de `meses` meses hasta el actual inclusive. */
-export async function serieMeses(db: SQLiteDatabase, hoy: string, meses = 6): Promise<Mes[]> {
-  const desde = sumarMeses(hoy, -(meses - 1));
-  const filas = await db.getAllAsync<Mes>(
-    `SELECT substr(fecha, 1, 7) || '-01' AS mes, COALESCE(SUM(CASE WHEN tipo = 'fiado' THEN monto END), 0) AS fiado, COALESCE(SUM(CASE WHEN tipo = 'abono' THEN monto END), 0) AS cobrado
-     FROM movimientos WHERE anulado = 0 AND fecha >= ? AND fecha <= ? GROUP BY substr(fecha, 1, 7)`,
-    desde,
-    hoy,
-  );
-  return Array.from({ length: meses }, (_, i) => {
-    const mes = sumarMeses(desde, i);
-    const f = filas.find((x) => x.mes === mes);
-    return { mes, fiado: redondear(f?.fiado ?? 0), cobrado: redondear(f?.cobrado ?? 0) };
-  });
-}
-
-/** Clientes con deuda ordenados para cobrar: primero la deuda más vieja. */
-export function ordenarParaCobrar(clientes: ClienteResumen[]): ClienteResumen[] {
-  return clientes.filter((c) => c.activo && c.saldo > 0).sort((a, b) => b.antig.dias - a.antig.dias || b.saldo - a.saldo);
-}
-
-export type Totales = { teDeben: number; conDeuda: number; atrasados: number; sobreLimite: number; sinConfirmar: number; clientes: number };
-
-export function totales(clientes: ClienteResumen[]): Totales {
-  const activos = clientes.filter((c) => c.activo);
-  const conDeuda = activos.filter((c) => c.saldo > 0);
-  return {
-    teDeben: redondear(conDeuda.reduce((s, c) => s + c.saldo, 0)),
-    conDeuda: conDeuda.length,
-    atrasados: conDeuda.filter((c) => c.antig.dias > 30).length,
-    sobreLimite: activos.filter((c) => c.nivel === 'excedido').length,
-    sinConfirmar: activos.reduce((s, c) => s + c.sinConfirmar, 0),
-    clientes: activos.length,
-  };
-}
-
-/** HU-05: totales por tramo de antigüedad de todos los clientes. */
-export function totalesPorTramo(clientes: ClienteResumen[]): Antiguedad {
-  const r: Antiguedad = { reciente: 0, medio: 0, viejo: 0, total: 0, masViejo: null, dias: 0 };
-  for (const c of clientes) {
-    if (!c.activo || c.saldo <= 0) continue;
-    r.reciente = redondear(r.reciente + c.antig.reciente);
-    r.medio = redondear(r.medio + c.antig.medio);
-    r.viejo = redondear(r.viejo + c.antig.viejo);
-    r.total = redondear(r.total + c.antig.total);
-    if (c.antig.masViejo && (!r.masViejo || c.antig.masViejo < r.masViejo)) {
-      r.masViejo = c.antig.masViejo;
-      r.dias = c.antig.dias;
-    }
-  }
-  return r;
-}
+// Resúmenes y reportes (periodos, series, totales y tramos) están en ./reportes.
 
 export async function nombreTienda(db: SQLiteDatabase): Promise<string> {
   return (await leerAjuste(db, 'tienda_nombre')) ?? 'Mi tienda';
@@ -321,93 +236,4 @@ export async function nombreTienda(db: SQLiteDatabase): Promise<string> {
 
 export const diasDesde = (fecha: string | null, hoy: string = hoyISO()) => (fecha ? diasEntre(fecha, hoy) : null);
 
-// ───────────────────────── Catálogo ─────────────────────────
-
-export type Producto = { id: number; nombre: string; categoria: string; precio: number; activo: number; usos: number };
-
-export function listarProductos(db: SQLiteDatabase): Promise<Producto[]> {
-  return db.getAllAsync<Producto>(
-    `SELECT p.id, p.nombre, p.categoria, p.precio, p.activo, (SELECT COUNT(*) FROM movimiento_items i WHERE i.producto_id = p.id) AS usos
-     FROM productos p ORDER BY p.nombre COLLATE NOCASE`,
-  );
-}
-
-export async function guardarProducto(db: SQLiteDatabase, p: { nombre: string; categoria: string; precio: number }, id?: number): Promise<void> {
-  if (id != null) await db.runAsync('UPDATE productos SET nombre = ?, categoria = ?, precio = ? WHERE id = ?', p.nombre.trim(), p.categoria, p.precio, id);
-  else await db.runAsync('INSERT INTO productos (nombre, categoria, precio) VALUES (?, ?, ?)', p.nombre.trim(), p.categoria, p.precio);
-}
-
-/** Borra el producto; los fiados ya anotados conservan su descripción y precio. */
-export async function borrarProducto(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.runAsync('DELETE FROM productos WHERE id = ?', id);
-}
-
-export async function cargarCatalogoSugerido(db: SQLiteDatabase): Promise<number> {
-  let n = 0;
-  await db.withTransactionAsync(async () => {
-    for (const p of CATALOGO_SUGERIDO) {
-      const existe = await db.getFirstAsync('SELECT id FROM productos WHERE nombre = ? COLLATE NOCASE', p.nombre);
-      if (existe) continue;
-      await db.runAsync('INSERT INTO productos (nombre, categoria, precio) VALUES (?, ?, ?)', p.nombre, p.categoria, p.precio);
-      n++;
-    }
-  });
-  return n;
-}
-
-// ───────────────────────── Plantillas ─────────────────────────
-
-export type Plantilla = { id: number; clave: ClavePlantilla; nombre: string; texto: string };
-
-export function listarPlantillas(db: SQLiteDatabase): Promise<Plantilla[]> {
-  return db.getAllAsync<Plantilla>('SELECT id, clave, nombre, texto FROM plantillas ORDER BY id');
-}
-
-export async function textoPlantilla(db: SQLiteDatabase, clave: ClavePlantilla): Promise<string> {
-  const f = await db.getFirstAsync<{ texto: string }>('SELECT texto FROM plantillas WHERE clave = ?', clave);
-  return f?.texto ?? PLANTILLAS_INICIALES.find((p) => p.clave === clave)!.texto;
-}
-
-export async function guardarPlantilla(db: SQLiteDatabase, clave: ClavePlantilla, texto: string): Promise<void> {
-  const base = PLANTILLAS_INICIALES.find((p) => p.clave === clave)!;
-  await db.runAsync('INSERT INTO plantillas (clave, nombre, texto) VALUES (?, ?, ?) ON CONFLICT(clave) DO UPDATE SET texto = excluded.texto', clave, base.nombre, texto.trim());
-}
-
-// ───────────────────────── Avisos ─────────────────────────
-
-export async function avisosLeidos(db: SQLiteDatabase): Promise<Set<string>> {
-  return new Set((await db.getAllAsync<{ clave: string }>('SELECT clave FROM avisos_leidos')).map((f) => f.clave));
-}
-
-export async function marcarAvisosLeidos(db: SQLiteDatabase, claves: string[], ahora = new Date().toISOString()): Promise<void> {
-  if (!claves.length) return;
-  await db.withTransactionAsync(async () => {
-    for (const c of claves) await db.runAsync('INSERT OR IGNORE INTO avisos_leidos (clave, leido_en) VALUES (?, ?)', c, ahora);
-  });
-}
-
-export async function marcarAvisoNoLeido(db: SQLiteDatabase, clave: string): Promise<void> {
-  await db.runAsync('DELETE FROM avisos_leidos WHERE clave = ?', clave);
-}
-
-// ───────────────────────── Reclamos y sugerencias ─────────────────────────
-
-export type EstadoReclamo = 'abierto' | 'en_revision' | 'resuelto';
-export type Reclamo = { id: number; tema: string; detalle: string; estado: EstadoReclamo; creado_en: string; actualizado_en: string; nota: string | null };
-
-export function listarReclamos(db: SQLiteDatabase): Promise<Reclamo[]> {
-  return db.getAllAsync<Reclamo>("SELECT id, tema, detalle, estado, creado_en, actualizado_en, nota FROM reclamos ORDER BY CASE estado WHEN 'resuelto' THEN 1 ELSE 0 END, creado_en DESC, id DESC");
-}
-
-export async function crearReclamo(db: SQLiteDatabase, r: { tema: string; detalle: string }, ahora = new Date().toISOString()): Promise<number> {
-  const x = await db.runAsync("INSERT INTO reclamos (tema, detalle, estado, creado_en, actualizado_en) VALUES (?, ?, 'abierto', ?, ?)", r.tema.trim(), r.detalle.trim(), ahora, ahora);
-  return x.lastInsertRowId;
-}
-
-export async function cambiarEstadoReclamo(db: SQLiteDatabase, id: number, estado: EstadoReclamo, nota?: string | null, ahora = new Date().toISOString()): Promise<void> {
-  await db.runAsync('UPDATE reclamos SET estado = ?, nota = COALESCE(?, nota), actualizado_en = ? WHERE id = ?', estado, nota?.trim() || null, ahora, id);
-}
-
-export async function borrarReclamo(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.runAsync('DELETE FROM reclamos WHERE id = ?', id);
-}
+// Catálogo, plantillas, avisos leídos y reclamos están en ./tienda.
