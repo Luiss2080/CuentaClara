@@ -4,8 +4,9 @@ import { useAbrirDesdeAviso } from '../src/ui/notificaciones';
 
 import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, useFonts } from '@expo-google-fonts/nunito';
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { useCallback, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SesionProvider, useSesion } from '../src/auth';
@@ -31,6 +32,13 @@ function Cargando() {
 function Raiz() {
   const { cargando, usuario, puede, tiendaNueva } = useSesion();
   useAbrirDesdeAviso(!!usuario);
+  const tienda = usuario?.tienda ?? null;
+  // El nombre de una tienda recién creada se lee por referencia: así onInit no cambia con él.
+  const nombreNuevo = useRef(tiendaNueva);
+  nombreNuevo.current = tiendaNueva;
+  // onInit estable: si cambiara en cada render, SQLiteProvider cerraría y reabriría la base y
+  // volvería a montar la navegación (al guardar el perfil o una preferencia volvías al Inicio).
+  const alAbrirTienda = useCallback((db: SQLiteDatabase) => prepararTienda(db, tienda ?? '', nombreNuevo.current), [tienda]);
   if (cargando) return <Cargando />;
 
   const pila = (
@@ -73,7 +81,7 @@ function Raiz() {
   const archivo = archivoTienda(usuario.tienda);
   // Cada tienda tiene su base: al cambiar de cuenta se abre la que corresponde.
   return (
-    <SQLiteProvider key={archivo} databaseName={archivo} onInit={(db) => prepararTienda(db, usuario.tienda, tiendaNueva)}>
+    <SQLiteProvider key={archivo} databaseName={archivo} onInit={alAbrirTienda}>
       {pila}
     </SQLiteProvider>
   );
