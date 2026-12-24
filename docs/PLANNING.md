@@ -6,6 +6,8 @@ Guía para construir la propuesta **fase por fase**. Complementa a [ROADMAP.md](
 
 La base ya está programada: proyecto Expo, SQLite, lista, alta, detalle y formularios (ver [ESTADO.md](ESTADO.md)). Falta probarla en un teléfono.
 
+> Cumplimiento ítem por ítem en [AUDITORIA.md](AUDITORIA.md).
+>
 > Estado al 23/12/2026: verificado en la vista web (412×915 y tablet 820×1180) y con `npm test`; lo que dice «en un teléfono» o «modo avión» sigue pendiente hasta el piloto.
 
 ## Forma de trabajo
@@ -223,7 +225,7 @@ Total: **30 días**. Si una fase se pasa del doble, recorta alcance dentro de la
 ## Lanzamiento (v1.0.0)
 - [ ] Revisar todas las historias de [PROPUESTA.md](PROPUESTA.md) y marcar sus criterios.
 - [x] Capturas de pantalla para el README.
-- [ ] Revisar textos, íconos y nombre en `app.json`.
+- [x] Revisar textos, íconos y nombre en `app.json` (tema automático, tablet, descripción y color de avisos).
 - [ ] Probar el APK en un teléfono limpio, sin Expo Go.
 - [ ] Publicar el release con el APK.
 - [ ] Pasar las ideas pendientes a issues para la versión 1.1.
