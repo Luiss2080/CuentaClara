@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { useSesion } from '../src/auth';
 import { InsigniaDias } from '../src/components/InsigniaDias';
 import { Text } from '../src/components/Texto';
-import { Aparece, Avatar, Aviso, BarraUso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, Separador, useDialogos, type OpcionChip } from '../src/components/ui';
+import { Aparece, Avatar, Aviso, BarraUso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, Pulsa, Separador, useDialogos, VerMas, type OpcionChip } from '../src/components/ui';
 import { cambiarFavorito, resumenClientes, totales, type ClienteResumen } from '../src/db/consultas';
 import { diasEntre, hace } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
@@ -111,19 +111,7 @@ export default function Clientes() {
   }
   const mostrados = visibles.slice(0, cuantos);
   const restan = visibles.length - mostrados.length;
-  const verMas =
-    restan > 0 ? (
-      <Pulsa
-        onPress={() => setCuantos((n) => n + TANDA)}
-        accessibilityLabel={`Ver ${Math.min(TANDA, restan)} clientes más`}
-        className="mt-m min-h-[48px] flex-row items-center justify-center gap-s self-center rounded-pildora border-[1.5px] border-marca bg-superficie px-xl"
-      >
-        <Ionicons name="chevron-down" size={18} color={colores.secundario} />
-        <Text className="font-extra text-[14px] text-marca-secundario">
-          Ver más ({restan} {restan === 1 ? 'cliente' : 'clientes'})
-        </Text>
-      </Pulsa>
-    ) : null;
+  const verMas = <VerMas restan={restan} tanda={TANDA} nombre={['cliente', 'clientes']} onPress={() => setCuantos((n) => n + TANDA)} />;
 
   const t = lista ? totales(lista) : null;
   const contar = (f: Filtro) => (lista ? lista.filter(CUMPLE[f]).length : undefined);
