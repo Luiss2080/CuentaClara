@@ -5,8 +5,16 @@ import { RefreshControl, View } from 'react-native';
 
 import { FilaMovimiento } from '../src/components/FilaMovimiento';
 import { Text } from '../src/components/Texto';
-import { Aparece, Aviso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, SelectorFecha, Separador, useDialogos } from '../src/components/ui';
-import { buscarMovimientos, type FiltroHistorial, type MovimientoConCliente } from '../src/db/consultas';
+import { Aparece, Aviso, BotonRedondo, Buscador, Cargando, Chips, EncabezadoApp, Hoja, Pantalla, SelectorFecha, Separador, useDialogos, VerMas } from '../src/components/ui';
+import {
+  buscarMovimientos,
+  PAGINA_HISTORIAL,
+  totalesHistorial,
+  type FiltroHistorial,
+  type MovimientoConCliente,
+  type OrdenHistorial,
+  type TotalesHistorial,
+} from '../src/db/historial';
 import { compartirTexto } from '../src/lib/archivos';
 import { sumarDias, tituloDia } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
@@ -29,8 +37,11 @@ export default function Historial() {
   const [hasta, setHasta] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
   const [buscado, setBuscado] = useState('');
-  const [orden, setOrden] = useState<'nuevo' | 'viejo' | 'monto'>('nuevo');
+  const [orden, setOrden] = useState<OrdenHistorial>('nuevo');
   const [lista, setLista] = useState<MovimientoConCliente[] | null>(null);
+  const [suma, setSuma] = useState<TotalesHistorial | null>(null);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [error, setError] = useState(false);
   const [refrescando, setRefrescando] = useState(false);
 
   // Espera a que dejes de escribir para buscar.
@@ -47,9 +58,32 @@ export default function Historial() {
     return { desde: null, hasta: null };
   }, [rango, desde, hasta, hoy]);
 
+  const filtro = useMemo((): FiltroHistorial => ({ tipo: tipo === 'todos' ? null : tipo, desde: fechas.desde, hasta: fechas.hasta, texto: buscado }), [tipo, fechas, buscado]);
+
+  // Los totales salen de SQL sobre todo el rango; la lista se trae de a una página.
   const cargar = useCallback(async () => {
-    setLista(await buscarMovimientos(db, { tipo: tipo === 'todos' ? null : tipo, desde: fechas.desde, hasta: fechas.hasta, texto: buscado }));
-  }, [db, tipo, fechas, buscado]);
+    try {
+      const [t, primera] = await Promise.all([totalesHistorial(db, filtro), buscarMovimientos(db, filtro, { orden })]);
+      setSuma(t);
+      setLista(primera);
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }, [db, filtro, orden]);
+
+  async function verMas() {
+    if (!lista || cargandoMas) return;
+    setCargandoMas(true);
+    try {
+      const mas = await buscarMovimientos(db, filtro, { orden, desde: lista.length });
+      setLista((l) => [...(l ?? []), ...mas]);
+    } catch {
+      void avisar({ titulo: 'No se pudieron traer más movimientos', mensaje: 'Intenta de nuevo.', tipo: 'error' });
+    } finally {
+      setCargandoMas(false);
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -57,31 +91,26 @@ export default function Historial() {
     }, [cargar]),
   );
 
-  const ordenada = useMemo(() => {
-    const l = [...(lista ?? [])];
-    if (orden === 'viejo') l.reverse();
-    if (orden === 'monto') l.sort((a, b) => b.monto - a.monto);
-    return l;
-  }, [lista, orden]);
-
   const grupos = useMemo(() => {
-    if (orden === 'monto') return [{ dia: null as string | null, movs: ordenada }];
+    const movs = lista ?? [];
+    if (orden === 'monto') return [{ dia: null as string | null, movs }];
     const g: { dia: string | null; movs: MovimientoConCliente[] }[] = [];
-    for (const m of ordenada) {
+    for (const m of movs) {
       const ultimo = g[g.length - 1];
       if (ultimo && ultimo.dia === m.fecha) ultimo.movs.push(m);
       else g.push({ dia: m.fecha, movs: [m] });
     }
     return g;
-  }, [ordenada, orden]);
+  }, [lista, orden]);
 
-  const totalFiado = (lista ?? []).filter((m) => m.tipo === 'fiado' && !m.anulado).reduce((s, m) => s + m.monto, 0);
-  const totalAbono = (lista ?? []).filter((m) => m.tipo === 'abono' && !m.anulado).reduce((s, m) => s + m.monto, 0);
+  const restan = (suma?.cantidad ?? 0) - (lista?.length ?? 0);
 
   async function compartir() {
-    if (!lista?.length) return void avisar({ titulo: 'No hay movimientos para compartir', tipo: 'info' });
+    if (!suma?.cantidad) return void avisar({ titulo: 'No hay movimientos para compartir', tipo: 'info' });
+    // El CSV lleva todo lo filtrado, no solo lo que ya se ve en pantalla.
+    const todos = await buscarMovimientos(db, filtro, { orden, limite: null });
     const filas = ['fecha,hora,cliente,tipo,monto,estado,detalle'];
-    for (const m of lista) {
+    for (const m of todos) {
       const estado = m.anulado ? 'anulado' : m.tipo === 'fiado' ? (m.confirmado_en ? 'confirmado' : 'sin confirmar') : '';
       const detalle = (m.detalle || m.nota || '').replace(/"/g, '""');
       filas.push(`${m.fecha},${m.hora ?? ''},"${m.cliente.replace(/"/g, '""')}",${m.tipo},${m.monto.toFixed(2)},${estado},"${detalle}"`);
@@ -104,7 +133,7 @@ export default function Historial() {
   const encabezado = (
     <EncabezadoApp
       titulo="Historial"
-      subtitulo={lista ? `${lista.length} movimientos` : 'Todos los fiados y abonos'}
+      subtitulo={suma ? (suma.cantidad === 1 ? '1 movimiento' : `${suma.cantidad} movimientos`) : 'Todos los fiados y abonos'}
       onAtras={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       acciones={
         <>
@@ -171,13 +200,15 @@ export default function Historial() {
       {lista && lista.length > 0 ? (
         <Aparece indice={1}>
           <View className="flex-row gap-m">
-            <Total etiqueta="Fiado" valor={totalFiado} color="text-deuda" />
-            <Total etiqueta="Cobrado" valor={totalAbono} color="text-exito" />
+            <Total etiqueta="Fiado" valor={suma?.fiado ?? 0} color="text-deuda" />
+            <Total etiqueta="Cobrado" valor={suma?.cobrado ?? 0} color="text-exito" />
           </View>
         </Aparece>
       ) : null}
 
-      {!lista ? (
+      {error ? (
+        <Aviso titulo="No se pudo leer el historial" mensaje="Toca Reintentar o vuelve a abrir la pantalla." icono="cloud-offline-outline" accion="Reintentar" iconoAccion="refresh" onAccion={() => void cargar()} />
+      ) : !lista ? (
         <Cargando filas={6} />
       ) : lista.length === 0 ? (
         <Aviso
@@ -205,6 +236,7 @@ export default function Historial() {
           </Aparece>
         ))
       )}
+      {lista && !error ? <VerMas restan={restan} tanda={PAGINA_HISTORIAL} nombre={['movimiento', 'movimientos']} cargando={cargandoMas} onPress={() => void verMas()} /> : null}
     </Pantalla>
   );
 }
