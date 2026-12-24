@@ -1,7 +1,7 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
 import { PALETAS, rgbDe, VARIABLES } from '../paleta';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { readFileSync } = require('node:fs') as { readFileSync: (ruta: string, cod: string) => string };
 
 /** Lee las variables de un bloque de global.css («:root» o «.dark:root»). */
 function variables(css: string, selector: string): Record<string, string> {
@@ -13,7 +13,7 @@ function variables(css: string, selector: string): Record<string, string> {
 }
 
 describe('tema claro y oscuro', () => {
-  const css = readFileSync(join(__dirname, '../../../global.css'), 'utf8');
+  const css = readFileSync('global.css', 'utf8');
 
   it.each([
     [':root', 'claro'],
