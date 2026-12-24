@@ -6,7 +6,7 @@ import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraB
 import { Stack } from 'expo-router';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SesionProvider, useSesion } from '../src/auth';
@@ -33,12 +33,10 @@ function Raiz() {
   const { cargando, usuario, puede, tiendaNueva } = useSesion();
   useAbrirDesdeAviso(!!usuario);
   const tienda = usuario?.tienda ?? null;
-  // El nombre de una tienda recién creada se lee por referencia: así onInit no cambia con él.
-  const nombreNuevo = useRef(tiendaNueva);
-  nombreNuevo.current = tiendaNueva;
   // onInit estable: si cambiara en cada render, SQLiteProvider cerraría y reabriría la base y
   // volvería a montar la navegación (al guardar el perfil o una preferencia volvías al Inicio).
-  const alAbrirTienda = useCallback((db: SQLiteDatabase) => prepararTienda(db, tienda ?? '', nombreNuevo.current), [tienda]);
+  // tiendaNueva se fija una sola vez al crear la tienda, antes de entrar.
+  const alAbrirTienda = useCallback((db: SQLiteDatabase) => prepararTienda(db, tienda ?? '', tiendaNueva), [tienda, tiendaNueva]);
   if (cargando) return <Cargando />;
 
   const pila = (
