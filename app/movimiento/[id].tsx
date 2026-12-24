@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -6,6 +5,7 @@ import { Linking, View } from 'react-native';
 
 import { useSesion } from '../../src/auth';
 import { VerFirma } from '../../src/components/Firma';
+import { ProductosMovimiento, ResumenMovimiento, type Detalle } from '../../src/components/movimiento/Piezas';
 import { Text } from '../../src/components/Texto';
 import {
   Aparece,
@@ -18,7 +18,6 @@ import {
   Hoja,
   HojaApp,
   IconoMarca,
-  Insignia,
   OpcionHoja,
   Pantalla,
   Separador,
@@ -27,20 +26,16 @@ import {
 } from '../../src/components/ui';
 import { anularMovimiento, confirmarMovimiento, detalleMovimiento, nombreTienda, quitarConfirmacion, textoPlantilla } from '../../src/db/consultas';
 import { compartirPdf } from '../../src/lib/archivos';
-import { estadoConfirmacion, MENSAJES } from '../../src/lib/cuenta';
+import { estadoConfirmacion } from '../../src/lib/cuenta';
 import { htmlComprobante } from '../../src/lib/documentos';
 import { fechaAmigable, fechaCorta } from '../../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../../src/lib/format';
 import { enlaceWhatsApp, llenarPlantilla, motivoSinRecordatorio, normalizarTelefono } from '../../src/lib/recordatorio';
 import { imagenes } from '../../src/ui/imagenes';
 import { espacios } from '../../src/ui/tokens';
-import { usePaleta } from '../../src/ui/paleta';
-
-type Detalle = NonNullable<Awaited<ReturnType<typeof detalleMovimiento>>>;
 
 /** Detalle de un fiado o abono: productos, confirmación de la deuda (HU-03), comprobante y anulación. */
 export default function DetalleMovimiento() {
-  const pal = usePaleta();
   const db = useSQLiteContext();
   const { puede } = useSesion();
   const { avisar, confirmar } = useDialogos();
@@ -209,49 +204,12 @@ export default function DetalleMovimiento() {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
-        <Hoja relleno={espacios.xl} curva className="gap-m">
-          <View className="flex-row items-center gap-m">
-            <View className="w-[52px] h-[52px] rounded-[16px] items-center justify-center" style={{ backgroundColor: estado === 'anulado' ? pal.fondo : fiado ? pal.deudaSuave : pal.exitoSuave }}>
-              <Ionicons name={fiado ? 'cart' : 'cash'} size={26} color={estado === 'anulado' ? pal.gris : fiado ? pal.deuda : pal.exito} />
-            </View>
-            <View className="flex-1">
-              <Text className="text-[13.5px] text-gris">{fiado ? 'Fiado a' : 'Abono de'}</Text>
-              <Text className="text-[18px] font-extra text-acento" onPress={() => router.push(`/cliente/${cliente.id}`)} accessibilityRole="link">
-                {cliente.nombre}
-              </Text>
-            </View>
-          </View>
-          <Text className={`text-[40px] font-extra tracking-[-1px] ${estado === 'anulado' ? 'line-through text-gris' : 'text-tinta'}`}>{formatearMonto(mov.monto)}</Text>
-          <View className="flex-row flex-wrap gap-[6px]">
-            {estado === 'anulado' ? <Insignia texto="Anulado" tono="neutro" icono="close-circle" /> : null}
-            {estado === 'confirmado' ? <Insignia texto={`Confirmado ${mov.confirmado_por === 'firma' ? 'con firma' : 'por mensaje'}`} tono="exito" icono="checkmark-circle" /> : null}
-            {estado === 'pendiente' ? <Insignia texto="Sin confirmar" tono="aviso" icono="time" /> : null}
-            {fiado && estado !== 'anulado' ? <Insignia texto={d.pendiente > 0 ? `Falta pagar ${formatearMonto(d.pendiente)}` : 'Pagado'} tono={d.pendiente > 0 ? 'deuda' : 'exito'} /> : null}
-          </View>
-          {estado === 'pendiente' ? <Text className="text-[13px] text-gris leading-[18px]">{MENSAJES.pendiente}</Text> : null}
-          {estado === 'anulado' && mov.anulado_motivo ? <Text className="text-[13px] text-gris leading-[18px]">Motivo: {mov.anulado_motivo}</Text> : null}
-        </Hoja>
+        <ResumenMovimiento d={d} cliente={cliente} estado={estado} />
       </Aparece>
 
       {items.length ? (
         <Aparece indice={1}>
-          <Hoja relleno={espacios.l}>
-            <TituloSeccion titulo="Lo que llevó" subtitulo={`${items.length} ${items.length === 1 ? 'producto' : 'productos'}`} />
-            {items.map((i, n) => (
-              <View key={i.id}>
-                {n > 0 ? <Separador /> : null}
-                <View className="flex-row items-center gap-m py-s">
-                  <View className="min-w-[34px] h-[34px] rounded-[10px] bg-marca-suave items-center justify-center px-[4px]">
-                    <Text className="text-[13.5px] font-extra text-acento">{String(i.cantidad).replace('.', ',')}</Text>
-                  </View>
-                  <Text className="flex-1 text-[14.5px] font-negrita text-tinta" numberOfLines={2}>
-                    {i.descripcion}
-                  </Text>
-                  <Text className="text-[14.5px] font-extra text-tinta">{formatearMonto(i.cantidad * i.precio)}</Text>
-                </View>
-              </View>
-            ))}
-          </Hoja>
+          <ProductosMovimiento items={items} />
         </Aparece>
       ) : null}
 
