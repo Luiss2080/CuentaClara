@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useSesion } from '../src/auth';
 import { Text } from '../src/components/Texto';
@@ -15,15 +15,13 @@ import {
   EncabezadoApp,
   Hoja,
   HojaApp,
-  ICONOS_AVATAR,
   Insignia,
   OpcionHoja,
   Pantalla,
   Pulsa,
   Separador,
+  SelectorAvatar,
   TituloSeccion,
-  TONOS,
-  leerAvatar,
   useDialogos,
 } from '../src/components/ui';
 import { guardarAjuste, leerAjuste } from '../src/db/ajustes';
@@ -31,11 +29,9 @@ import { CLAVE_MIN } from '../src/lib/roles';
 import { validarNombre } from '../src/lib/validacion';
 import { useDiseno } from '../src/ui/diseno';
 import { espacios } from '../src/ui/tokens';
-import { usePaleta } from '../src/ui/paleta';
 
 /** Cuenta: perfil con avatar, seguridad, preferencias, datos de la tienda, ayuda y legales. */
 export default function Ajustes() {
-  const pal = usePaleta();
   const db = useSQLiteContext();
   const { usuario, nombreRol, salir, cambiarClave, actualizarPerfil, puede } = useSesion();
   const { avisar, confirmar, toast } = useDialogos();
@@ -128,7 +124,6 @@ export default function Ajustes() {
   }
 
   const encabezado = <EncabezadoApp titulo="Cuenta" subtitulo="Tu perfil, la tienda y la app" />;
-  const elegido = leerAvatar(avatar);
 
   return (
     <Pantalla encabezado={encabezado} barra="ajustes">
@@ -248,56 +243,7 @@ export default function Ajustes() {
             <Avatar nombre={nombre || usuario?.nombre || '?'} clave={avatar} tamano={84} />
           </View>
           <Campo etiqueta="Nombre visible" icono="person" placeholder="Tu nombre" value={nombre} onChangeText={setNombre} error={errorNombre} />
-          <View className="gap-s">
-            <Text className="font-extra text-[14px] text-tinta">Color</Text>
-            <View className="flex-row flex-wrap gap-s">
-              {TONOS.map(([fondo, tinta], i) => {
-                const activo = elegido?.tono === i;
-                return (
-                  <Pressable
-                    key={i}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: activo }}
-                    accessibilityLabel={`Color ${i + 1}`}
-                    onPress={() => setAvatar(`${i}:${elegido?.icono ?? ''}`)}
-                    className={`h-11 w-11 items-center justify-center rounded-pildora border-[3px] ${activo ? 'border-marca-secundario' : 'border-transparent'}`}
-                    style={{ backgroundColor: fondo }}
-                  >
-                    <View className="h-4 w-4 rounded-pildora" style={{ backgroundColor: tinta }} />
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-          <View className="gap-s">
-            <Text className="font-extra text-[14px] text-tinta">Ícono</Text>
-            <View className="flex-row flex-wrap gap-s">
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ selected: !elegido?.icono }}
-                accessibilityLabel="Iniciales"
-                onPress={() => setAvatar(`${elegido?.tono ?? 0}:`)}
-                className={`h-11 min-w-[44px] items-center justify-center rounded-pildora border-[1.5px] px-m ${!elegido?.icono ? 'border-marca-secundario bg-marca-suave' : 'border-linea bg-superficie'}`}
-              >
-                <Text className="font-extra text-[13px] text-acento">Iniciales</Text>
-              </Pressable>
-              {ICONOS_AVATAR.map((ic) => {
-                const activo = elegido?.icono === ic;
-                return (
-                  <Pressable
-                    key={ic}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: activo }}
-                    accessibilityLabel={`Ícono ${ic}`}
-                    onPress={() => setAvatar(`${elegido?.tono ?? 0}:${ic}`)}
-                    className={`h-11 w-11 items-center justify-center rounded-pildora border-[1.5px] ${activo ? 'border-marca-secundario bg-marca-suave' : 'border-linea bg-superficie'}`}
-                  >
-                    <Ionicons name={ic} size={20} color={pal.acento} />
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
+          <SelectorAvatar clave={avatar} onCambiar={setAvatar} />
           <BotonDegradado texto="Guardar perfil" icono="checkmark" onPress={() => void guardarPerfil()} />
         </View>
       </HojaApp>
