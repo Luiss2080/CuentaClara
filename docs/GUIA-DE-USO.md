@@ -31,5 +31,8 @@ CuentaClara es la libreta de fiados de tu tienda. Funciona sin internet y los da
 - En el teléfono nuevo: **Restaurar desde archivo**.
 - Si dejas de usar la app: **Vaciar la libreta** borra los datos de los clientes.
 
-## 7. Dudas
+## 7. A tu gusto
+En **Cuenta → Preferencias → Apariencia** eliges el tema (Claro, Oscuro o el del teléfono) y el tamaño de la letra.
+
+## 8. Dudas
 **Cuenta → Ayuda** tiene preguntas frecuentes con buscador; en **Reclamos y sugerencias** anotas lo que quieras mejorar.
