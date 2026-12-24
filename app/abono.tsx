@@ -228,7 +228,7 @@ export default function Abono() {
                     {Number.isFinite(valor) && valor > 0 && valor <= cliente.saldo ? (
                       <View className="flex-row justify-between items-center bg-marca-suave rounded-pildora px-l py-m mt-s">
                         <Text className="text-[14px] font-negrita text-acento">Queda debiendo</Text>
-                        <Text className="text-[19px] font-extra text-marca-oscuro">{formatearMonto(redondear(cliente.saldo - valor))}</Text>
+                        <Text className="text-[19px] font-extra text-marca-oscuro dark:text-tinta">{formatearMonto(redondear(cliente.saldo - valor))}</Text>
                       </View>
                     ) : null}
                   </Hoja>

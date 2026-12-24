@@ -273,7 +273,7 @@ export default function Fiado() {
                 <Campo etiqueta="Detalle o nota" icono="document-text" placeholder="Ej.: Carne para el almuerzo" value={nota} onChangeText={setNota} error={errores.nota} maxLength={200} />
                 <View className="flex-row justify-between items-center bg-marca-suave rounded-pildora px-l py-m shadow-tarjeta">
                   <Text className="text-[14px] font-negrita text-acento">Total del fiado</Text>
-                  <Text className="text-[20px] font-extra text-marca-oscuro">{formatearMonto(total)}</Text>
+                  <Text className="text-[20px] font-extra text-marca-oscuro dark:text-tinta">{formatearMonto(total)}</Text>
                 </View>
               </Hoja>
             </Aparece>
