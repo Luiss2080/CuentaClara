@@ -19,7 +19,7 @@ navegación (`Stack.Protected` en `app/_layout.tsx`) y en `src/lib/roles.ts`, y 
 | 7 | Historial | Sin estado de error: si la consulta fallaba la pantalla quedaba cargando para siempre. | Media | Aviso «No se pudo leer el historial» con «Reintentar». |
 | 8 | Consistencia | Accesos rápidos del Inicio duplicados (celular y tablet con listas distintas: en tablet faltaba «Reporte»). | Baja | Una sola lista en `src/components/inicio/Piezas.tsx` para los dos diseños. |
 | 9 | Consistencia | Botón «Ver más» copiado en cada lista. | Baja | Componente `VerMas` en `src/components/ui/VerMas.tsx` (Clientes e Historial). |
-| 10 | Consistencia | Archivos de más de 300 líneas (`app/index.tsx` 425, `src/db/consultas.ts` 481). | Baja | `app/index.tsx` y `consultas.ts` partidos (`Piezas.tsx`, `historial.ts`). Siguen largos `app/fiado.tsx`, `app/movimiento/[id].tsx` y `app/ajustes.tsx` (≈300-370): ver pendientes. |
+| 10 | Consistencia | Archivos de más de 300 líneas (`app/index.tsx` 425, `src/db/consultas.ts` 481). | Baja | `app/index.tsx` partido (289 líneas, con `Piezas.tsx` y `HoySemana.tsx`); de `consultas.ts` salió `historial.ts` (queda en 413). Siguen largos `consultas.ts`, `app/fiado.tsx` (372), `app/movimiento/[id].tsx` (335) y `app/ajustes.tsx` (306): ver pendientes. |
 | 11 | Pantallas | Pastillas y fondos fijos (`bg-white`, `bg-red-100`, `#FFEDD5`…) quedaban claros en oscuro. | Baja | Tokens `bg-superficie`, `bg-peligro-suave`, `bg-deuda-suave`, `bg-exito-suave` que cambian con el tema. |
 | 12 | Accesibilidad | Revisión de todo lo tocable: todos los `Pressable` tienen `accessibilityRole`; los que no tienen `accessibilityLabel` tienen texto visible (Saltar, Cancelar, ¿Olvidaste tu contraseña?). Alturas mínimas 40-64 px con `hitSlop`. | — | Sin cambios. |
 | 13 | Rendimiento | Las listas largas (Clientes, Historial) se dibujan por tandas de 60 dentro del `ScrollView` de la pantalla; con 1.000 clientes el resumen tarda < 3 s (`volumen.test.ts`). | — | Se mantiene (una `FlatList` dentro del marco con cabecera solapada rompía el diseño en web). |
@@ -151,4 +151,4 @@ es una decisión del usuario.
 - Probar en un teléfono Android real: Expo Go, modo avión, permisos, aviso diario, sombras y el tema «Sistema».
 - APK, piloto con 1 a 3 tiendas y release v1.0.0 (los hace el usuario).
 - Enlace web de confirmación (nota 1).
-- `app/fiado.tsx`, `app/movimiento/[id].tsx` y `app/ajustes.tsx` siguen por encima de 300 líneas.
+- `src/db/consultas.ts`, `app/fiado.tsx`, `app/movimiento/[id].tsx` y `app/ajustes.tsx` siguen por encima de 300 líneas.
