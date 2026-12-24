@@ -39,3 +39,4 @@ export { Interruptor } from './Interruptor';
 export { Calendario, SelectorFecha } from './SelectorFecha';
 export { useProgreso } from './useProgreso';
 export { ICONOS_AVATAR, leerAvatar, TONOS } from './Avatar';
+export { VerMas } from './VerMas';
