@@ -2,14 +2,15 @@
   "expo": {
     "name": "CuentaClara",
     "slug": "cuentaclara",
+    "description": "Libreta de fiados para tiendas de barrio: cuenta por cliente, límite de crédito, confirmación y recordatorio por WhatsApp, sin conexión.",
     "scheme": "cuentaclara",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "icon": "./assets/images/marca/icon.png",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.luiss2080.cuentaclara"
     },
     "android": {
@@ -31,7 +32,12 @@
       ],
       "expo-font",
       "expo-sqlite",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "color": "#0369A1"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
