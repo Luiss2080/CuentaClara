@@ -39,6 +39,8 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 - **Avisos** de deudas viejas, clientes cerca del límite y fiados sin confirmar, con aviso diario local en el teléfono.
 - **Estadísticas** con gráficos (fiado contra cobrado por mes, antigüedad y clientes que más deben) e **historial** con filtros y calendario.
 - **Favoritos**, perfil con avatar, preferencias, ayuda con buscador, reclamos y sugerencias, bienvenida en 3 pasos y opción para vaciar la libreta.
+- **Tema claro, oscuro o el del sistema** y **tamaño de letra** ajustable (Normal, Grande, Muy grande) en Preferencias.
+- **Historial** por páginas de 60 con totales calculados sobre todo el rango y CSV completo; límite de intentos al iniciar sesión.
 - Diseño adaptable a **celular y tablet** (listas en 2 o 3 columnas, formularios en 2 columnas) y animaciones que respetan «Reducir animaciones».
 
 ## Capturas
@@ -51,7 +53,11 @@ Fiado con límite por cliente, confirmación de cada deuda y recordatorio por Wh
 |---|---|
 | <img src="docs/capturas/41-tablet-inicio.png" width="300"/> | <img src="docs/capturas/42-tablet-clientes.png" width="300"/> |
 
-Todas en [docs/capturas](docs/capturas). Guía para la tienda: [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md).
+| Tema oscuro | Ficha en oscuro | Letra muy grande | Tablet en oscuro |
+|---|---|---|---|
+| <img src="docs/capturas/45-oscuro-inicio.png" width="200"/> | <img src="docs/capturas/46-oscuro-ficha.png" width="200"/> | <img src="docs/capturas/44-letra-muy-grande.png" width="200"/> | <img src="docs/capturas/49-tablet-oscuro.png" width="200"/> |
+
+Todas en [docs/capturas](docs/capturas). Auditoría y cumplimiento de los documentos: [docs/AUDITORIA.md](docs/AUDITORIA.md). Guía para la tienda: [docs/GUIA-DE-USO.md](docs/GUIA-DE-USO.md).
 
 ## Stack
 
