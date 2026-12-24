@@ -154,12 +154,12 @@ export default function Abono() {
                           <Text className="text-[16px] font-extra text-tinta flex-1" numberOfLines={1}>
                             {c.nombre}
                           </Text>
-                          <Text className="text-[15px] font-extra text-deuda">{formatearMonto(c.saldo)}</Text>
+                          <Text className="text-[15px] font-extra text-deuda dark:text-deuda-claro">{formatearMonto(c.saldo)}</Text>
                         </Pulsa>
                       </View>
                     ))}
                     {filtrados.length === 0 ? <Text className="text-gris text-[13px]">No hay clientes con deuda con ese nombre.</Text> : null}
-                    {errorCliente ? <Text className="text-peligro text-[12.5px] font-negrita ml-[4px]">{errorCliente}</Text> : null}
+                    {errorCliente ? <Text className="text-peligro dark:text-peligro-claro text-[12.5px] font-negrita ml-[4px]">{errorCliente}</Text> : null}
                   </>
                 )}
               </Hoja>
@@ -227,7 +227,7 @@ export default function Abono() {
                     )}
                     {Number.isFinite(valor) && valor > 0 && valor <= cliente.saldo ? (
                       <View className="flex-row justify-between items-center bg-marca-suave rounded-pildora px-l py-m mt-s">
-                        <Text className="text-[14px] font-negrita text-marca-secundario">Queda debiendo</Text>
+                        <Text className="text-[14px] font-negrita text-acento">Queda debiendo</Text>
                         <Text className="text-[19px] font-extra text-marca-oscuro">{formatearMonto(redondear(cliente.saldo - valor))}</Text>
                       </View>
                     ) : null}

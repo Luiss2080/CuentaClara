@@ -32,14 +32,15 @@ import { htmlComprobante } from '../../src/lib/documentos';
 import { fechaAmigable, fechaCorta } from '../../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../../src/lib/format';
 import { enlaceWhatsApp, llenarPlantilla, motivoSinRecordatorio, normalizarTelefono } from '../../src/lib/recordatorio';
-import { colores } from '../../src/theme';
 import { imagenes } from '../../src/ui/imagenes';
-import { espacios, neutros } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
+import { usePaleta } from '../../src/ui/paleta';
 
 type Detalle = NonNullable<Awaited<ReturnType<typeof detalleMovimiento>>>;
 
 /** Detalle de un fiado o abono: productos, confirmación de la deuda (HU-03), comprobante y anulación. */
 export default function DetalleMovimiento() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { puede } = useSesion();
   const { avisar, confirmar } = useDialogos();
@@ -210,12 +211,12 @@ export default function DetalleMovimiento() {
       <Aparece>
         <Hoja relleno={espacios.xl} curva className="gap-m">
           <View className="flex-row items-center gap-m">
-            <View className="w-[52px] h-[52px] rounded-[16px] items-center justify-center" style={{ backgroundColor: estado === 'anulado' ? neutros.fondoClaro : fiado ? '#FFEDD5' : '#DCFCE7' }}>
-              <Ionicons name={fiado ? 'cart' : 'cash'} size={26} color={estado === 'anulado' ? neutros.gris : fiado ? colores.deuda : colores.exito} />
+            <View className="w-[52px] h-[52px] rounded-[16px] items-center justify-center" style={{ backgroundColor: estado === 'anulado' ? pal.fondo : fiado ? pal.deudaSuave : pal.exitoSuave }}>
+              <Ionicons name={fiado ? 'cart' : 'cash'} size={26} color={estado === 'anulado' ? pal.gris : fiado ? pal.deuda : pal.exito} />
             </View>
             <View className="flex-1">
               <Text className="text-[13.5px] text-gris">{fiado ? 'Fiado a' : 'Abono de'}</Text>
-              <Text className="text-[18px] font-extra text-marca-secundario" onPress={() => router.push(`/cliente/${cliente.id}`)} accessibilityRole="link">
+              <Text className="text-[18px] font-extra text-acento" onPress={() => router.push(`/cliente/${cliente.id}`)} accessibilityRole="link">
                 {cliente.nombre}
               </Text>
             </View>
@@ -241,7 +242,7 @@ export default function DetalleMovimiento() {
                 {n > 0 ? <Separador /> : null}
                 <View className="flex-row items-center gap-m py-s">
                   <View className="min-w-[34px] h-[34px] rounded-[10px] bg-marca-suave items-center justify-center px-[4px]">
-                    <Text className="text-[13.5px] font-extra text-marca-secundario">{String(i.cantidad).replace('.', ',')}</Text>
+                    <Text className="text-[13.5px] font-extra text-acento">{String(i.cantidad).replace('.', ',')}</Text>
                   </View>
                   <Text className="flex-1 text-[14.5px] font-negrita text-tinta" numberOfLines={2}>
                     {i.descripcion}
@@ -293,7 +294,7 @@ export default function DetalleMovimiento() {
         <BotonDegradado texto="Compartir comprobante (PDF)" icono="document-text-outline" variante="contorno" onPress={comprobante} cargando={trabajando === 'pdf'} />
         {puede('anular') && estado !== 'anulado' ? (
           d.motivoNoAnular ? (
-            <View className="flex-row items-center gap-m bg-white rounded-boton p-m">
+            <View className="flex-row items-center gap-m bg-superficie rounded-boton p-m">
               <IconoMarca icono="information" tamano={32} variante="suave" />
               <Text className="text-[13px] text-gris leading-[18px] flex-1">{d.motivoNoAnular}</Text>
             </View>

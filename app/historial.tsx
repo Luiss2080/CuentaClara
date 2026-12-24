@@ -18,15 +18,16 @@ import {
 import { compartirTexto } from '../src/lib/archivos';
 import { sumarDias, tituloDia } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
-import { colores } from '../src/theme';
 import { useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
+import { usePaleta } from '../src/ui/paleta';
 
 type Tipo = 'todos' | NonNullable<FiltroHistorial['tipo']>;
 type Rango = 'todo' | 'hoy' | 'semana' | 'mes' | 'elegir';
 
 /** Historial de toda la tienda: filtros por chips, buscador, rango con calendario y agrupado por día. */
 export default function Historial() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { opciones, avisar } = useDialogos();
   const { esTablet } = useDiseno();
@@ -155,7 +156,7 @@ export default function Historial() {
             await cargar();
             setRefrescando(false);
           }}
-          tintColor={colores.secundario}
+          tintColor={pal.acento}
         />
       }
     >
@@ -200,8 +201,8 @@ export default function Historial() {
       {lista && lista.length > 0 ? (
         <Aparece indice={1}>
           <View className="flex-row gap-m">
-            <Total etiqueta="Fiado" valor={suma?.fiado ?? 0} color="text-deuda" />
-            <Total etiqueta="Cobrado" valor={suma?.cobrado ?? 0} color="text-exito" />
+            <Total etiqueta="Fiado" valor={suma?.fiado ?? 0} color="text-deuda dark:text-deuda-claro" />
+            <Total etiqueta="Cobrado" valor={suma?.cobrado ?? 0} color="text-exito dark:text-exito-claro" />
           </View>
         </Aparece>
       ) : null}

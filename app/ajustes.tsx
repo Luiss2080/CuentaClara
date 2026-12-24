@@ -31,9 +31,11 @@ import { CLAVE_MIN } from '../src/lib/roles';
 import { validarNombre } from '../src/lib/validacion';
 import { useDiseno } from '../src/ui/diseno';
 import { espacios } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 /** Cuenta: perfil con avatar, seguridad, preferencias, datos de la tienda, ayuda y legales. */
 export default function Ajustes() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { usuario, nombreRol, salir, cambiarClave, actualizarPerfil, puede } = useSesion();
   const { avisar, confirmar, toast } = useDialogos();
@@ -135,7 +137,7 @@ export default function Ajustes() {
           <View className="flex-row items-center gap-l">
             <Pulsa onPress={abrirPerfil} accessibilityLabel="Cambiar avatar" className="rounded-pildora">
               <Avatar nombre={usuario?.nombre ?? '?'} clave={usuario?.avatar} tamano={68} />
-              <View className="absolute -bottom-[2px] -right-[2px] h-6 w-6 items-center justify-center rounded-pildora border-2 border-white bg-marca-secundario">
+              <View className="absolute -bottom-[2px] -right-[2px] h-6 w-6 items-center justify-center rounded-pildora border-2 border-superficie bg-marca-secundario">
                 <Ionicons name="camera" size={12} color="#FFFFFF" />
               </View>
             </Pulsa>
@@ -277,7 +279,7 @@ export default function Ajustes() {
                 onPress={() => setAvatar(`${elegido?.tono ?? 0}:`)}
                 className={`h-11 min-w-[44px] items-center justify-center rounded-pildora border-[1.5px] px-m ${!elegido?.icono ? 'border-marca-secundario bg-marca-suave' : 'border-linea bg-superficie'}`}
               >
-                <Text className="font-extra text-[13px] text-marca-secundario">Iniciales</Text>
+                <Text className="font-extra text-[13px] text-acento">Iniciales</Text>
               </Pressable>
               {ICONOS_AVATAR.map((ic) => {
                 const activo = elegido?.icono === ic;
@@ -290,7 +292,7 @@ export default function Ajustes() {
                     onPress={() => setAvatar(`${elegido?.tono ?? 0}:${ic}`)}
                     className={`h-11 w-11 items-center justify-center rounded-pildora border-[1.5px] ${activo ? 'border-marca-secundario bg-marca-suave' : 'border-linea bg-superficie'}`}
                   >
-                    <Ionicons name={ic} size={20} color="#0369A1" />
+                    <Ionicons name={ic} size={20} color={pal.acento} />
                   </Pressable>
                 );
               })}

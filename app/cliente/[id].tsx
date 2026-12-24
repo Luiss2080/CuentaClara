@@ -134,14 +134,14 @@ export default function FichaCliente() {
               </View>
             </View>
           </View>
-          <Text className={`text-[40px] font-extra tracking-[-1px] ${debe ? 'text-tinta' : 'text-exito'}`} adjustsFontSizeToFit numberOfLines={1}>
+          <Text className={`text-[40px] font-extra tracking-[-1px] ${debe ? 'text-tinta' : 'text-exito dark:text-exito-claro'}`} adjustsFontSizeToFit numberOfLines={1}>
             {debe ? formatearMonto(c.saldo) : 'Al día'}
           </Text>
           <BarraUso saldo={c.saldo} limite={c.limite} conTexto />
           {c.nivel === 'excedido' ? (
             <View className="flex-row gap-[8px] items-center bg-[#FEF2F2] rounded-campo p-[12px]">
               <Ionicons name="warning" size={18} color={colores.peligro} />
-              <Text className="text-peligro flex-1 text-[13px] font-negrita">Superó el límite por {formatearMonto(c.saldo - (c.limite ?? 0))}. Cada fiado nuevo pide confirmación.</Text>
+              <Text className="text-peligro dark:text-peligro-claro flex-1 text-[13px] font-negrita">Superó el límite por {formatearMonto(c.saldo - (c.limite ?? 0))}. Cada fiado nuevo pide confirmación.</Text>
             </View>
           ) : null}
         </Hoja>
@@ -242,12 +242,12 @@ function Accion({ icono, texto, onPress, deshabilitado, aviso }: { icono: keyof 
       disabled={deshabilitado}
       accessibilityLabel={texto}
       accessibilityState={{ disabled: !!deshabilitado }}
-      className={`flex-1 items-center gap-[6px] bg-white rounded-boton py-m shadow-tarjeta ${deshabilitado ? 'opacity-[0.45]' : ''}`}
+      className={`flex-1 items-center gap-[6px] bg-superficie rounded-boton py-m shadow-tarjeta ${deshabilitado ? 'opacity-[0.45]' : ''}`}
     >
       <View>
         <IconoMarca icono={icono} tamano={46} />
         {aviso ? (
-          <View className="absolute -top-[4px] -right-[4px] w-[18px] h-[18px] rounded-[9px] bg-aviso border-[2px] border-white items-center justify-center">
+          <View className="absolute -top-[4px] -right-[4px] w-[18px] h-[18px] rounded-[9px] bg-aviso border-[2px] border-superficie items-center justify-center">
             <Ionicons name="alert" size={11} color={colores.blanco} />
           </View>
         ) : null}

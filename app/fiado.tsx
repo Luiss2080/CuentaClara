@@ -28,10 +28,10 @@ import {
 import { crearFiado, listarProductos, resumenClientes, type ClienteResumen, type Producto } from '../src/db/consultas';
 import { evaluarLimite, totalItems, type ItemFiado } from '../src/lib/cuenta';
 import { formatearMonto, hoyISO, leerMonto, redondear } from '../src/lib/format';
-import { colores } from '../src/theme';
 import { CATEGORIAS } from '../src/ui/categorias';
 import { imagenCategoria, imagenes } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 type Linea = ItemFiado & { producto_id: number; categoria: string };
 
@@ -43,6 +43,7 @@ const normalizar = (t: string) =>
 
 /** Anotar un fiado (HU-01): cliente, productos del catálogo o monto libre, y aviso de límite (HU-02). */
 export default function Fiado() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { usuario, puede } = useSesion();
   const { avisar, confirmar } = useDialogos();
@@ -176,7 +177,7 @@ export default function Fiado() {
   const pie = (
     <View className="gap-s">
       {cliente && total > 0 ? (
-        <Text className={`text-center text-[13px] font-negrita text-gris ${limite?.avisar ? 'text-peligro' : ''}`}>
+        <Text className={`text-center text-[13px] font-negrita text-gris ${limite?.avisar ? 'text-peligro dark:text-peligro-claro' : ''}`}>
           {limite?.avisar ? `Supera su límite por ${formatearMonto(limite.exceso)}` : `Su saldo quedará en ${formatearMonto(limite?.nuevoSaldo ?? 0)}`}
         </Text>
       ) : null}
@@ -241,7 +242,7 @@ export default function Fiado() {
                             </Text>
                             <Text className="text-gris text-[13px]">{c.saldo > 0 ? `Debe ${formatearMonto(c.saldo)}` : 'Al día'}</Text>
                           </View>
-                          <Ionicons name="chevron-forward" size={20} color={neutros.gris} />
+                          <Ionicons name="chevron-forward" size={20} color={pal.gris} />
                         </Pulsa>
                       </View>
                     ))}
@@ -278,7 +279,7 @@ export default function Fiado() {
                             <Text className="text-[12.5px] font-negrita text-tinta text-center min-h-[32px]" numberOfLines={2}>
                               {p.nombre}
                             </Text>
-                            <Text className="text-[13px] font-extra text-marca-secundario">{formatearMonto(p.precio)}</Text>
+                            <Text className="text-[13px] font-extra text-acento">{formatearMonto(p.precio)}</Text>
                             {enCarrito ? (
                               <View className="absolute top-[6px] right-[6px] min-w-[22px] h-[22px] rounded-[11px] bg-marca-secundario items-center justify-center px-[5px]">
                                 <Text className="text-white text-[12px] font-extra">{enCarrito}</Text>
@@ -339,7 +340,7 @@ export default function Fiado() {
                 />
                 <Campo etiqueta="Detalle o nota" icono="document-text" placeholder="Ej.: Carne para el almuerzo" value={nota} onChangeText={setNota} error={errores.nota} maxLength={200} />
                 <View className="flex-row justify-between items-center bg-marca-suave rounded-pildora px-l py-m shadow-tarjeta">
-                  <Text className="text-[14px] font-negrita text-marca-secundario">Total del fiado</Text>
+                  <Text className="text-[14px] font-negrita text-acento">Total del fiado</Text>
                   <Text className="text-[20px] font-extra text-marca-oscuro">{formatearMonto(total)}</Text>
                 </View>
               </Hoja>
@@ -352,18 +353,20 @@ export default function Fiado() {
 }
 
 function BotonCantidad({ icono, etiqueta, onPress }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; onPress: () => void }) {
+  const pal = usePaleta();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={6} className="h-9 w-9 items-center justify-center rounded-pildora bg-marca-suave active:opacity-70">
-      <Ionicons name={icono} size={18} color={colores.secundario} />
+      <Ionicons name={icono} size={18} color={pal.acento} />
     </Pressable>
   );
 }
 
 function TextoError({ texto }: { texto: string }) {
+  const pal = usePaleta();
   return (
     <View className="flex-row items-center gap-[4px] ml-[4px]" accessibilityLiveRegion="polite">
-      <Ionicons name="alert-circle" size={14} color={colores.peligro} />
-      <Text className="text-peligro text-[12.5px] font-negrita">{texto}</Text>
+      <Ionicons name="alert-circle" size={14} color={pal.peligro} />
+      <Text className="text-peligro dark:text-peligro-claro text-[12.5px] font-negrita">{texto}</Text>
     </View>
   );
 }

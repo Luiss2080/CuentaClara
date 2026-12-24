@@ -128,7 +128,7 @@ export default function Reportes() {
                     inicio={<Avatar nombre={c.nombre} />}
                     texto={c.nombre}
                     detalle={tramo === 'todos' ? `Deuda más vieja: ${c.antig.dias} días` : `En este tramo: ${formatearMonto(c.antig[tramo])}`}
-                    derecha={<Text className="text-[15px] font-extra text-deuda">{formatearMonto(c.saldo)}</Text>}
+                    derecha={<Text className="text-[15px] font-extra text-deuda dark:text-deuda-claro">{formatearMonto(c.saldo)}</Text>}
                     onPress={() => router.push(`/cliente/${c.id}`)}
                   />
                 </View>

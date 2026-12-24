@@ -10,20 +10,21 @@ import { useRecordar } from '../src/components/useRecordar';
 import { Aparece, Aviso, BotonRedondo, Cargando, Chips, EncabezadoApp, FilaDeslizable, Hoja, Pantalla, Pulsa, Separador, useDialogos } from '../src/components/ui';
 import { marcarAvisoNoLeido, marcarAvisosLeidos, resumenCliente } from '../src/db/consultas';
 import type { TipoAviso } from '../src/lib/avisos';
-import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
+import { usePaleta, type Paleta } from '../src/ui/paleta';
 
 type Filtro = 'todos' | 'sin_leer' | TipoAviso;
 
-const ICONO: Record<TipoAviso, { icono: keyof typeof Ionicons.glyphMap; color: string; fondo: string }> = {
-  deuda_vieja: { icono: 'alarm', color: colores.deuda, fondo: 'bg-orange-100' },
-  limite: { icono: 'speedometer', color: colores.peligro, fondo: 'bg-red-100' },
-  sin_confirmar: { icono: 'create', color: colores.secundario, fondo: 'bg-marca-suave' },
-};
+const ICONO = (pal: Paleta): Record<TipoAviso, { icono: keyof typeof Ionicons.glyphMap; color: string; fondo: string }> => ({
+  deuda_vieja: { icono: 'alarm', color: pal.deuda, fondo: 'bg-deuda-suave' },
+  limite: { icono: 'speedometer', color: pal.peligro, fondo: 'bg-peligro-suave' },
+  sin_confirmar: { icono: 'create', color: pal.acento, fondo: 'bg-marca-suave' },
+});
 
 /** Avisos (notificaciones de la libreta): deudas viejas, límites y fiados sin confirmar. */
 export default function Avisos() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { avisos, cargar, sinLeer } = useAvisos();
   const { opciones, toast } = useDialogos();
@@ -109,7 +110,7 @@ export default function Avisos() {
             await cargar();
             setRefrescando(false);
           }}
-          tintColor={colores.secundario}
+          tintColor={pal.acento}
         />
       }
     >
@@ -153,8 +154,8 @@ export default function Avisos() {
                 <Aparece indice={i}>
                   <FilaDeslizable
                     acciones={[
-                      { texto: a.leido ? 'No leído' : 'Leído', icono: a.leido ? 'mail-unread' : 'checkmark-done', color: colores.secundario, onPress: () => void marcar(a, !a.leido) },
-                      { texto: 'Recordar', icono: 'logo-whatsapp', color: colores.exito, onPress: () => void recordarCliente(a) },
+                      { texto: a.leido ? 'No leído' : 'Leído', icono: a.leido ? 'mail-unread' : 'checkmark-done', color: pal.acento, onPress: () => void marcar(a, !a.leido) },
+                      { texto: 'Recordar', icono: 'logo-whatsapp', color: pal.exito, onPress: () => void recordarCliente(a) },
                     ]}
                   >
                     <FilaAviso aviso={a} onPress={() => void abrir(a)} onMenu={() => menu(a)} />
@@ -172,7 +173,8 @@ export default function Avisos() {
 }
 
 function FilaAviso({ aviso, onPress, onMenu }: { aviso: AvisoConEstado; onPress: () => void; onMenu: () => void }) {
-  const i = ICONO[aviso.tipo];
+  const pal = usePaleta();
+  const i = ICONO(pal)[aviso.tipo];
   return (
     <View className="flex-row items-center pr-s">
       <Pulsa onPress={onPress} onLongPress={onMenu} accessibilityLabel={`${aviso.leido ? '' : 'Sin leer. '}${aviso.titulo}. ${aviso.detalle}`} className="flex-1 flex-row items-center gap-m py-m pl-l">
@@ -190,7 +192,7 @@ function FilaAviso({ aviso, onPress, onMenu }: { aviso: AvisoConEstado; onPress:
         {aviso.leido ? null : <View className="h-[10px] w-[10px] rounded-pildora bg-marca" accessibilityElementsHidden />}
       </Pulsa>
       <Pulsa onPress={onMenu} accessibilityLabel={`Opciones de ${aviso.cliente}`} hitSlop={8} className="ml-xs h-9 w-9 items-center justify-center rounded-pildora">
-        <Ionicons name="ellipsis-vertical" size={18} color={colores.textoSuave} />
+        <Ionicons name="ellipsis-vertical" size={18} color={pal.gris} />
       </Pulsa>
     </View>
   );

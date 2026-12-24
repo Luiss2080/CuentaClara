@@ -13,7 +13,8 @@ import { CUENTAS_DEMO } from '../src/lib/demo';
 import { ESLOGAN, colores } from '../src/theme';
 import { imagenes, proporciones } from '../src/ui/imagenes';
 import { usePreferencias } from '../src/ui/preferencias';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({
   etiqueta: c.etiqueta,
@@ -24,6 +25,7 @@ const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({
 }));
 
 export default function Login() {
+  const pal = usePaleta();
   const { top } = useSafeAreaInsets();
   const { entrar } = useSesion();
   const { avisar } = useDialogos();
@@ -88,7 +90,7 @@ export default function Login() {
           <View className="absolute left-xl gap-[2px]" style={{ top: top + espacios.xl }}>
             <Image source={imagenes.logo} style={{ width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: colores.blanco }} accessibilityLabel="Logo de CuentaClara" />
             <Text className="text-[32px] font-extra text-marca-oscuro tracking-[-0.5px] mt-[8px]" style={{ ...halo }} accessibilityRole="header">
-              Cuenta<Text className="text-marca-secundario">Clara</Text>
+              Cuenta<Text className="text-acento">Clara</Text>
             </Text>
             <Text className="text-marca-oscuro text-[13.5px] font-negrita max-w-[210px]" style={{ ...halo }}>
               {ESLOGAN}
@@ -143,7 +145,7 @@ export default function Login() {
                 <Text className="text-tinta text-[14px] font-media">Recordarme</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={olvide} hitSlop={8} className="min-h-[40px] justify-center">
-                <Text className="text-marca-secundario text-[14px] font-extra">¿Olvidaste tu contraseña?</Text>
+                <Text className="text-acento text-[14px] font-extra">¿Olvidaste tu contraseña?</Text>
               </Pressable>
             </View>
 
@@ -151,8 +153,8 @@ export default function Login() {
 
             {errores.general ? (
               <View className="flex-row gap-[8px] items-center bg-[#FEF2F2] rounded-campo p-[12px]" accessibilityLiveRegion="polite">
-                <Ionicons name="alert-circle" size={18} color={colores.peligro} />
-                <Text className="text-peligro flex-1 text-[13.5px] font-negrita">{errores.general}</Text>
+                <Ionicons name="alert-circle" size={18} color={pal.peligro} />
+                <Text className="text-peligro dark:text-peligro-claro flex-1 text-[13.5px] font-negrita">{errores.general}</Text>
               </View>
             ) : null}
 
@@ -161,7 +163,7 @@ export default function Login() {
             <View className="flex-row justify-center items-center gap-[6px] flex-wrap">
               <Text className="text-gris text-[14px]">¿Tienes una tienda nueva?</Text>
               <Pressable accessibilityRole="link" onPress={() => router.push('/registro')} hitSlop={8}>
-                <Text className="text-marca-secundario text-[14px] font-extra">Crear tienda</Text>
+                <Text className="text-acento text-[14px] font-extra">Crear tienda</Text>
               </Pressable>
             </View>
           </Hoja>
@@ -169,7 +171,7 @@ export default function Login() {
 
         <Redes />
         <View className="flex-row gap-[6px] items-center justify-center mt-l px-l">
-          <Ionicons name="cloud-offline-outline" size={14} color={neutros.gris} />
+          <Ionicons name="cloud-offline-outline" size={14} color={pal.gris} />
           <Text className="text-gris text-[12px]">Funciona sin internet · Tus datos quedan en este teléfono</Text>
         </View>
         <ImagenAncha source={imagenes.pieLogin} proporcion={proporciones.pieLogin} className="mt-m opacity-[0.95]" accessibilityIgnoresInvertColors />

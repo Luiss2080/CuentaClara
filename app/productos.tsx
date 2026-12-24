@@ -180,7 +180,7 @@ export default function Productos() {
                       imagen={imagenCategoria(p.categoria)}
                       texto={p.nombre}
                       detalle={`${nombreCategoria(p.categoria)}${p.usos ? ` · fiado ${p.usos} ${p.usos === 1 ? 'vez' : 'veces'}` : ''}`}
-                      derecha={<Text className="text-[15px] font-extra text-marca-secundario">{formatearMonto(p.precio)}</Text>}
+                      derecha={<Text className="text-[15px] font-extra text-acento">{formatearMonto(p.precio)}</Text>}
                       onPress={() => abrir(p)}
                     />
                   </View>

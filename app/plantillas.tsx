@@ -117,7 +117,7 @@ export default function Plantillas() {
                 <View className="flex-row flex-wrap gap-s">
                   {VARIABLES.map((v) => (
                     <Pulsa key={v.clave} onPress={() => insertar(v.clave)} accessibilityLabel={`Agregar ${v.texto}`} className="bg-marca-suave rounded-campo px-[10px] py-[6px]">
-                      <Text className="text-[13px] font-extra text-marca-secundario">{`{${v.clave}}`}</Text>
+                      <Text className="text-[13px] font-extra text-acento">{`{${v.clave}}`}</Text>
                       <Text className="text-[11.5px] text-gris">{v.texto}</Text>
                     </Pulsa>
                   ))}

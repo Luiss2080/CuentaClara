@@ -232,7 +232,7 @@ function FilaCliente({ cliente: c, hoy, onMenu }: { cliente: ClienteResumen; hoy
             {c.nombre}
           </Text>
           {c.favorito ? <Ionicons name="star" size={15} color={colores.dorado} accessibilityLabel="Favorito" /> : null}
-          <Text className={`text-[15px] font-extra ${debe ? 'text-deuda' : 'text-exito'}`}>{debe ? formatearMonto(c.saldo) : 'Al día'}</Text>
+          <Text className={`text-[15px] font-extra ${debe ? 'text-deuda dark:text-deuda-claro' : 'text-exito dark:text-exito-claro'}`}>{debe ? formatearMonto(c.saldo) : 'Al día'}</Text>
         </View>
         <View className="flex-row items-center justify-between gap-s">
           <Text className="flex-1 text-[12.5px] text-gris" numberOfLines={1}>

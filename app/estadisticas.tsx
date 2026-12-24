@@ -29,12 +29,14 @@ import { formatearMonto, hoyISO, montoCorto } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { anchoCelda, useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
+import { usePaleta, type Paleta } from '../src/ui/paleta';
 
-const COLOR: Record<Tramo, string> = { reciente: colores.primario, medio: colores.deuda, viejo: colores.peligro };
+const colorTramo = (pal: Paleta): Record<Tramo, string> => ({ reciente: colores.primario, medio: pal.deuda, viejo: pal.peligro });
 type Datos = { meses: Mes[]; tramos: Antiguedad; top: ClienteResumen[]; clientes: number };
 
 /** Estadísticas con gráficos: fiado y cobrado por mes, deuda por antigüedad y quién debe más. */
 export default function Estadisticas() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { esTablet, anchoUtil } = useDiseno();
   const [rango, setRango] = useState<3 | 6 | 12>(6);
@@ -73,7 +75,7 @@ export default function Estadisticas() {
             await cargar();
             setRefrescando(false);
           }}
-          tintColor={colores.secundario}
+          tintColor={pal.acento}
         />
       }
     >
@@ -120,7 +122,7 @@ export default function Estadisticas() {
                 alto={esTablet ? 200 : 150}
               />
               <View className="flex-row justify-center gap-l">
-                <Leyenda color={colores.deuda} texto={`Fiado ${montoCorto(fiado)}`} />
+                <Leyenda color={pal.deuda} texto={`Fiado ${montoCorto(fiado)}`} />
                 <Leyenda color={colores.primario} texto={`Cobrado ${montoCorto(cobrado)}`} />
               </View>
             </Hoja>
@@ -134,13 +136,13 @@ export default function Estadisticas() {
                   <Dona
                     centro={montoCorto(datos.tramos.total)}
                     subtitulo="te deben"
-                    porciones={TRAMOS.map((t) => ({ clave: t.clave, texto: t.texto, valor: datos.tramos[t.clave], color: COLOR[t.clave] }))}
+                    porciones={TRAMOS.map((t) => ({ clave: t.clave, texto: t.texto, valor: datos.tramos[t.clave], color: colorTramo(pal)[t.clave] }))}
                   />
                 </View>
                 <View className="gap-s">
                   {TRAMOS.map((t) => (
                     <View key={t.clave} className="flex-row items-center justify-between">
-                      <Leyenda color={COLOR[t.clave]} texto={t.texto} />
+                      <Leyenda color={colorTramo(pal)[t.clave]} texto={t.texto} />
                       <Text className="font-extra text-[14px] text-tinta">{formatearMonto(datos.tramos[t.clave])}</Text>
                     </View>
                   ))}
@@ -161,9 +163,9 @@ export default function Estadisticas() {
                         <Text className="flex-1 font-extra text-[14.5px] text-tinta" numberOfLines={1}>
                           {c.nombre}
                         </Text>
-                        <Text className="font-extra text-[14.5px] text-deuda">{formatearMonto(c.saldo)}</Text>
+                        <Text className="font-extra text-[14.5px] text-deuda dark:text-deuda-claro">{formatearMonto(c.saldo)}</Text>
                       </View>
-                      <BarraRanking fraccion={c.saldo / datos.top[0].saldo} retraso={i * 80} color={c.antig.dias > 60 ? colores.peligro : c.antig.dias > 30 ? colores.deuda : colores.primario} />
+                      <BarraRanking fraccion={c.saldo / datos.top[0].saldo} retraso={i * 80} color={c.antig.dias > 60 ? pal.peligro : c.antig.dias > 30 ? pal.deuda : colores.primario} />
                     </Pulsa>
                   ))
                 )}

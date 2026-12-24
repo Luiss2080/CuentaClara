@@ -83,7 +83,7 @@ export default function Registro() {
                 />
               </View>
             </View>
-            {errores.general ? <Text className="text-peligro font-negrita">{errores.general}</Text> : null}
+            {errores.general ? <Text className="text-peligro dark:text-peligro-claro font-negrita">{errores.general}</Text> : null}
             <BotonDegradado texto="Crear tienda y entrar" icono="storefront-outline" onPress={enviar} cargando={enviando} />
             <View className="items-center">
               <Text className="text-gris text-[12.5px] text-center">La cuenta y la libreta quedan solo en este teléfono. Haz respaldos desde Cuenta.</Text>

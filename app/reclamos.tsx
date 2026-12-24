@@ -9,10 +9,10 @@ import { Aparece, Aviso, BotonDegradado, Campo, Cargando, Chips, EncabezadoApp, 
 import { borrarReclamo, cambiarEstadoReclamo, crearReclamo, listarReclamos, type EstadoReclamo, type Reclamo } from '../src/db/consultas';
 import { fechaAmigable } from '../src/lib/fechas';
 import { hoyISO } from '../src/lib/format';
-import { colores } from '../src/theme';
 import { useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
 import { espacios } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 const TEMAS = ['Algo no funciona', 'Una idea', 'Una duda', 'Otro'] as const;
 const ESTADO: Record<EstadoReclamo, { texto: string; tono: 'marca' | 'deuda' | 'exito'; icono: keyof typeof Ionicons.glyphMap }> = {
@@ -24,6 +24,7 @@ const PASOS: EstadoReclamo[] = ['abierto', 'en_revision', 'resuelto'];
 
 /** Reclamos y sugerencias: se anotan en el teléfono, se comparten y se sigue su estado. */
 export default function Reclamos() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { confirmar, opciones, toast, avisar } = useDialogos();
   const { esTablet } = useDiseno();
@@ -140,7 +141,7 @@ export default function Reclamos() {
                   <Text className="text-[12px] text-gris">
                     Creado {fechaAmigable(r.creado_en.slice(0, 10), hoy)} · actualizado {fechaAmigable(r.actualizado_en.slice(0, 10), hoy)}
                   </Text>
-                  <Ionicons name="ellipsis-horizontal" size={18} color={colores.textoSuave} />
+                  <Ionicons name="ellipsis-horizontal" size={18} color={pal.gris} />
                 </View>
               </Hoja>
             </Pulsa>
@@ -177,7 +178,7 @@ function Seguimiento({ estado }: { estado: EstadoReclamo }) {
           <View className={`h-[22px] w-[22px] items-center justify-center rounded-pildora ${i <= actual ? 'bg-marca-secundario' : 'bg-linea'}`}>
             {i <= actual ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
           </View>
-          <Text className={`ml-[6px] text-[12px] ${i <= actual ? 'font-extra text-marca-secundario' : 'text-gris'}`}>{ESTADO[p].texto}</Text>
+          <Text className={`ml-[6px] text-[12px] ${i <= actual ? 'font-extra text-acento' : 'text-gris'}`}>{ESTADO[p].texto}</Text>
           {i < PASOS.length - 1 ? <View className={`mx-s h-[2px] flex-1 rounded-pildora ${i < actual ? 'bg-marca-secundario' : 'bg-linea'}`} /> : null}
         </View>
       ))}

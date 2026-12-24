@@ -52,6 +52,7 @@ import { useDiseno } from '../src/ui/diseno';
 import { imagenes } from '../src/ui/imagenes';
 import { usePreferencias } from '../src/ui/preferencias';
 import { espacios } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 type Datos = {
   tienda: string;
@@ -64,6 +65,7 @@ type Datos = {
 };
 
 export default function Inicio() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { usuario, salir, puede } = useSesion();
   const { confirmar } = useDialogos();
@@ -170,7 +172,7 @@ export default function Inicio() {
             await cargar();
             setRefrescando(false);
           }}
-          tintColor={colores.secundario}
+          tintColor={pal.acento}
         />
       }
     >
@@ -206,7 +208,7 @@ export default function Inicio() {
                   hitSlop={8}
                   className="h-11 w-11 items-center justify-center rounded-pildora bg-marca-suave"
                 >
-                  <Ionicons name={oculto ? 'eye-off' : 'eye'} size={21} color={colores.secundario} />
+                  <Ionicons name={oculto ? 'eye-off' : 'eye'} size={21} color={pal.acento} />
                 </Pressable>
               </View>
               <ContadorMonto valor={datos.totales.teDeben} oculto={oculto} className="font-extra text-[42px] tracking-[-1px] text-tinta" adjustsFontSizeToFit numberOfLines={1} />
@@ -285,7 +287,7 @@ export default function Inicio() {
                           <Text className="text-center font-extra text-[13.5px] text-tinta" numberOfLines={1}>
                             {c.nombre.split(' ')[0]}
                           </Text>
-                          <Text className={`text-[12px] font-negrita ${c.saldo > 0 ? 'text-deuda' : 'text-exito'}`} numberOfLines={1}>
+                          <Text className={`text-[12px] font-negrita ${c.saldo > 0 ? 'text-deuda dark:text-deuda-claro' : 'text-exito dark:text-exito-claro'}`} numberOfLines={1}>
                             {oculto ? '•••' : c.saldo > 0 ? montoCorto(c.saldo) : 'Al día'}
                           </Text>
                         </Pulsa>
@@ -328,7 +330,7 @@ export default function Inicio() {
                       describir={(d) => `${d.etiqueta}: fiado ${formatearMonto(d.a)}, cobrado ${formatearMonto(d.b)}`}
                     />
                     <View className="flex-row justify-center gap-l">
-                      <Leyenda color={colores.deuda} texto={`Fiado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.fiado, 0))}`} />
+                      <Leyenda color={pal.deuda} texto={`Fiado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.fiado, 0))}`} />
                       <Leyenda color={colores.primario} texto={`Cobrado ${oculto ? '•••' : montoCorto(datos.semana.reduce((s, d) => s + d.cobrado, 0))}`} />
                     </View>
                   </Hoja>
@@ -393,9 +395,10 @@ export default function Inicio() {
 }
 
 function DatoChip({ icono, etiqueta, valor, alerta }: { icono: keyof typeof Ionicons.glyphMap; etiqueta: string; valor: string; alerta?: boolean }) {
+  const pal = usePaleta();
   return (
     <View className="flex-1 flex-row items-center gap-s rounded-pildora bg-fondo px-[14px] py-[10px]" accessible accessibilityLabel={`${etiqueta}: ${valor}`}>
-      <Ionicons name={icono} size={20} color={alerta ? colores.deuda : colores.secundario} />
+      <Ionicons name={icono} size={20} color={alerta ? pal.deuda : pal.acento} />
       <View className="shrink">
         <Text className="text-[12px] text-gris" numberOfLines={1}>
           {etiqueta}

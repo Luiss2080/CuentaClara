@@ -49,7 +49,7 @@ export default function Bienvenida() {
           <View />
         ) : (
           <Pressable accessibilityRole="button" onPress={terminar} hitSlop={10} className="rounded-pildora bg-marca-suave px-l py-s">
-            <Text className="font-extra text-[14px] text-marca-secundario">Saltar</Text>
+            <Text className="font-extra text-[14px] text-acento">Saltar</Text>
           </Pressable>
         )}
       </View>
@@ -93,5 +93,5 @@ function Paso({ activo, imagen, titulo, texto, lado }: { activo: boolean; imagen
 function Punto({ activo }: { activo: boolean }) {
   const p = useProgreso(260, activo);
   const ancho = activo ? 10 + 18 * p : 10;
-  return <View className={`h-[10px] rounded-pildora ${activo ? 'bg-marca-secundario' : 'bg-slate-300'}`} style={{ width: ancho }} />;
+  return <View className={`h-[10px] rounded-pildora ${activo ? 'bg-marca-secundario' : 'bg-slate-300 dark:bg-slate-600'}`} style={{ width: ancho }} />;
 }

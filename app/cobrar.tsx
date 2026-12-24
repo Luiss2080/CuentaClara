@@ -15,12 +15,14 @@ import { diasEntre, hace } from '../src/lib/fechas';
 import { formatearMonto, hoyISO } from '../src/lib/format';
 import { colores } from '../src/theme';
 import { imagenes } from '../src/ui/imagenes';
-import { espacios, neutros } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 type Filtro = 'todos' | 'atrasados' | 'sin_recordar' | 'sin_telefono';
 
 /** Para cobrar (HU-04): clientes con deuda, primero la más vieja, con el botón Recordar por WhatsApp. */
 export default function Cobrar() {
+  const pal = usePaleta();
   const db = useSQLiteContext();
   const { puede } = useSesion();
   const [lista, setLista] = useState<ClienteResumen[] | null>(null);
@@ -117,7 +119,7 @@ export default function Cobrar() {
                         <Text className="text-[15.5px] font-extra text-tinta" numberOfLines={1}>
                           {c.nombre}
                         </Text>
-                        <Text className="text-[15px] font-extra text-deuda">{formatearMonto(c.saldo)}</Text>
+                        <Text className="text-[15px] font-extra text-deuda dark:text-deuda-claro">{formatearMonto(c.saldo)}</Text>
                         <View className="flex-row items-center gap-[6px]">
                           <InsigniaDias dias={c.antig.dias} />
                           <Text className="text-[12.5px] text-gris shrink" numberOfLines={1}>
@@ -131,7 +133,7 @@ export default function Cobrar() {
                       accessibilityLabel={`Recordar a ${c.nombre}`}
                       className={`rounded-pildora px-[14px] min-h-[40px] flex-row items-center gap-[6px] ${!c.telefono ? 'bg-fondo' : 'bg-marca-secundario'}`}
                     >
-                      <Ionicons name="logo-whatsapp" size={17} color={c.telefono ? colores.blanco : neutros.gris} />
+                      <Ionicons name="logo-whatsapp" size={17} color={c.telefono ? colores.blanco : pal.gris} />
                       <Text className={`text-white font-extra text-[13.5px] ${!c.telefono ? 'text-gris' : ''}`}>Recordar</Text>
                     </Pulsa>
                   </View>
