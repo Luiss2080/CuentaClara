@@ -15,12 +15,12 @@ import { archivoTienda, DB_CUENTAS } from '../src/db';
 import { prepararCuentas, prepararTienda } from '../src/db/preparar';
 import { colores } from '../src/theme';
 import { PreferenciasProvider } from '../src/ui/preferencias';
-import { neutros } from '../src/ui/tokens';
+import { usePaleta } from '../src/ui/paleta';
 
 function Cargando() {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: neutros.fondoClaro }}>
-      <ActivityIndicator size="large" color={colores.secundario} />
+    <View className="flex-1 items-center justify-center bg-fondo">
+      <ActivityIndicator size="large" color={colores.primario} />
     </View>
   );
 }
@@ -32,6 +32,7 @@ function Cargando() {
 function Raiz() {
   const { cargando, usuario, puede, tiendaNueva } = useSesion();
   useAbrirDesdeAviso(!!usuario);
+  const pal = usePaleta();
   const tienda = usuario?.tienda ?? null;
   // onInit estable: si cambiara en cada render, SQLiteProvider cerraría y reabriría la base y
   // volvería a montar la navegación (al guardar el perfil o una preferencia volvías al Inicio).
@@ -40,7 +41,7 @@ function Raiz() {
   if (cargando) return <Cargando />;
 
   const pila = (
-    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: neutros.fondoClaro } }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: pal.fondo } }}>
       <Stack.Protected guard={!!usuario}>
         <Stack.Screen name="index" />
         <Stack.Screen name="clientes" />
