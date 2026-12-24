@@ -15,6 +15,7 @@ import { imagenes, proporciones } from '../src/ui/imagenes';
 import { usePreferencias } from '../src/ui/preferencias';
 import { espacios } from '../src/ui/tokens';
 import { usePaleta } from '../src/ui/paleta';
+import { mensajeEspera, registrarFallo, segundosDeEspera, SIN_INTENTOS, type Intentos } from '../src/lib/intentos';
 
 const CUENTAS: CuentaDemo[] = CUENTAS_DEMO.map((c) => ({
   etiqueta: c.etiqueta,
@@ -40,6 +41,8 @@ export default function Login() {
     general?: string;
   }>({});
   const [enviando, setEnviando] = useState(false);
+  // Tras 5 fallos seguidos se espera 30 segundos (frena a quien prueba contraseñas en el mostrador).
+  const [intentos, setIntentos] = useState<Intentos>(SIN_INTENTOS);
 
   function elegirCuenta(c: CuentaDemo) {
     setUsuario(c.usuario);
@@ -54,10 +57,17 @@ export default function Login() {
     if (!clave) nuevos.clave = 'Completa este campo';
     setErrores(nuevos);
     if (Object.keys(nuevos).length) return;
+    const espera = segundosDeEspera(intentos, Date.now());
+    if (espera) return setErrores({ general: mensajeEspera(espera) });
     setEnviando(true);
     const r = await entrar(usuario, clave, recordar);
     setEnviando(false);
-    if (!r.ok) setErrores(r.campo === 'usuario' || r.campo === 'clave' ? { [r.campo]: r.error } : { general: r.error });
+    if (r.ok) return setIntentos(SIN_INTENTOS);
+    const siguiente = registrarFallo(intentos, Date.now());
+    setIntentos(siguiente);
+    const bloqueo = segundosDeEspera(siguiente, Date.now());
+    if (bloqueo) setErrores({ general: mensajeEspera(bloqueo) });
+    else setErrores(r.campo === 'usuario' || r.campo === 'clave' ? { [r.campo]: r.error } : { general: r.error });
   }
 
   function olvide() {
