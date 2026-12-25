@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - if: hashFiles('package.json') != ''
         uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - if: hashFiles('package.json') != ''
         run: npm install
       - if: hashFiles('tsconfig.json') != ''
