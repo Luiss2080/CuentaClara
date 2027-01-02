@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/NativeWind-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="NativeWind 4" />
   <img src="https://img.shields.io/badge/SQLite-local-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite local" />
   <img src="https://img.shields.io/github/actions/workflow/status/Luiss2080/CuentaClara/ci.yml?branch=main&style=for-the-badge&label=CI" alt="Estado de CI" />
+  <img src="https://img.shields.io/badge/tests-89%20pasan-339933?style=for-the-badge&logo=jest&logoColor=white" alt="89 pruebas con Jest, todas en verde" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="licencia MIT" />
   <img src="https://img.shields.io/github/last-commit/Luiss2080/CuentaClara?style=for-the-badge&color=0ea5e9" alt="Último commit" />
   <p>
@@ -27,33 +28,37 @@
 
 ## 🎬 Vista rápida
 
-Capturas reales de la app en el navegador, a tamaño de celular, con datos de ejemplo ficticios.
+<p align="center">
+  <img src="docs/capturas/41-tablet-inicio.png" width="60%" alt="Inicio de CuentaClara en tablet con el total que te deben (Bs 918,50), accesos a Fiar, Abonar, Historial, Recordar, Estadísticas y Reporte, y el gráfico de los últimos 7 días" />
+</p>
 
-<table>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/01-login.png" width="240" alt="Inicio de sesión"><br><sub>Inicio de sesión</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/03-inicio.png" width="240" alt="Inicio"><br><sub>Inicio</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/04-clientes.png" width="240" alt="Clientes"><br><sub>Clientes</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/06-anotar-fiado.png" width="240" alt="Anotar fiado"><br><sub>Anotar fiado</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/09-firma-cliente.png" width="240" alt="Firma del cliente"><br><sub>Firma del cliente</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/13-para-cobrar.png" width="240" alt="Para cobrar"><br><sub>Para cobrar</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/35-estadisticas.png" width="240" alt="Estadísticas"><br><sub>Estadísticas</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/45-oscuro-inicio.png" width="240" alt="Inicio, tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
- </tr>
-</table>
+<sub>Capturas reales de la app en su versión web (`npm run web`, Expo), con datos de demostración ficticios. Vista de tablet a 820 px y de celular a 390 px.</sub>
 
-En tablet:
+**Versión tablet y pantallas principales**
 
-<table>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/41-tablet-inicio.png" width="420" alt="Inicio"><br><sub>Inicio</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/42-tablet-clientes.png" width="420" alt="Clientes"><br><sub>Clientes</sub></td>
- </tr>
-</table>
+| Clientes con filtros | Estadísticas del mes |
+|---|---|
+| <img src="docs/capturas/42-tablet-clientes.png" width="380" alt="Lista de clientes en tablet con buscador, filtros por deuda y saldo en Bs de cada cliente" /> | <img src="docs/capturas/43-tablet-estadisticas.png" width="380" alt="Estadísticas en tablet con fiado contra cobrado por mes, antigüedad de la deuda y clientes que más deben" /> |
+| **Anotar fiado** | **Ficha del cliente** |
+| <img src="docs/capturas/06-anotar-fiado.png" width="300" alt="Pantalla de anotar fiado con catálogo de productos, monto y nota" /> | <img src="docs/capturas/05-ficha-cliente.png" width="300" alt="Ficha de un cliente con su deuda, límite de crédito y movimientos" /> |
+| **Firma del cliente** | **Reporte de antigüedad** |
+| <img src="docs/capturas/09-firma-cliente.png" width="300" alt="Pantalla donde el cliente firma para confirmar su deuda" /> | <img src="docs/capturas/15-reporte-antiguedad.png" width="300" alt="Reporte de antigüedad de la deuda en tramos de 0 a 30, 31 a 60 y más de 60 días" /> |
 
-Todas en [docs/capturas](docs/capturas).
+**Versión celular (390×844)**
+
+| Inicio | Para cobrar | Recordar por WhatsApp |
+|---|---|---|
+| <img src="docs/capturas/03-inicio.png" width="260" alt="Inicio en celular con el total adeudado, accesos rápidos y favoritos" /> | <img src="docs/capturas/13-para-cobrar.png" width="260" alt="Lista Para cobrar ordenada por la deuda más vieja" /> | <img src="docs/capturas/14-recordar-whatsapp.png" width="260" alt="Hoja para elegir la plantilla de recordatorio por WhatsApp" /> |
+
+**Tema oscuro**
+
+| Inicio | Ficha del cliente | Inicio de sesión |
+|---|---|---|
+| <img src="docs/capturas/45-oscuro-inicio.png" width="260" alt="Inicio en tema oscuro" /> | <img src="docs/capturas/46-oscuro-ficha.png" width="260" alt="Ficha de cliente en tema oscuro" /> | <img src="docs/capturas/48-oscuro-login.png" width="260" alt="Inicio de sesión en tema oscuro" /> |
+
+Las 50 capturas están en [docs/capturas](docs/capturas).
+
+Flujo principal:
 
 ```text
 Cliente con límite → anotar fiado → confirmación (firma u «OK») → recordatorio
@@ -138,10 +143,12 @@ Cuentas de prueba (solo en desarrollo): [docs/CREDENCIALES.md](docs/CREDENCIALES
 ## 🧪 Pruebas
 
 ```bash
-npm test
-npx tsc --noEmit
+npm test            # Jest: 18 suites, 89 pruebas (verificado, todas en verde)
+npx tsc --noEmit    # TypeScript sin errores (verificado)
 npm run lint
 ```
+
+La CI de GitHub Actions corre el chequeo de tipos y las pruebas con Node 24.
 
 ## 🔒 Seguridad
 
@@ -154,6 +161,7 @@ npm run lint
 
 - Prueba en un teléfono real y piloto con clientes: hasta ahora se verificó en el navegador.
 - Sincronización entre teléfonos: no hay servidor.
+- Cobro en línea o facturación: no existe; los recordatorios abren WhatsApp con el mensaje listo.
 
 📋 [Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md) · [Auditoría](docs/AUDITORIA.md)
 
