@@ -29,34 +29,38 @@
 ## 🎬 Vista rápida
 
 <p align="center">
-  <img src="docs/capturas/41-tablet-inicio.png" width="60%" alt="Inicio de CuentaClara en tablet con el total que te deben (Bs 918,50), accesos a Fiar, Abonar, Historial, Recordar, Estadísticas y Reporte, y el gráfico de los últimos 7 días" />
+  <img src="docs/capturas/escritorio-inicio.png" width="85%" alt="Inicio de CuentaClara con el total que te deben (Bs 918,50), accesos a Fiar, Abonar, Historial, Recordar, Estadísticas y Reporte, favoritos y el gráfico de los últimos 7 días" />
 </p>
 
-<sub>Capturas reales de la app en su versión web (`npm run web`, Expo), con datos de demostración ficticios. Vista de tablet a 820 px y de celular a 390 px.</sub>
-
-**Versión tablet y pantallas principales**
+<sub>Capturas reales de la app en su versión web (`npm run web`, Expo, Chromium headless), con datos de demostración ficticios: escritorio a 1440×900 y móvil a 390×844 (2x). La app es móvil; en pantallas anchas muestra listas en columnas.</sub>
 
 | Clientes con filtros | Estadísticas del mes |
 |---|---|
-| <img src="docs/capturas/42-tablet-clientes.png" width="380" alt="Lista de clientes en tablet con buscador, filtros por deuda y saldo en Bs de cada cliente" /> | <img src="docs/capturas/43-tablet-estadisticas.png" width="380" alt="Estadísticas en tablet con fiado contra cobrado por mes, antigüedad de la deuda y clientes que más deben" /> |
-| **Anotar fiado** | **Ficha del cliente** |
-| <img src="docs/capturas/06-anotar-fiado.png" width="300" alt="Pantalla de anotar fiado con catálogo de productos, monto y nota" /> | <img src="docs/capturas/05-ficha-cliente.png" width="300" alt="Ficha de un cliente con su deuda, límite de crédito y movimientos" /> |
-| **Firma del cliente** | **Reporte de antigüedad** |
-| <img src="docs/capturas/09-firma-cliente.png" width="300" alt="Pantalla donde el cliente firma para confirmar su deuda" /> | <img src="docs/capturas/15-reporte-antiguedad.png" width="300" alt="Reporte de antigüedad de la deuda en tramos de 0 a 30, 31 a 60 y más de 60 días" /> |
+| <img src="docs/capturas/escritorio-clientes.png" width="440" alt="Lista de 11 clientes con buscador, filtros por deuda con contadores y saldo en Bs de cada cliente" /> | <img src="docs/capturas/escritorio-estadisticas.png" width="100%" alt="Estadísticas con fiado y cobrado por mes, antigüedad de la deuda y clientes que más deben" /> |
+| **Para cobrar** | **Reporte de antigüedad** |
+| <img src="docs/capturas/escritorio-cobrar.png" width="440" alt="Lista Para cobrar ordenada por la deuda más vieja, con botón Recordar por WhatsApp" /> | <img src="docs/capturas/escritorio-reporte.png" width="100%" alt="Reporte de antigüedad con el total de Bs 918,50 repartido en tramos de 0 a 30, 31 a 60 y más de 60 días" /> |
+| **Historial con filtros** | **Catálogo de productos** |
+| <img src="docs/capturas/escritorio-historial.png" width="440" alt="Historial de 62 movimientos con buscador, filtros por tipo y fecha, y totales de fiado y cobrado" /> | <img src="docs/capturas/escritorio-catalogo.png" width="100%" alt="Catálogo de 32 productos con categorías, imagen y precio en Bs" /> |
 
-**Versión celular (390×844)**
+**Versión móvil (390×844)**
 
-| Inicio | Para cobrar | Recordar por WhatsApp |
+| Inicio | Ficha del cliente | Recordar por WhatsApp |
 |---|---|---|
-| <img src="docs/capturas/03-inicio.png" width="260" alt="Inicio en celular con el total adeudado, accesos rápidos y favoritos" /> | <img src="docs/capturas/13-para-cobrar.png" width="260" alt="Lista Para cobrar ordenada por la deuda más vieja" /> | <img src="docs/capturas/14-recordar-whatsapp.png" width="260" alt="Hoja para elegir la plantilla de recordatorio por WhatsApp" /> |
+| <img src="docs/capturas/movil-inicio.png" width="260" alt="Inicio en celular con el total adeudado de Bs 918,50 y accesos rápidos" /> | <img src="docs/capturas/movil-ficha.png" width="260" alt="Ficha de un cliente con su deuda de Bs 182,50, límite de crédito, antigüedad y acciones" /> | <img src="docs/capturas/movil-recordar.png" width="260" alt="Hoja para elegir la plantilla de recordatorio por WhatsApp" /> |
 
-**Tema oscuro**
+**Gestión de la tienda (cuenta Dueña, móvil)**
 
-| Inicio | Ficha del cliente | Inicio de sesión |
+| Mensajes | Catálogo | Respaldo |
 |---|---|---|
-| <img src="docs/capturas/45-oscuro-inicio.png" width="260" alt="Inicio en tema oscuro" /> | <img src="docs/capturas/46-oscuro-ficha.png" width="260" alt="Ficha de cliente en tema oscuro" /> | <img src="docs/capturas/48-oscuro-login.png" width="260" alt="Inicio de sesión en tema oscuro" /> |
+| <img src="docs/capturas/panel-mensajes.png" width="260" alt="Editor de plantillas de mensajes con variables como cliente, saldo y días" /> | <img src="docs/capturas/panel-catalogo.png" width="260" alt="Catálogo en celular con buscador, categorías y precios en Bs" /> | <img src="docs/capturas/panel-respaldo.png" width="260" alt="Pantalla de respaldo con Guardar respaldo, Restaurar desde archivo y qué incluye" /> |
 
-Las 50 capturas están en [docs/capturas](docs/capturas).
+**Tema oscuro (móvil)**
+
+| Inicio | Ficha del cliente | Estadísticas |
+|---|---|---|
+| <img src="docs/capturas/movil-oscuro-inicio.png" width="260" alt="Inicio en tema oscuro" /> | <img src="docs/capturas/movil-oscuro-ficha.png" width="260" alt="Ficha de cliente en tema oscuro" /> | <img src="docs/capturas/movil-oscuro-estadisticas.png" width="260" alt="Estadísticas en tema oscuro con fiado y cobrado por mes" /> |
+
+Las demás capturas (login, firma, abonos, tablet, estados vacíos…) están en [docs/capturas](docs/capturas).
 
 Flujo principal:
 
